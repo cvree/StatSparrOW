@@ -7,12 +7,18 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-06T02:26:13Z",
+ "updated": "2026-12-06T20:41:37Z",
  "videos": [
   {
    "id": "KvXs-9XDwbE",
    "title": "[Co-Stream] OWCS World Finals Day 5 | Rare Stream! | Giveaways | Who Will Win It All?",
-   "published": "2026-12-06T00:04:08Z",
+   "published": "2026-12-06T18:24:20Z",
+   "duration": null
+  },
+  {
+   "id": "rllhBV_9444",
+   "title": "[Co-Stream] OWCS World Finals Day 5 | Rare Livestream VOD!",
+   "published": "2026-12-06T15:00:11Z",
    "duration": null
   },
   {
