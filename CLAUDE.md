@@ -93,6 +93,12 @@ map →" link and the POV lede cut. The approved screenshots predate this.
 Later on 2026-12-06: "Upsets and big wins" became "Upsets", and the
 Broadcast VODs fold is one faint line tagged "In progress".
 
+Also on 2026-12-06 the owner asked for the S tier hero cards by name: the
+hero cut out of the art and slid against the scene behind (parallax,
+`cut.webp` + `card-bg.webp` from `pipeline/build_hero_cutouts.py`),
+brighter art, the dark pushed to the corners instead of the bottom
+middle, and the hero sharper under the pointer's light.
+
 A hero clicked on it opens in a dialog on the same page
 (`assets/js/app/heroview.js`), never a new screen (owner, 2026-12-05).
 Its hero cards carry no "Best with & against →" hover label (owner,

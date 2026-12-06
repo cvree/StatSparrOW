@@ -3212,7 +3212,7 @@ html.tips-held .tip:hover .tip__card { display: none; }
 /* S-tier hero cards: full-bleed art, the role's #1 bigger, a glass stat
    strip, and a light that follows the pointer (bindTilt in page-home.js). */
 .hm-hero {
-  --role-h: 30; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; --lift: 0px;
+  --role-h: 30; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; --lift: 0px; --px: 0; --py: 0; --sy: 0;
   position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-4);
   text-decoration: none; color: var(--tx); isolation: isolate;
   background: radial-gradient(120% 100% at 80% 0%, hsl(var(--role-h) 70% 35% / .55), transparent 60%), var(--s2);
@@ -3239,13 +3239,43 @@ html.tips-held .tip:hover .tip__card { display: none; }
    lets overflow:hidden leak square corners. */
 .hm-hero__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit;
   clip-path: inset(0 round var(--r-4)); pointer-events: none; }
-.hm-hero__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; z-index: -3;
-  transition: transform .6s var(--ease), filter var(--t-2) var(--ease); filter: saturate(.92); }
-.hm-hero:hover .hm-hero__art, .hm-hero:focus-visible .hm-hero__art { transform: scale(1.07); filter: saturate(1.08); }
-.hm-hero__shade { position: absolute; inset: 0; z-index: -2;
-  background: linear-gradient(180deg, rgba(4, 16, 30, .35) 0%, transparent 22%, transparent 42%, rgba(4, 16, 30, .7) 68%, rgba(4, 16, 30, .97)),
-    linear-gradient(90deg, hsl(var(--role-h) 80% 30% / .35), transparent 55%); }
-.hm-hero__sheen { position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; mix-blend-mode: soft-light;
+/* Art, bright and clear. The scene and the hero sit on two layers
+   (hm-hero__bg, hm-hero__cut; pipeline/build_hero_cutouts.py) that slide
+   apart with the pointer and the scroll. Both are scaled up a touch so the
+   slide never shows an edge. Heroes without the split keep one picture. */
+.hm-hero__art, .hm-hero__bg, .hm-hero__cut { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 22%; }
+.hm-hero__art { z-index: 0; filter: brightness(1.12) saturate(1.06);
+  transition: transform .6s var(--ease), filter var(--t-2) var(--ease); }
+.hm-hero:hover .hm-hero__art, .hm-hero:focus-visible .hm-hero__art { transform: scale(1.07); filter: brightness(1.16) saturate(1.1); }
+.hm-hero__bg { z-index: 0; filter: brightness(1.06) saturate(1.04);
+  transform: translate3d(calc(var(--px) * -5px), calc(var(--py) * -4px + var(--sy) * -7px), 0) scale(1.08);
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.hm-hero__cut { z-index: 2; filter: brightness(1.14) saturate(1.08) drop-shadow(0 10px 18px rgba(3, 12, 22, .45));
+  transform: translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px + var(--sy) * 9px), 0) scale(1.08);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), filter var(--t-2) var(--ease); will-change: transform; }
+.hm-hero:hover .hm-hero__cut { filter: brightness(1.18) saturate(1.12) drop-shadow(0 14px 22px rgba(3, 12, 22, .5)); }
+.hm-hero:hover .hm-hero__bg { transform: translate3d(calc(var(--px) * -5px), calc(var(--py) * -4px + var(--sy) * -7px), 0) scale(1.1); }
+.hm-hero:hover .hm-hero__cut { transform: translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px + var(--sy) * 9px), 0) scale(1.12); }
+/* The dark falls to the corners, not across the bottom: the middle of the
+   card stays clear. The scene gets the vignette; the hero stands in front
+   of it. One soft corner behind the name keeps the text readable. */
+.hm-hero__shade { position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(130% 125% at 50% 38%, transparent 48%, rgba(4, 16, 30, .62) 100%),
+    linear-gradient(90deg, hsl(var(--role-h) 80% 30% / .22), transparent 40%); }
+.hm-hero__scrim { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(70% 55% at 0% 100%, rgba(4, 16, 30, .72), rgba(4, 16, 30, .3) 55%, transparent 80%),
+    radial-gradient(40% 30% at 100% 0%, rgba(4, 16, 30, .4), transparent 75%); }
+/* Under the pointer's light the hero comes into focus: a sharpened,
+   brighter copy shows through a soft round window that follows it. */
+.hm-hero__focus { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0, #000 16%, transparent 34%);
+  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0, #000 16%, transparent 34%);
+  transition: opacity var(--t-2) var(--ease); }
+.hm-hero__focus > img { filter: url(#hm-sharp) brightness(1.2) contrast(1.08) saturate(1.12); }
+.hm-hero__focus > .hm-hero__cut { filter: url(#hm-sharp) brightness(1.22) contrast(1.08) saturate(1.14); }
+.hm-hero:hover .hm-hero__focus { opacity: 1; }
+.hm-hero__sheen { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; mix-blend-mode: soft-light;
   background: radial-gradient(60% 70% at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 70%);
   transition: opacity var(--t-2) var(--ease); }
 .hm-hero:hover .hm-hero__sheen { opacity: 1; }
@@ -3254,7 +3284,7 @@ html.tips-held .tip:hover .tip__card { display: none; }
 .hm-hero--champ { --champ: 320 100% 66%; }
 .hm-hero--champ:hover, .hm-hero--champ:focus-visible { border-color: hsl(var(--champ) / .95);
   box-shadow: 0 0 0 2px hsl(var(--champ) / .85), 0 0 34px 2px hsl(var(--champ) / .55), 0 30px 60px -18px hsl(var(--champ) / .8); }
-.hm-hero__wash { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; }
+.hm-hero__wash { position: absolute; inset: 0; z-index: 6; opacity: 0; pointer-events: none; }
 .hm-hero--champ .hm-hero__wash {
   background: radial-gradient(90% 80% at 50% 100%, hsl(var(--champ) / .3), transparent 70%);
   mix-blend-mode: screen; transition: opacity var(--t-2) var(--ease); }
@@ -3290,6 +3320,8 @@ html.tips-held .tip:hover .tip__card { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .hm-hero { animation: none; transform: none; transition: none; }
   .hm-hero:hover .hm-hero__art { transform: none; }
+  .hm-hero__bg, .hm-hero__cut, .hm-hero:hover .hm-hero__bg, .hm-hero:hover .hm-hero__cut { transform: scale(1.08); transition: none; }
+  .hm-hero__focus { display: none; }
   .hm-mini:hover { transform: none; }
 }
 

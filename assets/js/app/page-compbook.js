@@ -46,7 +46,7 @@
   let result = null;
   let shown = PAGE;
   /* The Maps tab's own view: a mode to narrow to and an order. */
-  const mapView = { mode: P.qs("mmo") || "", sort: ["played", "trend", "az"].indexOf(P.qs("msort")) >= 0 ? P.qs("msort") : "played" };
+  const mapView = { mode: P.qs("mmo") || "", sort: ["played", "az", "za"].indexOf(P.qs("msort")) >= 0 ? P.qs("msort") : "played" };
 
   const opts = (over) => {
     const s = Object.assign({}, state, over || {});
@@ -614,8 +614,8 @@
 
     const rankOf = new Map(played.map((x, i) => [x.id, i + 1]));
     const sorters = { played: (a, b) => rankOf.get(a.id) - rankOf.get(b.id),
-      trend: (a, b) => (b.delta || 0) - (a.delta || 0) || b.n - a.n,
-      az: (a, b) => a.name.localeCompare(b.name) };
+      az: (a, b) => a.name.localeCompare(b.name),
+      za: (a, b) => b.name.localeCompare(a.name) };
     const list = played.filter(inMode).sort(sorters[mapView.sort] || sorters.played);
     const card = (x, i) => {
       const art = P.mapArt ? P.mapArt(x.id) : null;
@@ -650,8 +650,11 @@
     };
     const idle = rows.filter((x) => !x.n && inMode(x));
     const bar = '<div class="mp-bar"><div class="tc-sort" role="group" aria-label="Sort maps">' +
-      [["played", "Most played"], ["trend", "Trending"], ["az", "A–Z"]].map((o) =>
-        '<button type="button" data-msort="' + o[0] + '" aria-pressed="' + (mapView.sort === o[0] ? "true" : "false") + '">' + o[1] + "</button>").join("") +
+      /* A second tap on A–Z flips it to Z–A, and back. */
+      [["played", "Most played"], ["az", mapView.sort === "za" ? "Z–A" : "A–Z"]].map((o) => {
+        const on = mapView.sort === o[0] || (o[0] === "az" && mapView.sort === "za");
+        return '<button type="button" data-msort="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + "</button>";
+      }).join("") +
       "</div>" + (mapView.mode ? '<button type="button" class="tc-clear" data-mode="">' + esc(mapView.mode) + " only · show all ✕</button>" : "") + "</div>";
     host.innerHTML = modeTiles + strip + bar +
       (list.length ? '<div class="mp-grid">' + list.map(card).join("") + "</div>"
@@ -674,7 +677,11 @@
         const m = e.target.closest("[data-mode]");
         const so = e.target.closest("[data-msort]");
         if (m) mapView.mode = mapView.mode === m.dataset.mode ? "" : m.dataset.mode;
-        else if (so) mapView.sort = so.dataset.msort;
+        else if (so) {
+          const want = so.dataset.msort;
+          mapView.sort = want === "az" && (mapView.sort === "az" || mapView.sort === "za")
+            ? (mapView.sort === "az" ? "za" : "az") : want;
+        }
         else return;
         P.setQs({ mmo: mapView.mode, msort: mapView.sort === "played" ? "" : mapView.sort });
         drawMaps();

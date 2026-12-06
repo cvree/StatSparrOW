@@ -1,6 +1,25 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-06, latest): Heroes tabs in the range bar, Teams rosters, livelier timeline
+## UPDATE (2026-12-06, latest): parallax hero cards, Comps sort, Matches note cut
+
+- **Meta, S tier cards** (owner asked by name): each hero is cut out of
+  its art and sits on its own layer in front of the scene, so the two
+  slide apart with the pointer and the scroll (`--px`, `--py`, `--sy`;
+  `bindTilt` and `bindScrollDepth` in `page-home.js`). The layers are
+  `cut.webp` (the hero, transparent) and `card-bg.webp` (the scene with
+  the hero painted out) next to each `card.webp`, written by
+  `pipeline/build_hero_cutouts.py` (BiRefNet via rembg, an optional
+  install) with the id list in `assets/data/hero_cut.v1.js`
+  (`P.heroLayers` in `core.js`). Rerun it when the card art changes.
+  The art is brighter; the dark falls to the corners instead of across
+  the bottom middle, with one soft corner behind the name. Under the
+  pointer's light a sharpened copy of the hero shows through a round
+  window (`.hm-hero__focus`, SVG filter `#hm-sharp`).
+- **Comps, map cards**: the Trending sort is gone. A second tap on A–Z
+  flips it to Z–A (`msort=za`), and back.
+- **Matches**: the "Where the schedule comes from" fold is gone.
+
+## UPDATE (2026-12-06): Heroes tabs in the range bar, Teams rosters, livelier timeline
 
 The owner's next list, done in one pass:
 

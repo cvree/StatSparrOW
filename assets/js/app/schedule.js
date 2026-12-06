@@ -447,7 +447,6 @@
       }
       if (undated.length) html += undatedBlock(undated);
       html += recentBlock(state);
-      html += sourcesNote();
       host.innerHTML = html;
       tick();
     };
@@ -550,23 +549,6 @@
       '<a class="sec-link" href="series.html?view=brackets">Brackets →</a></div>' +
       days.map((d) => '<div class="sx-day">' + dayHead(d) + '<ul class="sx-list">' +
         list.filter((m) => m.date === d).map((m) => rowHtml(m)).join("") + "</ul></div>").join("") + "</section>";
-  }
-
-  function sourcesNote() {
-    const lp = (S.sources || []).find((s) => s.id === "liquipedia");
-    return '<details class="about-data card u-mt-6"><summary><span class="about-data__title">Where the schedule comes from</span>' +
-      '<span class="dim small">and how sure each date is</span></summary><div class="about-data__body">' +
-      "<ul class=\"small\">" +
-      "<li><b>Which series, in which order, and every result:</b> the community OWCS spreadsheet. A series its editors have " +
-      "laid out but not played yet is a slot here — its round and format are known, its teams read TBD until they are decided.</li>" +
-      "<li><b>Which day:</b> the published stage schedules (Blizzard's viewers' guides, Liquipedia, esports.gg, owtics.gg, " +
-      "Strafe). Where only a stage's weeks are published, a day is <i>estimated</i> and says so.</li>" +
-      "<li><b>What time:</b> " + (lp ? '<a href="' + esc(lp.url) + '" target="_blank" rel="noopener">Liquipedia</a> (' + esc(lp.license) +
-        "), read " + esc(P.fmtRel ? P.fmtRel(lp.fetchedAt) : lp.fetchedAt) + ", and the official schedule where a person entered it."
-        : "Liquipedia, read twice a day by a scheduled job, and the official schedule where a person entered it. Until a time is " +
-          "listed, a series shows its day and <b>TBA</b>.") + "</li>" +
-      "<li>Every time is converted to your own time zone. Calendar files carry the real start time when one is known, and an " +
-      "all-day placeholder when it is not.</li></ul></div></details>";
   }
 
   /* ================================================== SCHEDULE */

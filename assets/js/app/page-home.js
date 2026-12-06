@@ -96,6 +96,7 @@
        card leans toward the pointer (see bindTilt) and rises in on load. */
     const card = (r, i, all, k) => {
       const art = P.heroCard(r.id) || P.heroArtwork(r.id);
+      const lay = P.heroLayers ? P.heroLayers(r.id) : null;
       const h = P.hero(r.id);
       const stat = (v, k2, tip) => '<span class="hm-stat"' + (tip ? ' title="' + esc(tip) + '"' : "") + "><b>" + v + "</b><i>" + k2 + "</i></span>";
       return '<a data-key="h-' + esc(r.id) + '" class="hm-hero' + (i === 0 ? " hm-hero--lead" : "") + (r.id === champ ? " hm-hero--champ" : "") + '" data-tier="' + esc(r.tier) + '" style="--role-h:' + P.roleHue(h.role) +
@@ -104,10 +105,18 @@
         /* Art and its light sit in one clipped layer, so the rounded
            corners hold while the card tilts (Chrome drops overflow
            clipping on 3D-transformed boxes). */
-        '<span class="hm-hero__media" aria-hidden="true">' +
-        (art ? '<img class="hm-hero__art" src="' + esc(art) + '" alt="" loading="lazy" decoding="async">'
-          : '<span class="hm-hero__mono">' + esc(P.heroInitials(h)) + "</span>") +
-        '<span class="hm-hero__shade"></span><span class="hm-hero__sheen"></span><span class="hm-hero__wash"></span></span>' +
+        /* With layers, the scene and the hero are two pictures that
+           slide apart (parallax); under the pointer's light a sharpened
+           copy of the hero shows through (hm-hero__focus). */
+        '<span class="hm-hero__media' + (lay ? " hm-hero__media--split" : "") + '" aria-hidden="true">' +
+        (lay ? '<img class="hm-hero__bg" src="' + esc(lay.bg) + '" alt="" loading="lazy" decoding="async">' +
+            '<span class="hm-hero__shade"></span>' +
+            '<img class="hm-hero__cut" src="' + esc(lay.cut) + '" alt="" loading="lazy" decoding="async">' +
+            '<span class="hm-hero__focus"><img class="hm-hero__cut" src="' + esc(lay.cut) + '" alt="" loading="lazy" decoding="async"></span>'
+          : art ? '<img class="hm-hero__art" src="' + esc(art) + '" alt="" loading="lazy" decoding="async"><span class="hm-hero__shade"></span>' +
+            '<span class="hm-hero__focus"><img class="hm-hero__art" src="' + esc(art) + '" alt="" loading="lazy" decoding="async"></span>'
+          : '<span class="hm-hero__mono">' + esc(P.heroInitials(h)) + '</span><span class="hm-hero__shade"></span>') +
+        '<span class="hm-hero__scrim"></span><span class="hm-hero__sheen"></span><span class="hm-hero__wash"></span></span>' +
         '<span class="hm-hero__top" aria-hidden="true"><span class="hm-hero__tier">' + esc(r.tier) + "</span>" +
           '<span class="hm-hero__rank">#' + (i + 1) + "</span></span>" +
         (prev ? '<span class="hm-hero__trend">' + trendChip(r.pickShare, before.get(r.id)) + "</span>" : "") +
@@ -136,12 +145,47 @@
   }
 
   /* The hero cards lean a few degrees toward the pointer and catch a
-     light where it sits. Mouse and pen only; off for reduced motion. */
+     light where it sits; the hero and the scene behind them slide apart
+     with the pointer (--px, --py) and with the scroll (--sy). The pointer
+     part is mouse and pen only; all of it is off for reduced motion. */
+  function bindScrollDepth(host) {
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!host || (still && still.matches)) return;
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const vh = window.innerHeight || 1;
+      host.querySelectorAll(".hm-hero").forEach((el) => {
+        const b = el.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > vh) return;
+        const t = ((b.top + b.height / 2) / vh - 0.5) * 2;
+        el.style.setProperty("--sy", Math.max(-1, Math.min(1, t)).toFixed(3));
+      });
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    new MutationObserver(ask).observe(host, { childList: true, subtree: true });
+    ask();
+  }
+
+  /* A light sharpen for the copy of the hero under the pointer's light. */
+  function sharpenFilter() {
+    if (document.getElementById("hm-sharp")) return;
+    const d = document.createElement("div");
+    d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    d.innerHTML = '<svg width="0" height="0" focusable="false"><filter id="hm-sharp" color-interpolation-filters="sRGB">' +
+      '<feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.75 0 -0.75 4 -0.75 0 -0.75 0"/></filter></svg>';
+    document.body.appendChild(d);
+  }
+
   function bindTilt(host) {
     const ok = window.matchMedia && window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
     if (!host || !ok || !ok.matches) return;
+    sharpenFilter();
     let on = null;
-    const reset = (el) => { if (el) ["--rx", "--ry", "--mx", "--my"].forEach((v) => el.style.removeProperty(v)); };
+    const reset = (el) => { if (el) ["--rx", "--ry", "--mx", "--my", "--px", "--py"].forEach((v) => el.style.removeProperty(v)); };
     host.addEventListener("pointermove", (e) => {
       const el = e.target.closest(".hm-hero");
       if (el !== on) { reset(on); on = el; }
@@ -152,6 +196,8 @@
       el.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
       el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
       el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+      el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
     });
     host.addEventListener("pointerleave", () => { reset(on); on = null; });
   }
@@ -341,6 +387,7 @@
        them (P.morph) and only a new card fades in. */
     setTimeout(() => { const st = document.getElementById("hm-stier"); if (st) st.dataset.settled = ""; }, 1200);
     bindTilt(document.getElementById("hm-stier"));
+    bindScrollDepth(document.getElementById("hm-stier"));
     document.getElementById("hm-bans").addEventListener("click", (e) => {
       if (!e.target.closest("[data-more-bans]")) return;
       state.allBans = !state.allBans;

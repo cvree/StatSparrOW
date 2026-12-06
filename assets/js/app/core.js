@@ -372,6 +372,15 @@
      the centre of the scene, which for most heroes is not the hero. */
   P.heroCard = (heroId) =>
     ART.has(heroId) ? "assets/img/heroes/official/" + encodeURIComponent(heroId) + "/card.webp" : null;
+  /* The card split in two for parallax (pipeline/build_hero_cutouts.py):
+     the hero alone and the scene without them, both the size of card.webp.
+     Only pages that load assets/data/hero_cut.v1.js get them. */
+  const CUT = new Set(window.OWCS_HERO_CUT || []);
+  P.heroLayers = (heroId) => {
+    if (!CUT.has(heroId)) return null;
+    const base = "assets/img/heroes/official/" + encodeURIComponent(heroId) + "/";
+    return { cut: base + "cut.webp", bg: base + "card-bg.webp" };
+  };
 
   /* --------------------------------------------------- team accent hues */
   const TEAM_HUES = {
