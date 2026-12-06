@@ -150,10 +150,12 @@
      part is mouse and pen only; all of it is off for reduced motion. */
   function bindScrollDepth(host) {
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!host || (still && still.matches)) return;
+    if (!host || (still && still.matches) || host.dataset.depthBound) return;
+    host.dataset.depthBound = "1";
     let queued = false;
     const paint = () => {
       queued = false;
+      if (P.still && P.still()) return;
       const vh = window.innerHeight || 1;
       host.querySelectorAll(".hm-hero").forEach((el) => {
         const b = el.getBoundingClientRect();
@@ -182,14 +184,15 @@
 
   function bindTilt(host) {
     const ok = window.matchMedia && window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-    if (!host || !ok || !ok.matches) return;
+    if (!host || !ok || !ok.matches || host.dataset.tiltBound) return;
+    host.dataset.tiltBound = "1";
     sharpenFilter();
     let on = null;
     const reset = (el) => { if (el) ["--rx", "--ry", "--mx", "--my", "--px", "--py"].forEach((v) => el.style.removeProperty(v)); };
     host.addEventListener("pointermove", (e) => {
       const el = e.target.closest(".hm-hero");
       if (el !== on) { reset(on); on = el; }
-      if (!el || e.pointerType === "touch") return;
+      if (!el || e.pointerType === "touch" || (P.still && P.still())) return;
       const b = el.getBoundingClientRect();
       const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
       el.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
@@ -388,6 +391,11 @@
     setTimeout(() => { const st = document.getElementById("hm-stier"); if (st) st.dataset.settled = ""; }, 1200);
     bindTilt(document.getElementById("hm-stier"));
     bindScrollDepth(document.getElementById("hm-stier"));
+    /* Motion graphics turned back on in Help: bind what was skipped. */
+    document.addEventListener("owcs:still", () => {
+      bindTilt(document.getElementById("hm-stier"));
+      bindScrollDepth(document.getElementById("hm-stier"));
+    });
     document.getElementById("hm-bans").addEventListener("click", (e) => {
       if (!e.target.closest("[data-more-bans]")) return;
       state.allBans = !state.allBans;

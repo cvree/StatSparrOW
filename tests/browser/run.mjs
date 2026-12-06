@@ -1312,7 +1312,7 @@ scenario("help: Last updated opens the refresh time of every data source", async
   eq(await upd.getAttribute("aria-expanded"), "true", "a click opens it");
   const rows = await t.page.$$eval("#help-fresh li:not([hidden]):not(#help-views)", (ls) => ls.map((l) => l.innerText.replace(/\s+/g, " ")));
   check(rows.length >= 2, "every source this page loaded is listed: " + JSON.stringify(rows));
-  check(rows.some((r) => /spreadsheet/i.test(r)) && rows.some((r) => /Liquipedia/i.test(r)), "including the spreadsheet and Liquipedia");
+  check(rows.some((r) => /Results and comps/.test(r) && !/spreadsheet/i.test(r)) && rows.some((r) => /Liquipedia/i.test(r)), "including results and comps (no \"spreadsheet\" wording) and Liquipedia");
   check(await t.page.locator("#help-fresh time[datetime]").count() === rows.length, "each with a machine-readable time");
   await t.shot("help-last-updated");
   await upd.click();
@@ -1413,6 +1413,33 @@ scenario("motion: without reduced motion, content still ends up visible", { redu
   const hidden = await t.page.evaluate(() => Array.from(document.querySelectorAll("main .rv"))
     .filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.height > 0 && +getComputedStyle(el).opacity < 0.99; }).length);
   eq(hidden, 0, "every card in view has finished appearing");
+});
+
+scenario("motion: Help's Motion graphics switch stills the site and is kept on reload", { reducedMotion: false }, async (t) => {
+  await t.go("index.html");
+  await t.page.waitForTimeout(1500);
+  await t.page.keyboard.press("?");
+  const sw = t.page.locator("#help-motion");
+  await sw.waitFor({ state: "attached" });
+  check(await sw.isChecked(), "Motion graphics starts on");
+  await t.page.locator("label.help__set").click();
+  const read = () => t.page.evaluate(() => {
+    const h = document.querySelector(".hm-hero");
+    return { still: document.documentElement.classList.contains("still"),
+      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      heroTransition: h ? getComputedStyle(h).transitionDuration : "0s" };
+  });
+  let s = await read();
+  check(s.still && s.reduce, "off stills the page and motion queries answer reduce: " + JSON.stringify(s));
+  check(/^0s(, 0s)*$/.test(s.heroTransition), "the hero cards no longer transition: " + s.heroTransition);
+  await t.page.reload({ waitUntil: "networkidle" });
+  s = await read();
+  check(s.still, "the choice is kept after a reload");
+  await t.page.keyboard.press("?");
+  check(!(await sw.isChecked()), "the switch shows off after a reload");
+  await t.page.locator("label.help__set").click();
+  s = await read();
+  check(!s.still && !s.reduce, "on again restores motion: " + JSON.stringify(s));
 });
 
 scenario("security: no credential-shaped string is shipped to the browser", async (t) => {

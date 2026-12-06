@@ -51,6 +51,16 @@ guards them (docs/BRAND.md). The owner renamed the repository to
 https://cvree.github.io/StatSparrOW/. Do not rename data identifiers or
 the Windows app's install names (OWCSCompTracker.exe and so on).
 
+## Motion switch and depth gradient
+
+Help → Settings → Motion graphics (owner, 2026-12-06) turns off moving
+cards, parallax and animation site-wide (`P.setStill` in `core.js`,
+`html.still` in `owcs.css`). A new effect must stop when it is off:
+check `matchMedia("(prefers-reduced-motion: reduce)")` or `P.still()`,
+or put it in a reduced-motion block. Blue pages deepen toward the navy
+footer (the depth band, HANDOFF 2026-12-06); never put small text on
+the deep blue.
+
 ## Other project skills
 
 Each is vendored in `.claude/skills/` with its licence and a SOURCE.txt

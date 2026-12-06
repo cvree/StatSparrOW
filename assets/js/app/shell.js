@@ -829,6 +829,12 @@
           '<button type="button" class="btn btn--ghost btn--sm" data-close aria-label="Close help">Close <kbd aria-hidden="true">Esc</kbd></button></div></div>' +
         '<div class="help__body">' +
           '<div class="help__fresh" id="help-fresh" hidden></div>' +
+          /* Motion graphics: off stills the site (core.js P.setStill). */
+          '<h3 class="help__h">Settings</h3>' +
+          '<label class="switch help__set"><span class="help__set-t"><b>Motion graphics</b>' +
+            '<span id="help-motion-note">Moving cards, parallax and animations</span></span>' +
+            '<input type="checkbox" role="switch" id="help-motion" aria-describedby="help-motion-note">' +
+            '<span class="switch__track" aria-hidden="true"></span></label>' +
           '<h3 class="help__h">Where to go</h3><ul class="help__pages">' +
           NAV.map((n) => '<li><a href="' + n.href + '"><b>' + esc(n.label) + "</b><span>" + esc(n.note) + "</span></a></li>").join("") +
           "</ul>" +
@@ -899,10 +905,20 @@
       if (show) { wrap.querySelector(".help__body").scrollTop = 0; paintGh(); paintViews(); }
     });
     freshEl.addEventListener("click", (e) => { if (e.target.closest("#help-reload")) location.reload(); });
+    const motionIn = wrap.querySelector("#help-motion");
+    const motionNote = wrap.querySelector("#help-motion-note");
+    const paintMotion = () => {
+      const device = P.deviceStill ? P.deviceStill() : false;
+      motionIn.disabled = device;
+      motionIn.checked = !device && !(P.still && P.still());
+      motionNote.textContent = device ? "Off in your device settings" : "Moving cards, parallax and animations";
+    };
+    motionIn.addEventListener("change", () => { if (P.setStill) P.setStill(!motionIn.checked); paintMotion(); });
     let last = null;
     const open = (term) => {
       last = document.activeElement;
       paintFresh();
+      paintMotion();
       if (!freshEl.hidden) { paintGh(); paintViews(); }
       wrap.hidden = false;
       document.documentElement.classList.add("palette-open");

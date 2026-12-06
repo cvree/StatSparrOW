@@ -1,6 +1,36 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-06, latest): parallax hero cards, Comps sort, Matches note cut
+## UPDATE (2026-12-06, latest): motion switch, depth gradient, logo boxes
+
+- **Help → Settings → Motion graphics** (owner: "turn off all extra stuff
+  like moving cards, parallax, anything that weighs the site down"). Off
+  behaves as if the device asked for reduced motion: `core.js` wraps
+  `window.matchMedia` so motion queries answer "reduce", rewrites every
+  `@media (prefers-reduced-motion)` block in the loaded stylesheets, and
+  sets `html.still`; the `html.still` block at the end of `owcs.css`
+  stops the rest (transitions, animations, backdrop blur, the S tier
+  cards' tilt, parallax and light). Kept in `localStorage["owcs.still"]`.
+  `P.still()`, `P.setStill(on)`, `P.deviceStill()`; an `owcs:still`
+  event fires on change (`page-home.js` re-binds tilt and parallax on it).
+  A new motion effect needs no extra code if it checks matchMedia or sits
+  in a reduced-motion block; anything else should check `P.still()`.
+- **Depth gradient** (owner: mirror the reference hero-stats page's
+  scroll). The Heroes statistics table's blue deepens down the page
+  (`--depth-1..3` on `body.opens-blue`); every other blue page gets the
+  deepening as a 128px band under its content (`main::after`) that melts
+  into the navy footer. Meta ends on navy and has no band. Nothing small
+  may sit on the deep part: navy ink holds 4.5:1 only down to ~#1C86F6.
+- **Heroes table bars**: pick rate orange #FB8B24, win rate blue
+  #0052B3→#005FCF, both with a slanted end; ban rate unchanged.
+- **Team logos**: `img.tmark` is always a square box (`aspect-ratio: 1`).
+  `img { height: auto }` had beaten the height attribute, so tall sheet
+  logos (Dallas Fuel 96×160, Crazy Raccoon) overflowed their row. Also
+  fixed: hero faces cropped to 26×32 in Teams' table, and squeezed to
+  19×30 in the phone Comps map table.
+- **Help → Last updated**: "Results and comps", without "(community
+  spreadsheet)".
+
+## UPDATE (2026-12-06): parallax hero cards, Comps sort, Matches note cut
 
 - **Meta, S tier cards** (owner asked by name): each hero is cut out of
   its art and sits on its own layer in front of the scene, so the two

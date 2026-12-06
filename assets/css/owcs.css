@@ -688,6 +688,26 @@ body.opens-blue main > .zone:last-child { padding-bottom: var(--s-8); }
 /* The opening keeps the spacing it had under the time range. */
 body.opens-blue main > section.zone:first-of-type { padding-top: var(--s-6); }
 
+/* Depth (owner, 2026-12-06: "mirror this gradient style scroll"). The
+   blue deepens as the page goes down and melts into the navy footer.
+   Navy ink holds 4.5:1 only down to about #1C86F6, so nothing small may
+   sit on the deep part: on Heroes the bright blue holds behind the
+   filters and table head and only the ice rows ride the deep part;
+   every other blue page gets the deepening as a band below its content.
+   Meta ends on its navy zone and keeps its own ending. */
+body.opens-blue { --depth-1: #1670E0; --depth-2: #0B4FC0; --depth-3: #072F80; --depth-ftr: #051424; }
+body.opens-blue .zone--blue.hs {
+  --zone-bg: linear-gradient(180deg, var(--blue) 0, var(--blue) 280px, var(--depth-1) 30%, var(--depth-2) 62%, var(--depth-3) 100%);
+}
+body.opens-blue:not(:has(main > .zone--navy:last-child)) main::after {
+  content: ""; display: block; height: 128px; margin-inline: calc(50% - 50vw);
+  background: linear-gradient(180deg, var(--depth-from, var(--blue)) 0, var(--depth-mid, var(--depth-2)) 45%, var(--depth-3) 72%, var(--depth-ftr) 100%);
+}
+/* Heroes' statistics view ends deep already; the tier list (#views) does not. */
+body.opens-blue:has(.zone--blue.hs:not([hidden])):has(.hs-views[hidden]) { --depth-from: var(--depth-3); --depth-mid: var(--depth-3); }
+body.opens-blue .zone--blue.hs.hs--top { --zone-bg: var(--blue); }
+body.opens-blue:not(:has(main > .zone--navy:last-child)) .ftr { border-top-color: transparent; }
+
 /* Every other page opens on blue too: its title block (.page-head, and
    the breadcrumbs above it) is a blue zone, and the page continues on
    navy. Inside it the inks turn navy, the title stays large and white,
@@ -2948,9 +2968,10 @@ section.band.zone.hs-views { padding-top: var(--s-5); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-stat__v { display: block; font: 700 13px/1 var(--f-body); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .hs-bar { display: block; height: 6px; background: #fff; box-shadow: inset 0 0 0 1px #D3DFEB; max-width: 260px; }
-.hs-bar > span { display: block; height: 100%; }
-.hs-stat[data-kind="pick"] .hs-bar > span { background: #16C79E; }
-.hs-stat[data-kind="win"] .hs-bar > span { background: var(--blue); }
+/* Pick orange, win blue, with the slanted end (owner, 2026-12-06). */
+.hs-bar > span { display: block; height: 100%; clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.hs-stat[data-kind="pick"] .hs-bar > span { background: #FB8B24; }
+.hs-stat[data-kind="win"] .hs-bar > span { background: linear-gradient(90deg, #0052B3, #005FCF); }
 .hs-stat[data-kind="ban"] .hs-bar > span { background: #45607D; }
 @media (max-width: 760px) {
   .hs-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3739,6 +3760,7 @@ body.opens-blue main > .hm-window .hm-window__k { color: var(--on-blue); }
 .cb-faces { display: inline-flex; gap: 3px; flex-wrap: nowrap; }
 .cb-face { display: inline-grid; border-radius: var(--r-1); line-height: 0; }
 .cb-face img, .cb-face .hero-mono { border-radius: var(--r-1); }
+.cb-face img { object-fit: cover; }
 .cb-face[data-role="Tank"] { box-shadow: inset 0 -2px 0 var(--role-tank); }
 .cb-face[data-role="Damage"] { box-shadow: inset 0 -2px 0 var(--role-damage); }
 .cb-face[data-role="Support"] { box-shadow: inset 0 -2px 0 var(--role-support); }
@@ -5975,6 +5997,10 @@ body.opens-blue main #who-wins .pr-vs > p.pr-vs__verdict:not(.zone *) {
 }
 .cb-share__v { font: 500 12.5px/1 var(--f-mono); color: var(--tx-2); vertical-align: middle; }
 .cb-map-comp { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; text-decoration: none; }
+/* A narrow cell (phones) wraps the faces to a second line rather than
+   squeezing each one sideways (they were 19 × 30). */
+.cb-map-comp .cb-faces { flex-wrap: wrap; }
+.cb-map-comp .cb-face { flex: none; }
 .cb-map-comp:hover .cb-faces { outline: 1px solid var(--line-3); outline-offset: 2px; border-radius: 4px; }
 .cb-map-bans { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .cb-map-ban { display: inline-flex; align-items: center; gap: 6px; }
@@ -6491,7 +6517,10 @@ a.rv-p__h:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Team marks that would vanish on their background get a plate
    (app/core.js samples each logo once). A black mark sits on ice on the
    navy pages; a white mark sits on navy on the ice zone. */
-img.tmark { object-fit: contain; }
+/* Always a square box, the logo centred in it. `img { height: auto }`
+   above beats the height attribute, so a tall sheet logo (Dallas Fuel,
+   96 × 160) grew to 47px in a 28px row; aspect-ratio pins it. */
+img.tmark { object-fit: contain; object-position: center; aspect-ratio: 1 / 1; height: auto; flex: none; }
 img.tmark.is-darkmark { box-sizing: border-box; padding: 12%; border-radius: 22%; background: #F5F9FC;
   box-shadow: 0 0 0 1px rgba(7, 26, 45, .18); }
 .zone--ice img.tmark.is-lightmark, .page-head img.tmark.is-lightmark { box-sizing: border-box; padding: 12%; border-radius: 22%;
@@ -6646,7 +6675,10 @@ body.opens-blue main :is(.u-mt-4 > .cb-summary, .cb-list > .cb-head):not(.zone *
 .team--tt .team__logo:hover, .team--tt .team__logo:focus-visible { border-color: var(--line-2); background: var(--s3); transform: scale(1.06); }
 .team--tt .team__name { font: 700 17px/1.2 var(--f-body); color: var(--tx); text-decoration: none; }
 .team--tt .team__name:hover { text-decoration: underline; text-underline-offset: 4px; }
-#tt-table .comp--tight .hero, #tt-table .comp--tight img { width: 32px; height: 32px; }
+/* The frame grows with the picture, or the 32px picture is cropped to
+   26 × 32 inside a 28px frame. */
+#tt-table .comp--tight .hero, #tt-table .comp--tight .hero__face { width: 32px; height: 32px; }
+#tt-table .comp--tight .hero__face img { width: 100%; height: 100%; }
 /* Latest maps: the two links under a card always share one line; a long
    map name shortens instead of pushing "Map details" down. */
 .mr-card__foot { flex-wrap: nowrap; min-width: 0; }
@@ -6760,3 +6792,31 @@ body.opens-blue main :is(.u-mt-4 > .cb-summary, .cb-list > .cb-head):not(.zone *
 .bn-split { height: 40px; }
 .bn-split__seg b { font-size: 15px; }
 .bn-split__seg span { font-size: 14px; }
+
+/* Help → Settings → Motion graphics off (core.js P.setStill, html.still).
+   The @media (prefers-reduced-motion) blocks above are switched on by
+   core.js; these rules stop whatever they do not name. Animations run
+   to their last frame at once, so nothing is left half-faded. */
+html.still, html.still *, html.still *::before, html.still *::after {
+  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
+  scroll-behavior: auto !important; will-change: auto !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* Meta's S tier cards: no tilt, no lift, no parallax, no light. */
+html.still .hm-hero { transform: none !important; }
+html.still .hm-hero__bg, html.still .hm-hero__cut, html.still .hm-hero__art { transform: scale(1.08) !important; }
+html.still .hm-hero__focus, html.still .hm-hero__sheen { display: none !important; }
+/* Glass that loses its blur gets more opaque so text on art still reads. */
+html.still .hm-hero__stats, html.still .hm-hero__rank, html.still .hm-hero__trend .trend { background-color: rgba(4, 16, 30, .86) !important; }
+html.still .palette__scrim { background: rgba(3, 12, 22, .88); }
+/* Cards that rise or slide on hover stay put. */
+html.still :is(.hm-mini, .tr-card, .rv-btn, .dl-hero, .teamwall__team, .pr-pod, .pr-swap, .sx-tl__bar, .team--tt .team__logo):is(:hover, :focus-visible) { transform: none !important; }
+
+/* Help → Settings */
+.help__set { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); width: 100%;
+  padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-2); background: var(--s1); }
+.help__set-t { display: grid; gap: 2px; }
+.help__set-t b { color: var(--tx); font-weight: 600; font-size: 14px; }
+.help__set-t span { color: var(--tx-3); font-size: 12.5px; }
+.help__set input:disabled + .switch__track { opacity: .55; }
