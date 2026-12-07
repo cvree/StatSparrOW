@@ -21,6 +21,7 @@ only needed when the art changes:
     python3 pipeline/build_hero_cutouts.py            # every hero
     python3 pipeline/build_hero_cutouts.py --hero-id jq
     python3 pipeline/build_hero_cutouts.py --index    # rewrite the list only
+    python3 pipeline/tone_hero_cards.py               # then lift the dark ones
 
 The splash art ends in a flat band where Blizzard's page puts its text, so
 the cut fades out over the bottom of the card, and there the background

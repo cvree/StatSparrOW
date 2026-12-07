@@ -1,0 +1,272 @@
+{
+ "ana": {
+  "cut.webp": "dd36804acd87999ce336115593f6df8b0bf4aa8f13513d34581f11b2d3c2f43d",
+  "card-bg.webp": "04b2878a7d64b555bacb74d6a0671ee5586933da783fecfc423b263d4c9cddf8",
+  "gamma": 0.787
+ },
+ "anran": {
+  "cut.webp": "82ae4e26bf73bf690f4610679204ce8fd9c840082a7db6d5350dda2d3cd6af7d",
+  "card-bg.webp": "806f5cb0bb0bbf31b1869a5eebc60310512cb435d2f53ca0ad7152d4d755f65d",
+  "gamma": 0.894
+ },
+ "ashe": {
+  "cut.webp": "80ef4954404163013beefc9b566264304f37b5632862e85e6d100dcbecb28042",
+  "card-bg.webp": "1a8579efeea08ffd50568442e6c31817928320f708d6a7b5fa9c4f26db6699cb",
+  "gamma": 0.779
+ },
+ "ball": {
+  "cut.webp": "4919ba22b59507f43e1807c6e91d0de3688c4360d03bc25f7323edeb6fbc33c9",
+  "card-bg.webp": "0dfaf755374ff916b21d4b3d9700c6deffbb25efe65d79e7cbd519445ba5b8e2",
+  "gamma": 1.0
+ },
+ "bap": {
+  "cut.webp": "69c66df7b6c875bb5307c42490fd4d7d416caca8f7001b91e0c1dc083a1703cc",
+  "card-bg.webp": "7d86340b67c35b3b796cd5bb8c718fe0e2d585d9f78b17ec499053d9fb8c96db",
+  "gamma": 1.0
+ },
+ "bastion": {
+  "cut.webp": "b4469c3ea9596e756a2c04ce74607a74ad42309e2b10e37ff50e12b5d4406367",
+  "card-bg.webp": "ebb083b706a6ae945059772fb7c14409f3557df97888e95c21eecb20c730311b",
+  "gamma": 1.0
+ },
+ "brig": {
+  "cut.webp": "b4028d98da9f4947e22eff4459e8147547f26d639a28c1dcbd8b238caded49a6",
+  "card-bg.webp": "a16f2b465e0625ddb9e0db5fbf777ccdcd00ccaa0f10c94ca705c3b351097ea3",
+  "gamma": 1.0
+ },
+ "cass": {
+  "cut.webp": "012e19f9a850875bfef9adedda0c3cd74e62fb9b890684b8cebf547925a4f492",
+  "card-bg.webp": "d26c47db0ca2db10004f9f64329fb7a643087bc904578e62747b5059c5ce1d53",
+  "gamma": 0.562
+ },
+ "dmon": {
+  "cut.webp": "9079fa32fda33d2d981d1c7f37c5768c731e254c6f66eb4423b0e7bd836ee450",
+  "card-bg.webp": "e5d17544d362133d35b67c3cc66b50ca31168ea009a8a752feb03f0c6fc394eb",
+  "gamma": 0.569
+ },
+ "doctrine": {
+  "cut.webp": "77214f97628c066ee04d6d3b49801bbb1d92083f0d5be7c775de298b5018e436",
+  "card-bg.webp": "b52df54ba1101ad759c647226796df4e55e5b34bc4b0bd715ebd735b8f562d5d",
+  "gamma": 0.52
+ },
+ "domina": {
+  "cut.webp": "6c9cc25883e562efaaf8d147241ef579115a0b0d9eecbcc18a15f6dd186feaf5",
+  "card-bg.webp": "d1163d0022fe6a21d0fa8cd81f232ca5cc1d5189a7db476a67738e3dc5446fad",
+  "gamma": 0.707
+ },
+ "doomfist": {
+  "cut.webp": "6f9c0374ac8bb9181c279cf6e440c1ef1b51fdaf9185892c7f1aac02da98a0e7",
+  "card-bg.webp": "d05549235f6f314c162e941528ff2ea104aa88a29e7d1673ad58ccb877d290aa",
+  "gamma": 0.52
+ },
+ "dva": {
+  "cut.webp": "b1fcb22a6fc78a237e826ce186362356dfb489bc5bf5fce3bb3ef578d21cfb52",
+  "card-bg.webp": "959cf6daff60d66281565d604c5ddc54544b23c86f734042dda02db2236a91c6",
+  "gamma": 0.665
+ },
+ "echo": {
+  "cut.webp": "0894d956b00ef3dea85a740ecbecfd6a2a7cbccc93e9b6c245d0adb96ea23802",
+  "card-bg.webp": "8d3458a061bbeb5987c9cf2a02dde6c6b2fe413892af360707afd8246457aa94",
+  "gamma": 1.0
+ },
+ "emre": {
+  "cut.webp": "f0c88601511f8a33d4a1b014294a0f7d817da2b040ba6ab27ee12cba9cdf4de2",
+  "card-bg.webp": "9b779915e11b8f5f4136e066452338a9dc5e7146d73d390c77f28c5775a67c2c",
+  "gamma": 0.596
+ },
+ "freja": {
+  "cut.webp": "b9c249839aa978ce2119069fe593ea615bea25a5cea62ce2c1fa827734092b3c",
+  "card-bg.webp": "8c3dca804a6fe7c5315d5945a1f2635c7893d161975bc4601c7bac3a36618c0f",
+  "gamma": 0.611
+ },
+ "genji": {
+  "cut.webp": "0b31928c5b133bd3b77991a642dabe79da2ac9b95fbd3526700370aae2f52b94",
+  "card-bg.webp": "6cfe70b511e11e9bf847b2a53b80450d456ece29957170e6134b23f5630386d6",
+  "gamma": 1.0
+ },
+ "hanzo": {
+  "cut.webp": "15cfd8107f471e49d347cf1a3881d77f1129ddaec4fe5f4eb61387bba65546e8",
+  "card-bg.webp": "cf77db3b706ececefdb2a58db4097a2004ea202a8fa78bd372c9292cf523bd49",
+  "gamma": 0.67
+ },
+ "hazard": {
+  "cut.webp": "eb1d5211b5d45e4e083d61fa075696cebc58ff633ed9d4f6beee95564839d641",
+  "card-bg.webp": "8d64734c2c880bd0d8c1caf5cd3ea719ad74f95780637c3dc36940e5c3537e9c",
+  "gamma": 0.649
+ },
+ "hog": {
+  "cut.webp": "92096750f1ea7b9ed204cff4b9085bcb4fa61064b6eacc0aa3aea4ddb8957be2",
+  "card-bg.webp": "75858f4bedd60da72d36a516c431f82c4e3c2139db62f2f876c333b59e3eaa06",
+  "gamma": 0.52
+ },
+ "illari": {
+  "cut.webp": "c1a82847725590e414866834806e4ddc0ef7f019dfdc95895d4c8aa2f40566db",
+  "card-bg.webp": "15ee5c30c2516f7ee2ab41637f76d3d011f166b887a879f876eb1a99c5130a32",
+  "gamma": 0.692
+ },
+ "jetcat": {
+  "cut.webp": "5994142af9d674f82ef42de23cabcb538c1b3ec21454de6a7d12466492031b15",
+  "card-bg.webp": "1e38d97806c70d237d60465ddff4293edabda7c18dc551a1966df8924f4ef767",
+  "gamma": 1.0
+ },
+ "jq": {
+  "cut.webp": "b735fd82c9d3b6a0435fac0179f867108b7900698a806e1a28b2ad878a262201",
+  "card-bg.webp": "e49d93888825b5d21d8080454cf3b58721fe0763a9f06b6535d8714b942e89b9",
+  "gamma": 0.52
+ },
+ "junkrat": {
+  "cut.webp": "6459b1e947bfc87b9361adbf0fd4276840f06dbd3cca433dd47229b6e4cf9544",
+  "card-bg.webp": "2feb5204fd892038e6dedd92b024cbf047439c0a52ce9452bc4edc231f19a161",
+  "gamma": 0.52
+ },
+ "juno": {
+  "cut.webp": "63b6c3fee38148ebe97c657d292b0061aa96c0552674fa665bf66ccbef452b69",
+  "card-bg.webp": "4c5977ebf04da589883f27ebc80fc84e37d30c6b096220a9a062e97b5708a241",
+  "gamma": 0.711
+ },
+ "kiriko": {
+  "cut.webp": "eb6d5df90656debdc7c7d2f2ea4174a0f49f39d9e227f85a5c8f317e15082b2d",
+  "card-bg.webp": "6e4ddfd93a6dc5a0f95d663fa596fe84ffa13809f936393acb239aaf393381fa",
+  "gamma": 0.666
+ },
+ "lucio": {
+  "cut.webp": "7946c9019b2c8e460a904ef0161e5a08d961638b5ac36ad11a52f28ada856f0c",
+  "card-bg.webp": "e4db8e888254d8c634255b470cfc4f3ae479d5f0b964813374deb7aa7400bdb6",
+  "gamma": 0.935
+ },
+ "lw": {
+  "cut.webp": "25c473c187221e1c9fe9325fa826bb36403082a372da0a0ada6c53fda5610f11",
+  "card-bg.webp": "cb4a15314dd39f52a951607418e8321cf8176234b9ee68390954b658a0e6655b",
+  "gamma": 1.0
+ },
+ "mauga": {
+  "cut.webp": "cadd9c6a3ed9dd65faee42dbc2d9a2c5fb813fe628e9bf09e0bb5fcfbfe0cc64",
+  "card-bg.webp": "2eb7b41265d775484c94b6ec0827700bfec316895d5656e87b2de79b8b5a0593",
+  "gamma": 0.801
+ },
+ "mei": {
+  "cut.webp": "2d6d58afeef2cbbadb60bd0a6b32c443d745c751e1e560d02b0be28ec65ac45e",
+  "card-bg.webp": "aed5437df878da9dac53d4a66abfbd42e31add1f9d4e354d74d5f1a16071b982",
+  "gamma": 0.903
+ },
+ "mercy": {
+  "cut.webp": "878d7c0c40cf79867c0dc9d2a32fa3819476088115a36abaf0f478033fcec539",
+  "card-bg.webp": "41c43d6cd5c089e1b0f69c46b017157f3e4264e1580780c490261101b0532a65",
+  "gamma": 1.0
+ },
+ "mizuki": {
+  "cut.webp": "d0c23ba7099b7135839334abdf68d655514f9f6d189f9dec111473a52e978f55",
+  "card-bg.webp": "cdbba2a58b6b149afc330180861150cc428fb99bde9b0776b02eaa4e26ef3101",
+  "gamma": 0.561
+ },
+ "moira": {
+  "cut.webp": "33bfdbb51d767e1fc599dfb958ac61fc3fafaa15459760fb287bd053c776bef5",
+  "card-bg.webp": "5ee87d5a3a511f923ab83f0d479f776b214d2d0297aa8e8d0761a0d5e3263e22",
+  "gamma": 0.765
+ },
+ "orisa": {
+  "cut.webp": "946dd26d808c637a56f92ba3c481bccd5f382db1e61a5051861626996eca8d6e",
+  "card-bg.webp": "f2b587513d112d3daac57f2dd6b9e4ad2eb140cb6ebe7cf9fff7c22edb3882c6",
+  "gamma": 1.0
+ },
+ "pharah": {
+  "cut.webp": "5de6ab27c7b8a6a0fbd0aa52849f24803fdf11cda49d54ad9838919450c057e2",
+  "card-bg.webp": "80edf2a3c2353f4ad6e9e873f173e27706463152524502ef87b7b9603a84411b",
+  "gamma": 1.0
+ },
+ "ram": {
+  "cut.webp": "6eefc07bd6485697b1486096bab0bee8d253791902d91a36a99e528f9599bd6f",
+  "card-bg.webp": "e03868510b7509245d9e91541e3329c7a2025f1b814925014bc4e1c0203770ee",
+  "gamma": 1.0
+ },
+ "reaper": {
+  "cut.webp": "e107c2e675efea6b4ca6a34127a108ae8c72787cda7a4f3ec2b36a11cb5c0263",
+  "card-bg.webp": "5949af5527989548baa9637ec98d96883346366f0b3e4c0278f07d29420688f0",
+  "gamma": 0.65
+ },
+ "rein": {
+  "cut.webp": "f648f1e91c838b4c58c8f5f2a715012de732e3ae6d7ec452cdec3e7aee865a48",
+  "card-bg.webp": "60bdc6c93ca7601264cf23bb3de86363bb4d96769a5601a9ee32cf99ce4bf8ff",
+  "gamma": 1.0
+ },
+ "shion": {
+  "cut.webp": "547d3f28572b539bc42f3193d1c5cd135dccb08ff1611c8824d820161bea77fd",
+  "card-bg.webp": "949930857302679e4bf8a887ece2a2f9ccc9631a98081f407bc5c3796662dceb",
+  "gamma": 0.986
+ },
+ "sierra": {
+  "cut.webp": "bbd976c25c4c1793421717cb3e6b6b393e4748c85ff35cf62dac56e4408ecf77",
+  "card-bg.webp": "b3acab0661bb567892278816c8e5892ed5ded7346691af5093a553b0460955ea",
+  "gamma": 0.632
+ },
+ "sigma": {
+  "cut.webp": "2709c7ec736cacf903de789bfad748c0165ac020d87789cb2bb1b0b561507486",
+  "card-bg.webp": "590b07d422b47f8527a3221b669c38498f0a3b96d16af1bff1d4af55f3621451",
+  "gamma": 0.729
+ },
+ "sojourn": {
+  "cut.webp": "8f95ae659bffdb356249f8211f736e023d70874db9bcf43f93604b5f4c91e64a",
+  "card-bg.webp": "2cd321a3052bbf237a21dc8e3f71406faf6cd5f3bfec55eba94013fedbcb4090",
+  "gamma": 1.0
+ },
+ "soldier": {
+  "cut.webp": "078e1571aad618adba6409245b22befed51fa38d2677b08f484efef144d81d44",
+  "card-bg.webp": "6da43a31f3b7e19bbdbecda949fe19709c2dfe86e2eadcd8d220ae4f58a50cd0",
+  "gamma": 1.0
+ },
+ "sombra": {
+  "cut.webp": "e74dab9ce6a67a813c626ef1a42ac53bb188fccb9e1fb2194da527e467f295e5",
+  "card-bg.webp": "04a8c56732028bda570f24984bca9ae1cf80a8f01df1b1be5b19a25a8da10be3",
+  "gamma": 0.647
+ },
+ "sym": {
+  "cut.webp": "f324b1151ad4928b68c509bb26e9a6a89cc5676d65f17f75a5ccfa0899f864cd",
+  "card-bg.webp": "b748ef59a4712d5cb5e43d87ab3b900a27bc6daee84401defffc103d06b13ba5",
+  "gamma": 0.814
+ },
+ "torb": {
+  "cut.webp": "9729b76af040d8be05116e743151af1ca9b17c11f2c40a8c26cc820483b13d8d",
+  "card-bg.webp": "e31f09a43369ace80a1abeb213f9d353c16a03c332c08faa5b9f513d56ad81ec",
+  "gamma": 1.0
+ },
+ "tracer": {
+  "cut.webp": "188ffcac7c55aecac70877e9b933b2ed5fc703e3d8b22d631785c990c901a0c9",
+  "card-bg.webp": "a52bfae6be882cb3819df2d89a46fd369cf94c87c16502659c3db296cc96aeb8",
+  "gamma": 0.876
+ },
+ "vendetta": {
+  "cut.webp": "44a338e3a070f282b88b3cb4d1a99c995cb8ce020860951bffd04415c08900a8",
+  "card-bg.webp": "d147c8af9478c7c827a0549433b00fe3305cd7408fcebd4f48ff46c636caa92d",
+  "gamma": 0.617
+ },
+ "venture": {
+  "cut.webp": "fde20f5e2f95861535dfb8ec0aca4991d0607c616e1e2c3b2a93b7dac7b22511",
+  "card-bg.webp": "8b29f94d48dfe6ed41c18f0419f0b7f41cb7c145a0982a9d6138574740d6971c",
+  "gamma": 0.801
+ },
+ "widow": {
+  "cut.webp": "540aa7cc0cb99c99931f8cd0c51c46f05f8420fb1556acb2ca4fc06c403e10ab",
+  "card-bg.webp": "602b0c37a50730bc63684ec8d974fe71fdd5c0fabfe033c784edb992ce363d7b",
+  "gamma": 0.52
+ },
+ "winston": {
+  "cut.webp": "af848e070faeb67ae1e12431626d5dfacf76b4e279cdf1845d9ffe646f759d04",
+  "card-bg.webp": "65a45d2e4e7977b6b372b054c68b2eafe972fc131461a14ceb7abf0e5574fee8",
+  "gamma": 0.83
+ },
+ "wuyang": {
+  "cut.webp": "c0de25db7d7df5e5b0bdb8a4ac91447eb064bcb5ec15a7c3c3b2eed94e02447e",
+  "card-bg.webp": "e3465173ecf6655f31f07022b81d9454334118dc948cff4448d0896342c19e2c",
+  "gamma": 0.796
+ },
+ "zarya": {
+  "cut.webp": "040528d6fc656883b973d5d60fad920392d0be92b5ed6b59f6975a07c70beb77",
+  "card-bg.webp": "d6bdbafb87b589fcb3ad98ce58f332b2e6eee71445f058e5ca39d7eb74c9b2e2",
+  "gamma": 1.0
+ },
+ "zen": {
+  "cut.webp": "1dd154322a4119dc3cf7a4c031e1ac70c9ba7e040e00814fd4abba99170fb8e0",
+  "card-bg.webp": "a330689771ddd9ef72c685fed75e85f9bc3387ed34197f77d6c7263b4892a692",
+  "gamma": 1.0
+ }
+}
