@@ -58,6 +58,10 @@
     cur = S.compute(T, ROLES, { asOf: r.to, from: r.from || null, region: region });
     prev = r.prev && r.prev.from >= ((T.dates || {}).min || "")
       ? S.compute(T, ROLES, { asOf: r.prev.to, from: r.prev.from, region: region }) : null;
+    /* A previous window with no maps (the week between the regional
+       playoffs and the World Finals) has nothing to compare with: no
+       arrows, rather than "NEW" on every hero. */
+    if (prev && !((prev.bucket("*") || {}).maps)) prev = null;
     label = r.label;
     link = "t=" + encodeURIComponent(r.key) + (r.key === "custom" ? "&tf=" + r.from + "&tt=" + r.to : "");
     if (state.region) link += "&region=" + state.region;

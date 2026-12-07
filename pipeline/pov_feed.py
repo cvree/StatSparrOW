@@ -144,7 +144,8 @@ def main(argv=None) -> int:
         for v in new[:20]:
             print("  ", v["published"], v["id"], v["title"])
         return 0
-    if old and added == 0 and [(v["id"], v.get("heroes")) for v in vids] == [(v["id"], v.get("heroes")) for v in old]:
+    if old and added == 0 and [(v["id"], v.get("heroes"), v.get("series")) for v in vids] == \
+            [(v["id"], v.get("heroes"), v.get("series")) for v in old]:
         print("pov_feed: unchanged")
         return 0
     updated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

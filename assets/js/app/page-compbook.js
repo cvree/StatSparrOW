@@ -442,8 +442,9 @@
     const roles = U.roles();
     const r = TR.resolve({ region: state.cr || null });
     const cur = S.compute(T, roles, { asOf: r.to, from: r.from || null, region: state.cr || null });
-    const prev = r.prev && r.prev.from >= ((T.dates || {}).min || "")
+    let prev = r.prev && r.prev.from >= ((T.dates || {}).min || "")
       ? S.compute(T, roles, { asOf: r.prev.to, from: r.prev.from, region: state.cr || null }) : null;
+    if (prev && !((prev.bucket("*") || {}).maps)) prev = null;   /* an empty window compares with nothing */
     const before = new Map(prev ? prev.heroTiers("*").map((x) => [x.id, x.pickShare]) : []);
     const B = cur.bucket("*");
     if (!B || !B.maps) {
@@ -528,7 +529,8 @@
     const region = state.cr || null;
     const r = TR ? TR.resolve({ region: region }) : { to: (T.dates || {}).max, from: null };
     const cur = mapTally(r.from, r.to, region);
-    const prev = r.prev && r.prev.from >= ((T.dates || {}).min || "") ? mapTally(r.prev.from, r.prev.to, region) : null;
+    let prev = r.prev && r.prev.from >= ((T.dates || {}).min || "") ? mapTally(r.prev.from, r.prev.to, region) : null;
+    if (prev && !prev.maps.size) prev = null;   /* an empty window compares with nothing */
     /* Every map in the catalog, plus any the spreadsheet names that the
        catalog does not (none today; kept so one is never dropped). */
     /* Clash maps are out of the pool for good (owner, 2026-12-06): no

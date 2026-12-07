@@ -68,7 +68,7 @@
       const key = norm(m[3]) + "|" + norm(m[4]) + "|" + norm(ev);
       let g = groups.get(key);
       if (!g) groups.set(key, g = { a: m[3], b: m[4], event: ev, latest: "", povs: [] });
-      g.povs.push({ id: v.id, player: m[1], tag: m[2], published: v.published, duration: v.duration,
+      g.povs.push({ id: v.id, player: m[1], tag: m[2], published: v.published, duration: v.duration, series: v.series || null,
         heroes: (v.heroes || []).filter((h) => P.idx && P.idx.heroes && P.idx.heroes.has(h)) });
       if ((v.published || "") > g.latest) g.latest = v.published || "";
     });
@@ -100,8 +100,18 @@
     return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
   };
 
-  function team(name) {
+  /* The team's own name once the title's spelling is recognised: the
+     uploader types names by hand ("The Gatos Guappos"). */
+  const teamName = (name) => {
     const id = teamId(name);
+    if (!id) return name;
+    const row = ((window.OWCS_SHEET_TIERS || {}).teams || {})[id];
+    return (P.team && (P.team(id) || {}).name) || (Array.isArray(row) ? row[0] : row && row.name) || name;
+  };
+
+  function team(raw) {
+    const id = teamId(raw);
+    const name = teamName(raw);
     const inner = '<span class="pv-team__logo">' + P.teamMark(id ? id : { id: name, name: name }, 28) + "</span>" +
       '<span class="pv-team__name">' + esc(name) + "</span>";
     return id
@@ -120,11 +130,29 @@
       "</a></li>";
   }
 
+  /* The day the series was PLAYED. A POV goes up hours to days after its
+     series (the Asia final of Nov 22 was posted on Nov 25), so the upload
+     day is not the match day. pipeline/pov_heroes.py names each video's
+     series (`series`); its date comes from the series list. */
+  function playedOn(g) {
+    const T = window.OWCS_SHEET_TIERS;
+    if (!T || !T.matches) return null;
+    if (!T._byId) Object.defineProperty(T, "_byId", { value: new Map(T.matches.filter(Boolean).map((m) => [m.id, m])) });
+    const ds = g.povs.map((p) => p.series && T._byId.get(p.series)).filter((m) => m && m.d).map((m) => m.d);
+    return ds.length ? ds.sort().pop() : null;
+  }
+  const dayOf = (iso) => {
+    const d = iso ? new Date(iso + "T12:00:00") : null;
+    return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  };
+
   function card(g) {
+    const played = playedOn(g);
+    const when = played ? dayOf(played) : (g.latest ? day(g.latest) : "");
     return '<article class="pv-series">' +
       '<header class="pv-series__head">' +
         team(g.a) + '<span class="pv-series__vs">vs</span>' + team(g.b) +
-        '<span class="pv-series__ev dim small">' + esc(g.event) + (g.latest ? " · " + esc(day(g.latest)) : "") + "</span>" +
+        '<span class="pv-series__ev dim small">' + esc(g.event) + (when ? " · " + esc(when) : "") + "</span>" +
       "</header>" +
       '<ul class="pv-povs">' + g.povs.map(pov).join("") + "</ul>" +
       "</article>";
@@ -140,7 +168,7 @@
   function options(all) {
     const heroes = new Map(), players = new Map(), teams = new Map(), events = new Map();
     all.forEach((g) => {
-      [g.a, g.b].forEach((t) => { const k = keyOf.team(t); if (!teams.has(k)) teams.set(k, (teamId(t) && P.team && P.team(teamId(t)) || {}).name || t); });
+      [g.a, g.b].forEach((t) => { const k = keyOf.team(t); if (!teams.has(k)) teams.set(k, teamName(t)); });
       if (!events.has(keyOf.event(g.event))) events.set(keyOf.event(g.event), g.event);
       g.povs.forEach((p) => {
         if (!players.has(keyOf.player(p.player))) players.set(keyOf.player(p.player), p.player);

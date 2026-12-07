@@ -11,7 +11,9 @@ which heroes each player played (assets/data/external_sheet/detail-*.js,
 teams.a/b.players[].heroes). This finds the series the POV is from (the
 same two teams, at the event the title names, the latest such series)
 and lists the heroes that player played in it, most maps first. The Meta
-page's POV filters read that list (assets/js/app/povfeed.js).
+page's POV filters read that list (assets/js/app/povfeed.js); the
+series id goes on the video too (`series`), so the page dates the POV by
+the day the series was played, not the day it was posted.
 
 A POV whose series or player is not in the spreadsheet yet gets no
 heroes; the next run tries again (pov-feed runs every three hours, after
@@ -152,6 +154,12 @@ def attach(videos: list[dict], book: Book | None = None) -> int:
             n += 1
         else:
             v.pop("heroes", None)
+        # The series it is from, so the page can say the day it was PLAYED
+        # (a POV is posted hours to days later; fact check, 2026-12-07).
+        if s and s.get("id"):
+            v["series"] = s["id"]
+        else:
+            v.pop("series", None)
     return n
 
 

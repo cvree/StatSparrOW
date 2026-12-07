@@ -89,7 +89,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "kiriko",
     "doctrine"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "1clKeDC-XKI",
@@ -101,7 +102,8 @@ window.OWCS_POV_VODS = {
     "brig",
     "jetcat",
     "kiriko"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "RanysfkYmYc",
@@ -113,7 +115,8 @@ window.OWCS_POV_VODS = {
     "hazard",
     "dva",
     "mauga"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "dw5oEU87IGM",
@@ -126,7 +129,8 @@ window.OWCS_POV_VODS = {
     "cass",
     "widow",
     "shion"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "SqCCIhxOnqk",
@@ -137,7 +141,8 @@ window.OWCS_POV_VODS = {
     "tracer",
     "sym",
     "venture"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "9xLYYLbIHig",
@@ -151,7 +156,8 @@ window.OWCS_POV_VODS = {
     "wuyang",
     "bap",
     "doctrine"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "Qwd357by5EE",
@@ -161,7 +167,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "kiriko",
     "doctrine"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "YxwjCEeaMrM",
@@ -172,7 +179,8 @@ window.OWCS_POV_VODS = {
     "jq",
     "dva",
     "orisa"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "HhYj9ndqd9s",
@@ -184,7 +192,8 @@ window.OWCS_POV_VODS = {
     "sym",
     "genji",
     "reaper"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "piaItg_XuXY",
@@ -195,7 +204,8 @@ window.OWCS_POV_VODS = {
     "sojourn",
     "widow",
     "ashe"
-   ]
+   ],
+   "series": "xm-7391c338c5"
   },
   {
    "id": "Oi6-CXlLXMA",
@@ -208,7 +218,8 @@ window.OWCS_POV_VODS = {
     "kiriko",
     "mizuki",
     "lucio"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "Rf-GJ_0Q0Mk",
@@ -222,7 +233,8 @@ window.OWCS_POV_VODS = {
     "tracer",
     "bastion",
     "sym"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "7YnQt6rWBOY",
@@ -233,7 +245,8 @@ window.OWCS_POV_VODS = {
     "juno",
     "lucio",
     "jetcat"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "XMpQBbrZUz0",
@@ -246,7 +259,8 @@ window.OWCS_POV_VODS = {
     "dva",
     "zarya",
     "domina"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "zTM3_bdgMME",
@@ -260,7 +274,8 @@ window.OWCS_POV_VODS = {
     "vendetta",
     "reaper",
     "tracer"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "6tfTVVChIl4",
@@ -272,7 +287,8 @@ window.OWCS_POV_VODS = {
     "sojourn",
     "ashe",
     "cass"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "qGCt8PZSu-U",
@@ -285,7 +301,8 @@ window.OWCS_POV_VODS = {
     "ana",
     "bap",
     "juno"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "JBhmSnZ9Apg",
@@ -298,7 +315,8 @@ window.OWCS_POV_VODS = {
     "lucio",
     "kiriko",
     "juno"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "bGhcoYyLybY",
@@ -312,7 +330,8 @@ window.OWCS_POV_VODS = {
     "dva",
     "sigma",
     "orisa"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "-xD2LexXlDY",
@@ -324,7 +343,8 @@ window.OWCS_POV_VODS = {
     "sym",
     "vendetta",
     "tracer"
-   ]
+   ],
+   "series": "xm-e8fe89d436"
   },
   {
    "id": "OBg46nDHjUE",
@@ -335,7 +355,8 @@ window.OWCS_POV_VODS = {
     "juno",
     "kiriko",
     "doctrine"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "mJI71kMu-eQ",
@@ -346,7 +367,8 @@ window.OWCS_POV_VODS = {
     "lucio",
     "brig",
     "jetcat"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "q_ulnYJkxK0",
@@ -356,7 +378,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "jq",
     "mauga"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "vbf_lcF22LM",
@@ -366,7 +389,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "zarya",
     "mauga"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "YFo1wa4F5mY",
@@ -379,7 +403,8 @@ window.OWCS_POV_VODS = {
     "tracer",
     "sojourn",
     "genji"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "FuQ9HKVCU74",
@@ -394,7 +419,8 @@ window.OWCS_POV_VODS = {
     "tracer",
     "hanzo",
     "sym"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "zSlBh_RYgGY",
@@ -405,7 +431,8 @@ window.OWCS_POV_VODS = {
     "juno",
     "lucio",
     "kiriko"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "k_alrf9e1yM",
@@ -416,7 +443,8 @@ window.OWCS_POV_VODS = {
     "brig",
     "lucio",
     "jetcat"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "Vkmb_XcMPPk",
@@ -429,7 +457,8 @@ window.OWCS_POV_VODS = {
     "pharah",
     "echo",
     "genji"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "giprW7wFBSA",
@@ -443,7 +472,8 @@ window.OWCS_POV_VODS = {
     "widow",
     "sym",
     "bastion"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "swI4PHu7ZVM",
@@ -454,7 +484,8 @@ window.OWCS_POV_VODS = {
     "mauga",
     "jq",
     "hazard"
-   ]
+   ],
+   "series": "xm-eaf8da4635"
   },
   {
    "id": "yPvA97HeZE0",
@@ -465,7 +496,8 @@ window.OWCS_POV_VODS = {
     "kiriko",
     "ana",
     "doctrine"
-   ]
+   ],
+   "series": "xm-a26f2d427b"
   },
   {
    "id": "2WD3powTxCc",
@@ -475,7 +507,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "jetcat",
     "lucio"
-   ]
+   ],
+   "series": "xm-a26f2d427b"
   },
   {
    "id": "atVfpwFZkgA",
@@ -486,13 +519,15 @@ window.OWCS_POV_VODS = {
     "tracer",
     "vendetta",
     "sym"
-   ]
+   ],
+   "series": "xm-a26f2d427b"
   },
   {
    "id": "9vPcyn6d_rA",
    "title": "[ LIP ] The Not So Evil Doctor | Crazy Raccoon vs T1 | OWCS Korea Stage 3",
    "published": "2026-11-20T07:00:01Z",
-   "duration": 2768
+   "duration": 2768,
+   "series": "xm-a9d8e8a6fb"
   },
   {
    "id": "tPkMn2nD9BA",
@@ -505,7 +540,8 @@ window.OWCS_POV_VODS = {
     "zen",
     "kiriko",
     "ana"
-   ]
+   ],
+   "series": "xm-6f14531310"
   },
   {
    "id": "vo2hKeExfPs",
@@ -515,7 +551,8 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "kiriko",
     "juno"
-   ]
+   ],
+   "series": "xm-c68003cc6a"
   },
   {
    "id": "uYhk6mCEovg",
@@ -526,7 +563,8 @@ window.OWCS_POV_VODS = {
     "jq",
     "hazard",
     "ram"
-   ]
+   ],
+   "series": "xm-c68003cc6a"
   },
   {
    "id": "WgRifihdLps",
@@ -537,7 +575,8 @@ window.OWCS_POV_VODS = {
     "sym",
     "genji",
     "echo"
-   ]
+   ],
+   "series": "xm-c20c2e16bf"
   },
   {
    "id": "cgTkuD9eYHk",
@@ -548,7 +587,8 @@ window.OWCS_POV_VODS = {
     "jq",
     "mauga",
     "dva"
-   ]
+   ],
+   "series": "xm-312bbe9d7a"
   }
  ]
 };
