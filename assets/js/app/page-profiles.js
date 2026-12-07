@@ -168,16 +168,16 @@
       return '<li><a class="cb-team" href="hero.html?id=' + encodeURIComponent(x.id) + '">' + P.heroFace(x, 26) +
         "<span>" + esc(x.name) + "</span></a><b>" + r.w + "–" + r.l + '</b><span class="dim small">' + pct(r.win) + "</span></li>";
     };
-    const col = (title, sub, rows) => '<section class="cb-box"><h3>' + esc(title) + "</h3>" +
+    const col = (title, rows) => '<section class="cb-box"><h3>' + esc(title) + "</h3>" +
       (rows.length ? '<ul class="pair-list">' + rows.map(row).join("") + "</ul>"
         : '<p class="dim small">—</p>') + "</section>";
     return '<p class="cb-summary">' + esc(h.name) + "'s team: <b>" + t.base.w + "–" + t.base.l + "</b> over " + t.maps +
       " map" + (t.maps === 1 ? "" : "s") + ".</p>" +
       '<div class="cb-grid cb-grid--heroes u-mt-3">' +
-      col("Best with", "Teammates with the best record alongside.", t.bestWith) +
-      col("Played most with", "The usual partners.", t.mostWith) +
-      col("Hardest against", "Enemy heroes it does worst into.", t.hardestAgainst) +
-      col("Best against", "Enemy heroes it does best into.", t.bestAgainst) + "</div>";
+      col("Best with", t.bestWith) +
+      col("Played most with", t.mostWith) +
+      col("Hardest against", t.hardestAgainst) +
+      col("Best against", t.bestAgainst) + "</div>";
   }
 
   /* The tools, one tap from any team. */

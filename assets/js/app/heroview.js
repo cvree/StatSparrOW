@@ -75,9 +75,8 @@
       "</button></li>";
   }
 
-  function box3(title, sub, rows) {
+  function box3(title, rows) {
     return '<div class="mv-role hv-col"><h4>' + esc(title) + "</h4>" +
-      '<p class="dim small hv-col__sub">' + esc(sub) + "</p>" +
       (rows.length ? '<ul class="hv-pairs">' + rows.map(pair).join("") + "</ul>"
         : '<p class="dim small">Not enough maps together yet.</p>') + "</div>";
   }
@@ -96,14 +95,13 @@
       body =
         '<p class="hv__base">' + esc(h.name) + "’s team: <b>" + t.base.w + "–" + t.base.l + "</b> over " + t.maps +
           " map" + (t.maps === 1 ? "" : "s") + ".</p>" +
-        '<section class="mv-sec hv-best"><h3 class="mv-sec__h">Best with' +
-          ' <span class="mv-sec__note">teammates with the best record alongside</span></h3>' +
+        '<section class="mv-sec hv-best"><h3 class="mv-sec__h">Best with</h3>' +
           (t.bestWith.length ? '<ul class="hv-pairs hv-pairs--lead">' + t.bestWith.map(pair).join("") + "</ul>"
             : '<p class="dim small">Not enough maps together yet.</p>') + "</section>" +
         '<div class="mv-roles hv-cols">' +
-          box3("Played most with", "The usual partners.", t.mostWith) +
-          box3("Hardest against", "Enemy heroes it does worst into.", t.hardestAgainst) +
-          box3("Best against", "Enemy heroes it does best into.", t.bestAgainst) +
+          box3("Played most with", t.mostWith) +
+          box3("Hardest against", t.hardestAgainst) +
+          box3("Best against", t.bestAgainst) +
         "</div>" +
         "";
     }

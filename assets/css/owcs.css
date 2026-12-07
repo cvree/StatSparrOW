@@ -3730,7 +3730,6 @@ body.opens-blue main > .hm-window .hm-window__k { color: var(--on-blue); }
 .hv-best { padding: var(--s-4); border-radius: var(--r-3); border: 1px solid rgba(53, 207, 141, .28); background: var(--wash-emerald); }
 .hv-col { padding: var(--s-3) var(--s-2) var(--s-2); }
 .hv-col h4 { padding: 0 6px; }
-.hv-col__sub { margin: -2px 0 2px; padding: 0 6px; }
 .hv-col .hv-pair__win { width: auto; }
 .hv__note { margin: 0; }
 .hv__foot { margin: 0; }

@@ -46,7 +46,7 @@
   let result = null;
   let shown = PAGE;
   /* The Maps tab's own view: a mode to narrow to and an order. */
-  const mapView = { mode: P.qs("mmo") || "", sort: ["played", "az", "za"].indexOf(P.qs("msort")) >= 0 ? P.qs("msort") : "played" };
+  const mapView = { mode: P.qs("mmo") || "", sort: ["played", "least", "az", "za"].indexOf(P.qs("msort")) >= 0 ? P.qs("msort") : "played" };
 
   const opts = (over) => {
     const s = Object.assign({}, state, over || {});
@@ -626,6 +626,7 @@
 
     const rankOf = new Map(played.map((x, i) => [x.id, i + 1]));
     const sorters = { played: (a, b) => rankOf.get(a.id) - rankOf.get(b.id),
+      least: (a, b) => rankOf.get(b.id) - rankOf.get(a.id),
       az: (a, b) => a.name.localeCompare(b.name),
       za: (a, b) => b.name.localeCompare(a.name) };
     const list = played.filter(inMode).sort(sorters[mapView.sort] || sorters.played);
@@ -666,9 +667,9 @@
     };
     const idle = rows.filter((x) => !x.n && inMode(x));
     const bar = '<div class="mp-bar"><div class="tc-sort" role="group" aria-label="Sort maps">' +
-      /* A second tap on A–Z flips it to Z–A, and back. */
-      [["played", "Most played"], ["az", mapView.sort === "za" ? "Z–A" : "A–Z"]].map((o) => {
-        const on = mapView.sort === o[0] || (o[0] === "az" && mapView.sort === "za");
+      /* A second tap flips a sort: Most played ⇄ Least played, A–Z ⇄ Z–A. */
+      [["played", mapView.sort === "least" ? "Least played" : "Most played"], ["az", mapView.sort === "za" ? "Z–A" : "A–Z"]].map((o) => {
+        const on = mapView.sort === o[0] || (o[0] === "az" && mapView.sort === "za") || (o[0] === "played" && mapView.sort === "least");
         return '<button type="button" data-msort="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + "</button>";
       }).join("") +
       "</div>" + (mapView.mode ? '<button type="button" class="tc-clear" data-mode="">' + esc(mapView.mode) + " only · show all ✕</button>" : "") + "</div>";
@@ -702,8 +703,9 @@
         if (m) mapView.mode = mapView.mode === m.dataset.mode ? "" : m.dataset.mode;
         else if (so) {
           const want = so.dataset.msort;
-          mapView.sort = want === "az" && (mapView.sort === "az" || mapView.sort === "za")
-            ? (mapView.sort === "az" ? "za" : "az") : want;
+          const flip = { az: "za", za: "az", played: "least", least: "played" };
+          const group = (k) => (k === "za" ? "az" : k === "least" ? "played" : k);
+          mapView.sort = group(mapView.sort) === want ? flip[mapView.sort] : want;
         }
         else return;
         P.setQs({ mmo: mapView.mode, msort: mapView.sort === "played" ? "" : mapView.sort });
