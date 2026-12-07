@@ -296,11 +296,24 @@ class world_finals_grand_final_unset:
     written. Once the editors add the card, the rule under test (a round
     the sheet has no card for is kept from Liquipedia) has nothing to
     show. So, while the test runs, the sheet's World Finals Grand Final
-    card is left out; everything else is the real committed import."""
+    card is left out, scheduled or played (the final was played on
+    2026-12-06); everything else is the real committed import."""
 
     def __enter__(self):
         self._cards = SB.scheduled_cards
+        self._read = SB.read_js_object
         cards = self._cards
+        read = self._read
+
+        def read_js_object(path):
+            doc = read(path)
+            if path == SB.SERIES_JS and doc:
+                doc = dict(doc, series=[s for s in doc.get("series") or []
+                                        if not (s.get("event") == "World Finals"
+                                                and SB.classify(s.get("format"))["round"] == "Grand Final")])
+            return doc
+
+        SB.read_js_object = read_js_object
 
         def scheduled_cards(aliases):
             out = cards(aliases)
@@ -314,6 +327,7 @@ class world_finals_grand_final_unset:
 
     def __exit__(self, *exc):
         SB.scheduled_cards = self._cards
+        SB.read_js_object = self._read
         return False
 
 
@@ -588,7 +602,10 @@ def test_world_finals_times() -> None:
     pairs differently; their times still come through)."""
     with open(SB.LIQUIPEDIA, encoding="utf-8") as f:
         lp = json.load(f)
-    timed_lp = [x for x in lp.get("matches") or [] if x.get("event") == "international/world-finals" and x.get("startsAt")]
+    # A row with no round is not a World Finals series: Liquipedia lists the
+    # showmatch (downtown detectives vs uptown sleuths, 2026-12-06) on the page.
+    timed_lp = [x for x in lp.get("matches") or [] if x.get("event") == "international/world-finals"
+                and x.get("startsAt") and x.get("round")]
     wf = [m for m in load_export()["matches"] if m["event"] == "international/world-finals"]
     timed = [m for m in wf if m.get("startsAt")]
     print(f"  World Finals: {len(wf)} series, {len(timed)} timed, Liquipedia times {len(timed_lp)}")

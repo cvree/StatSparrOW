@@ -14,9 +14,24 @@
     "  {kind: 'team'|'player'|'hero'|'map'|'mode'|'region'|'stage', raw, to, by, at, note}",
     "",
     "Neither list ever edits VOD-derived data: a link only says two records describe",
-    "the same map; both are kept and compared field by field."
+    "the same map; both are kept and compared field by field.",
+    "",
+    "seriesScoreFixes[]  a series score the sheet wrote that is plainly wrong and that the",
+    "  sheet's own cells cannot repair (maps missing), checked against a second source:",
+    "  {slug, scoreA, scoreB, source, by, at, note}  (teamA/teamB as the sheet orders them)"
   ],
   "version": 1,
   "decisions": [],
-  "aliasApprovals": []
+  "aliasApprovals": [],
+  "seriesScoreFixes": [
+    {
+      "slug": "china-stage-3-w1-d2-g1-ou-gaming-vs-shengshi-esports",
+      "scoreA": 3,
+      "scoreB": 2,
+      "source": "liquipedia",
+      "by": "fact-check",
+      "at": "2026-12-07",
+      "note": "The sheet's card says 3-0 but lists three maps (2-1). Liquipedia, China Stage 3 Regular Season, 2026-10-04: OU Gaming 3-2 SHENGSHI Esports. Two maps are missing from the sheet."
+    }
+  ]
 }

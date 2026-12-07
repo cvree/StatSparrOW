@@ -213,7 +213,8 @@ def cmd_inventory(args, paths: Paths) -> int:
     from external_sheet.normalize import import_workbook
     normalized = None
     try:
-        normalized = import_workbook(raw, bundle.aliases(), bundle.layout())
+        normalized = import_workbook(raw, bundle.aliases(), bundle.layout(),
+                                     score_fixes=bundle.decisions.get("seriesScoreFixes") or [])
         inv = normalized["inventory"]
     except ImportFailed as exc:
         inv = exc.inventory

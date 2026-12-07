@@ -177,7 +177,8 @@ def _is_header_repeat(row: Row) -> bool:
 # =================================================================== import
 def import_workbook(raw: dict, aliases: AliasBook, layout: Layout,
                     previous_tabs: dict | None = None,
-                    accept_structure_change: bool = False) -> dict:
+                    accept_structure_change: bool = False,
+                    score_fixes: list | None = None) -> dict:
     """Parse the whole workbook. Returns {records…, inventory}. Raises
     ImportFailed when the structure cannot be trusted."""
     from . import cards as C
@@ -239,7 +240,7 @@ def import_workbook(raw: dict, aliases: AliasBook, layout: Layout,
         else:
             _parse_sheet(ctx, sheet, g, origin, header, inv)
 
-    _finish_matches(ctx)
+    _finish_matches(ctx, score_fixes or [])
     inventory = _inventory(ctx, raw, sheets_inv, credits)
     if any(t["purpose"] == "match_cards" for t in sheets_inv):
         pics = card_ref["pictures"]
@@ -972,22 +973,98 @@ def _match_row(ctx: Ctx, row: Row, filled: dict, tab: dict, inv: dict) -> str | 
     return None
 
 
-def _finish_matches(ctx: Ctx) -> None:
+def _score_winner(x: dict) -> str | None:
+    """The team a map's own score says won it, or None (no score, a draw)."""
+    a, b = x.get("scoreA"), x.get("scoreB")
+    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)) or a == b:
+        return None
+    return x["teamA"] if a > b else x["teamB"]
+
+
+def _reconcile(m: dict, maps: list) -> bool:
+    """Make a series' map winners add up to the series score the sheet
+    wrote (which agrees with Liquipedia for every series both list), using
+    only the sheet's own cells. Two repairs, each taken only when exactly
+    one way fits:
+
+      * a map whose winner cell disagrees with its own map score
+        ('winner-disagrees-with-map-score') takes the score's winner;
+      * maps with no winner at all take the wins the series still owes,
+        when they all go to the same team.
+
+    Returns True when the map winners now match the series score."""
+    want = (m["seriesScoreA"], m["seriesScoreB"])
+    count = lambda w: (sum(1 for x in maps if w(x) == m["teamA"]), sum(1 for x in maps if w(x) == m["teamB"]))
+    flagged = [x for x in maps if "winner-disagrees-with-map-score" in (x.get("flags") or [])
+               and _score_winner(x) and _score_winner(x) != x["winner"]]
+    fits = []
+    for mask in range(1, 1 << len(flagged)):
+        flip = {flagged[i]["id"] for i in range(len(flagged)) if mask >> i & 1}
+        if count(lambda x: _score_winner(x) if x["id"] in flip else x["winner"]) == want:
+            fits.append(flip)
+    if len(fits) == 1:
+        for x in maps:
+            if x["id"] in fits[0]:
+                w = _score_winner(x)
+                x["winner"], x["winnerSide"] = w, ("a" if w == x["teamA"] else "b")
+                x["winnerMethod"] = "map-score:reconciles-series-score"
+                x["flags"].append("winner-taken-from-map-score")
+        return True
+    open_maps = [x for x in maps if not x["winner"]]
+    wa, wb = count(lambda x: x["winner"])
+    owed_a, owed_b = want[0] - wa, want[1] - wb
+    if open_maps and min(owed_a, owed_b) == 0 and max(owed_a, owed_b) == len(open_maps):
+        team = m["teamA"] if owed_a else m["teamB"]
+        for x in open_maps:
+            x["winner"], x["winnerSide"] = team, ("a" if team == x["teamA"] else "b")
+            x["winnerMethod"] = "derived-from-series-score"
+            x["flags"].append("winner-derived-from-series-score")
+        return True
+    return False
+
+
+def _finish_matches(ctx: Ctx, score_fixes: list | None = None) -> None:
     """Series scores the sheet did not write are DERIVED from its own map
-    winners and labelled so; a written score that disagrees is flagged."""
+    winners and labelled so; a written score that disagrees is reconciled
+    from the sheet's own cells where exactly one reading fits, else flagged.
+
+    `score_fixes` are reviewed corrections (corrections/
+    external_reconciliation.json, seriesScoreFixes): {slug, scoreA, scoreB,
+    source, note}, for a written score that is plainly wrong and that the
+    sheet's own cells cannot repair (a series with maps missing)."""
+    fixes = {f.get("slug"): f for f in (score_fixes or []) if f.get("slug")}
     for m in ctx.matches.values():
         maps = [ctx.maps[i] for i in m["mapIds"] if i in ctx.maps]
         maps.sort(key=lambda x: x["order"] or 0)
         m["mapIds"] = [x["id"] for x in maps]
+        for x in maps:
+            x.setdefault("flags", [])
+        fx = fixes.get(m.get("slug"))
+        if fx and isinstance(fx.get("scoreA"), int) and isinstance(fx.get("scoreB"), int):
+            m["seriesScoreRawSheet"] = m.get("seriesScoreRaw")
+            m["seriesScoreA"], m["seriesScoreB"] = fx["scoreA"], fx["scoreB"]
+            m["seriesScoreMethod"] = "reviewed-fix:" + str(fx.get("source") or "")
+            m["winner"] = None
+            m.setdefault("flags", []).append("series-score-fixed")
+            if m.get("bestOf"):
+                m["seriesComplete"] = max(fx["scoreA"], fx["scoreB"]) >= (m["bestOf"] // 2 + 1)
         # By team id, not side: a map may list its teams in the other order.
         wa = sum(1 for x in maps if x["winner"] and x["winner"] == m["teamA"])
         wb = sum(1 for x in maps if x["winner"] and x["winner"] == m["teamB"])
+        # A written 0-0 beside played maps is an unfilled score card, not a
+        # result: the maps decide it.
+        if m["seriesScoreA"] == 0 and m["seriesScoreB"] == 0 and (wa or wb) and not fx:
+            m["seriesScoreA"] = None
+            m.setdefault("flags", []).append("series-score-0-0-ignored")
         if m["seriesScoreA"] is None and (wa or wb):
             m["seriesScoreA"], m["seriesScoreB"] = wa, wb
             m["seriesScoreMethod"] = "derived-from-map-winners"
+            if m.get("bestOf") and max(wa, wb) >= m["bestOf"] // 2 + 1:
+                m["seriesComplete"] = True
         elif m["seriesScoreA"] is not None and (wa or wb) and (m["seriesScoreA"], m["seriesScoreB"]) != (wa, wb):
-            m.setdefault("flags", []).append("series-score-disagrees-with-map-winners")
-            m["mapWinnerCount"] = [wa, wb]
+            if not _reconcile(m, maps):
+                m.setdefault("flags", []).append("series-score-disagrees-with-map-winners")
+                m["mapWinnerCount"] = [wa, wb]
         if not m["winner"] and m["seriesScoreA"] is not None and m["seriesScoreA"] != m["seriesScoreB"]:
             m["winner"] = m["teamA"] if m["seriesScoreA"] > m["seriesScoreB"] else m["teamB"]
             m["winnerMethod"] = "derived-from-series-score"

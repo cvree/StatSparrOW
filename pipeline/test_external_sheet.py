@@ -250,8 +250,12 @@ class ParseFixture(unittest.TestCase):
         self.assertEqual(bans, ["juno", "tracer"])
 
     def test_series_rows_and_within_sheet_disagreement(self):
+        # The series score the sheet wrote stands (it agrees with
+        # Liquipedia wherever both list a series); the one map whose winner
+        # cell disagrees with its own score takes the score's winner, and
+        # then the maps add up (fact check, 2026-12-07).
         m = next(x for x in self.n["matches"] if x["slug"].startswith("2026-07-05-fixture-falcons"))
-        self.assertIn("series-score-disagrees-with-map-winners", m["flags"])
+        self.assertNotIn("series-score-disagrees-with-map-winners", m["flags"])
         self.assertEqual(m["seriesScoreMethod"], "sheet")
         qt = next(x for x in self.n["matches"] if "qadsiah" in x["slug"])
         self.assertEqual((qt["seriesScoreA"], qt["seriesScoreB"]), (1, 2))
@@ -286,10 +290,67 @@ class ParseFixture(unittest.TestCase):
     def test_credit_text_is_found(self):
         self.assertTrue(any("made by" in c["text"].lower() for c in self.inv["credits"]))
 
-    def test_winner_score_disagreement_is_flagged_not_resolved(self):
+    def test_winner_score_disagreement_resolved_only_by_the_series_score(self):
         kr = self.map_by_slug("m1-kingsrow")
         self.assertIn("winner-disagrees-with-map-score", kr["flags"])
-        self.assertEqual(kr["winnerMethod"], "side-token")
+        self.assertIn("winner-taken-from-map-score", kr["flags"])
+        self.assertEqual(kr["winnerMethod"], "map-score:reconciles-series-score")
+
+
+class Reconcile(unittest.TestCase):
+    """normalize._finish_matches: map winners are made to add up to the
+    written series score only when exactly one reading of the sheet's own
+    cells fits."""
+
+    @staticmethod
+    def run_one(score, maps, fixes=None, slug="s"):
+        from external_sheet.normalize import Ctx, _finish_matches
+        ctx = Ctx(aliases=None, layout=None)
+        m = {"id": "m", "slug": slug, "teamA": "A", "teamB": "B", "bestOf": 5, "winner": None,
+             "seriesScoreA": score[0], "seriesScoreB": score[1], "seriesScoreMethod": "sheet",
+             "seriesScoreRaw": "%s-%s" % score, "mapIds": [], "flags": []}
+        for i, (w, sa, sb, flagged) in enumerate(maps):
+            x = {"id": "x%d" % i, "order": i + 1, "teamA": "A", "teamB": "B", "winner": w,
+                 "winnerSide": None, "scoreA": sa, "scoreB": sb,
+                 "flags": ["winner-disagrees-with-map-score"] if flagged else []}
+            ctx.maps[x["id"]] = x
+            m["mapIds"].append(x["id"])
+        ctx.matches["m"] = m
+        _finish_matches(ctx, fixes)
+        return m, [ctx.maps[i] for i in m["mapIds"]]
+
+    def test_flagged_map_takes_its_score_when_that_alone_fits(self):
+        m, maps = self.run_one((3, 2), [("A", 2, 0, False), ("A", 3, 1, False), ("A", 2, 3, True),
+                                        ("A", 1, 3, True), ("A", 1, 0, False)])
+        self.assertEqual([x["winner"] for x in maps], ["A", "A", "B", "B", "A"])
+        self.assertNotIn("series-score-disagrees-with-map-winners", m["flags"])
+
+    def test_two_ways_to_fit_resolve_nothing(self):
+        m, maps = self.run_one((3, 1), [("A", 2, 0, False), ("A", 1, 2, True), ("A", 0, 1, True),
+                                        ("A", 2, 0, False), ("A", 2, 0, False)])
+        self.assertEqual([x["winner"] for x in maps], ["A"] * 5)
+        self.assertIn("series-score-disagrees-with-map-winners", m["flags"])
+
+    def test_unplayed_map_takes_the_win_the_series_owes(self):
+        m, maps = self.run_one((4, 3), [("A", 1, 0, False), ("B", 0, 1, False), ("A", 1, 0, False),
+                                        ("B", 0, 1, False), ("A", 1, 0, False), ("B", 0, 1, False),
+                                        (None, None, None, False)])
+        self.assertEqual(maps[-1]["winner"], "A")
+        self.assertEqual(maps[-1]["winnerMethod"], "derived-from-series-score")
+
+    def test_written_0_0_beside_played_maps_is_ignored(self):
+        m, _ = self.run_one((0, 0), [("A", 2, 0, False), ("A", 1, 0, False), ("A", 3, 2, False)])
+        self.assertEqual((m["seriesScoreA"], m["seriesScoreB"]), (3, 0))
+        self.assertEqual(m["winner"], "A")
+        self.assertTrue(m["seriesComplete"])
+
+    def test_reviewed_score_fix(self):
+        m, _ = self.run_one((3, 0), [("A", 2, 1, False), ("B", 0, 1, False), ("A", 2, 1, False)],
+                            fixes=[{"slug": "s", "scoreA": 3, "scoreB": 2, "source": "liquipedia"}])
+        self.assertEqual((m["seriesScoreA"], m["seriesScoreB"]), (3, 2))
+        self.assertEqual(m["seriesScoreMethod"], "reviewed-fix:liquipedia")
+        self.assertIn("series-score-fixed", m["flags"])
+        self.assertEqual(m["winner"], "A")
 
 
 class Ids(unittest.TestCase):

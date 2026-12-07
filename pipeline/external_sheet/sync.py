@@ -71,7 +71,8 @@ def normalize_raw(raw_doc: dict, bundle: Bundle, previous_tabs: dict | None = No
                   accept_structure_change: bool = False) -> dict:
     return import_workbook(raw_doc["workbook"], bundle.aliases(), bundle.layout(),
                            previous_tabs=previous_tabs,
-                           accept_structure_change=accept_structure_change)
+                           accept_structure_change=accept_structure_change,
+                           score_fixes=bundle.decisions.get("seriesScoreFixes") or [])
 
 
 def payload_for(normalized: dict | None, manifest: dict, bundle: Bundle, fixture: bool = False):
@@ -157,7 +158,8 @@ def run_import(data: bytes, *, bundle: Bundle, manifest: dict, previous_normaliz
     prev = last_good(manifest)
     normalized = import_workbook(raw, bundle.aliases(), bundle.layout(),
                                  previous_tabs=(prev or {}).get("tabs"),
-                                 accept_structure_change=accept_structure_change)
+                                 accept_structure_change=accept_structure_change,
+                                 score_fixes=bundle.decisions.get("seriesScoreFixes") or [])
     inv = normalized["inventory"]
     entry = {
         "sha256": digest, "importedAt": at, "bytes": len(data), "sourceUrl": source_url,
