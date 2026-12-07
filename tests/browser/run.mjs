@@ -310,6 +310,57 @@ scenario("home: player POVs from ObsSojourn, grouped by series, each opening You
   await t.shot("povs");
 });
 
+/* POV filters (owner, 2026-12-07): hero, player, team and tournament. */
+scenario("home: the POV filters combine, count what matches and show an empty state", async (t) => {
+  await t.go("index.html");
+  const sels = t.page.locator("#pov .pv-filters select");
+  eq(await sels.count(), 4, "four filters");
+  const firsts = await sels.evaluateAll((ss) => ss.map((s) => s.options[0].textContent));
+  eq(firsts.join(","), "All Heroes,All Players,All Teams,All Tournaments", "in this order");
+  const count = () => t.page.locator("#pov-count").innerText();
+  const n0 = await count();
+  check(/^Newest first · \d+ videos?$/.test(n0), "one quiet line under them: " + n0);
+  const heroes = await t.page.$$eval('#pov select[data-pv="hero"] option', (os) => os.slice(1).map((o) => o.value));
+  check(heroes.length >= 5 && await t.page.evaluate((hs) => hs.every((h) => window.OWCS.idx.heroes.has(h)), heroes), "the hero menu lists known heroes only (" + heroes.length + ")");
+  const pick = heroes[0];
+  await t.page.focus('#pov select[data-pv="hero"]');
+  await t.page.selectOption('#pov select[data-pv="hero"]', pick);
+  const want = await t.page.evaluate((h) => window.OWCS_POV_VODS.videos.filter((v) => (v.heroes || []).indexOf(h) >= 0 &&
+    /\bOWCS\b|World Finals|Midseason|Champions Clash/i.test(v.title)).length, pick);
+  eq(await count(), "Newest first · " + want + " video" + (want === 1 ? "" : "s"), "the count follows the hero filter");
+  eq(await t.page.evaluate(() => document.activeElement && document.activeElement.dataset.pv), "hero", "focus stays on the filter");
+  const teams = await t.page.$$eval('#pov select[data-pv="team"] option', (os) => os.slice(1).map((o) => o.value));
+  for (const tm of teams) {
+    await t.page.selectOption('#pov select[data-pv="team"]', tm);
+    if (/ 0 videos$/.test(await count())) break;
+  }
+  if (/ 0 videos$/.test(await count())) {
+    check(/no videos match/i.test(await t.page.locator("#pov").innerText()), "nothing matching shows a short empty state");
+    await t.page.click("#pov [data-pv-clear]");
+    eq(await count(), n0, "Clear filters brings every video back");
+  } else t.note("every team had a video with " + pick);
+  await t.page.selectOption('#pov select[data-pv="hero"]', "");
+  await t.page.selectOption('#pov select[data-pv="team"]', "");
+  const ev = await t.page.$$eval('#pov select[data-pv="event"] option', (os) => os[1].value);
+  await t.page.selectOption('#pov select[data-pv="event"]', ev);
+  const evs = await t.page.$$eval("#pov .pv-series__ev", (es) => es.map((e) => e.textContent.split(" · ")[0].trim()));
+  check(evs.length >= 1 && new Set(evs).size === 1, "a tournament keeps only its series: " + evs.join(" | "));
+  await t.page.selectOption('#pov select[data-pv="event"]', "");
+  const latest = await t.page.$$eval("#pov .pv-series__ev", (es) => es.map((e) => e.textContent));
+  check(latest.length >= 1, "the list is back");
+  await t.page.evaluate(() => document.getElementById("h-maps").scrollIntoView());
+  await t.shot("pov-filters");
+});
+
+scenario("home: on a phone the POV filters wrap two per row", { viewport: "phone" }, async (t) => {
+  await t.go("index.html");
+  const boxes = await t.page.$$eval("#pov .pv-filters select", (ss) => ss.map((s) => { const r = s.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.height)]; }));
+  check(boxes[0][0] === boxes[1][0] && boxes[2][0] === boxes[3][0] && boxes[2][0] > boxes[0][0], "two rows of two: " + JSON.stringify(boxes));
+  check(boxes.every((b) => b[2] >= 44), "each is a 44px touch target");
+  await t.page.evaluate(() => document.getElementById("h-maps").scrollIntoView());
+  await t.shot("pov-phone", { fullPage: false });
+});
+
 scenario("home: the VOD feed filters by team and every Watch link carries a start time", async (t) => {
   await t.go("index.html");
   await t.page.locator("#bvods > summary").click();
@@ -486,10 +537,12 @@ scenario("hero: a sortable statistics table by default, the tier list and other 
   await t.page.waitForTimeout(150);
   const up = (await t.page.locator('#p-stats td[data-kind="pick"] .hs-stat__v').allInnerTexts()).map(parseFloat);
   check(up.every((v, i) => i === 0 || up[i - 1] <= v), "and again low to high");
-  await t.page.selectOption('select[data-key="role"]', "Tank");
+  await t.page.click("#lb-role-btn");
+  await t.page.click('#lb-role-list .lb__opt[data-v="Tank"]');
   await t.page.waitForTimeout(200);
   check(await rows.count() > 2 && await rows.count() < 20, "the role menu narrows the table");
-  await t.page.selectOption('select[data-key="role"]', "");
+  await t.page.click("#lb-role-btn");
+  await t.page.click('#lb-role-list .lb__opt[data-v=""]');
   for (const [view, id] of [["tiers", "heroes"], ["comps", "comps"], ["bans", "bans"]]) {
     await t.page.click('#viewbar .hs-tab[data-view="' + view + '"]');
     await t.page.waitForTimeout(200);
@@ -510,6 +563,166 @@ scenario("hero: a sortable statistics table by default, the tier list and other 
   await t.go("tiers.html?tab=bans");
   check(await t.page.locator("#p-bans").isVisible(), "an old ?tab=bans link opens Bans");
   await t.shot("hero");
+});
+
+/* Ranked (owner, 2026-12-07): the Data menu left of Role switches the
+   Heroes page to the ranked rates (PC, Competitive Role Queue). */
+const rankedRow = (t, id, tier, region) => t.page.evaluate(([id, tier, region]) => {
+  const D = window.OWCS_RANKED; const i = D.heroes.indexOf(id);
+  return D.data[tier + "|" + region][i];
+}, [id, tier, region]);
+const onlySub = (t, ids, sub) => t.page.evaluate(([ids, sub]) => ids.every((id) => window.OWCS.subrole(id) === sub), [ids, sub]);
+const tableIds = (t) => t.page.$$eval("#p-stats tbody tr", (rs) => rs.map((r) => r.dataset.hero));
+
+scenario("hero: Ranked data — Blizzard's tiers, regions and maps, the URL keeps the choice, dates and OWCS-only views step aside", async (t) => {
+  await t.go("tiers.html");
+  const data = t.page.locator('select[data-key="data"]');
+  eq(await data.inputValue(), "owcs", "OWCS is the default data");
+  const fields = await t.page.$$eval("#filters .hs-field__k", (ks) => ks.map((k) => k.textContent.trim().toUpperCase()));
+  eq(fields[0] + " " + fields[1], "DATA ROLE", "Data is the first menu, left of Role");
+  await data.selectOption("ranked");
+  await t.page.waitForTimeout(300);
+  check(/[?&]data=ranked\b/.test(t.page.url()), "the choice is in the URL: " + t.page.url());
+  eq(await t.page.locator('select[data-key="tier"]').inputValue(), "Grandmaster", "Ranked opens on Grandmaster and Champion");
+  const tiers = await t.page.$$eval('select[data-key="tier"] option', (os) => os.map((o) => o.textContent.trim()));
+  eq(tiers.join(","), "All Tiers,Bronze,Silver,Gold,Platinum,Emerald,Diamond,Master,Grandmaster and Champion", "every tier is offered");
+  const regs = await t.page.$$eval('select[data-key="rregion"] option', (os) => os.map((o) => o.value));
+  eq(regs.join(","), "Americas,Europe,Asia", "Ranked's own regions replace the OWCS ones");
+  eq(await t.page.locator('select[data-key="region"]').count(), 0, "the OWCS region menu is gone in Ranked");
+  const text = await t.page.locator("main").innerText();
+  check(!/controller|console|quick play/i.test(text), "never controller or Quick Play");
+  const heads = await t.page.$$eval("#p-stats thead th", (ths) => ths.map((th) => th.textContent.trim().toLowerCase()));
+  eq(heads.join("|"), "hero|pick rate|win rate|ban rate", "the columns Blizzard publishes");
+  const ana = await rankedRow(t, "ana", "Grandmaster", "Americas");
+  const shown = await t.page.$$eval('#p-stats tr[data-hero="ana"] .hs-stat__v', (vs) => vs.map((v) => v.textContent.trim()));
+  eq(shown.join(" "), ana.map((v) => v.toFixed(1) + "%").join(" "), "Ana's row is the ranked numbers, not OWCS ones");
+  check(!(await t.page.locator("#tr-range .trange__q").isVisible()), "the time buttons hide (Ranked has no dates)");
+  check(await t.page.locator('#viewbar .hs-tab[data-view="stats"]').isVisible(), "the view tabs stay");
+  for (const v of ["tiers", "comps"]) eq(await t.page.getAttribute('#viewbar .hs-tab[data-view="' + v + '"]', "aria-disabled"), "true", v + " is off in Ranked");
+  await t.page.click('#viewbar .hs-tab[data-view="tiers"]', { force: true });
+  eq(await t.page.getAttribute('#viewbar .hs-tab[data-view="stats"]', "aria-selected"), "true", "a click on an off view does nothing");
+  await t.page.selectOption('select[data-key="rregion"]', "Europe");
+  await t.page.selectOption('select[data-key="tier"]', "Gold");
+  await t.page.selectOption('select[data-key="rmap"]', "busan");
+  await t.page.waitForSelector('#p-stats tr[data-hero="ana"]', { timeout: 8000 });
+  const u = t.page.url();
+  check(/rmap=busan/.test(u) && /tier=Gold/.test(u) && /rregion=Europe/.test(u), "tier, region and map are in the URL: " + u);
+  const busan = await t.page.evaluate(() => { const D = window.OWCS_RANKED, M = window.OWCS_RANKED_MAPS.Europe; return M.data["Gold|busan"][D.heroes.indexOf("ana")]; });
+  const onMap = await t.page.$$eval('#p-stats tr[data-hero="ana"] .hs-stat__v', (vs) => vs.map((v) => v.textContent.trim()));
+  eq(onMap.join(" "), busan.map((v) => v.toFixed(1) + "%").join(" "), "a map loads its region's file and shows that map's numbers");
+  await t.go(u.replace(t.url + "/", ""));
+  eq(await t.page.locator('select[data-key="data"]').inputValue(), "ranked", "a shared link opens Ranked");
+  eq(await t.page.locator('select[data-key="rmap"]').inputValue(), "busan", "with the map");
+  await t.page.waitForSelector('#p-stats tr[data-hero="ana"]', { timeout: 8000 });
+  await t.page.click('#viewbar .hs-tab[data-view="bans"]');
+  await t.page.waitForTimeout(200);
+  check(/ban rate/i.test(await t.page.locator("#p-bans").innerText()), "Bans shows the ranked ban rates");
+  await t.page.click('#viewbar .hs-tab[data-view="stats"]');
+  await t.page.locator('#p-stats tr[data-hero="ana"] a').click();
+  const dlg = t.page.locator("dialog.rk");
+  await dlg.waitFor({ state: "visible" });
+  check(/by tier/i.test(await dlg.innerText()), "a hero opens its ranked rates by tier, on the same page");
+  eq(await dlg.locator("tbody tr").count(), 9, "one row per tier");
+  eq((await dlg.locator('tbody tr[aria-current="true"] th').innerText()).trim().toUpperCase(), "GOLD", "the tier on screen is marked");
+  check(/tiers\.html/.test(t.page.url()), "no new screen");
+  await t.shot("dialog");
+  await t.page.keyboard.press("Escape");
+  check(!(await dlg.isVisible()), "Escape closes it");
+  eq(await t.page.evaluate(() => { const r = document.activeElement && document.activeElement.closest("tr"); return r && r.dataset.hero; }), "ana", "focus returns to the hero");
+  await t.page.selectOption('select[data-key="data"]', "owcs");
+  await t.page.waitForTimeout(300);
+  check(await t.page.locator("#tr-range .trange__q").isVisible(), "back on OWCS the time buttons return");
+  check(!/data=ranked|rmap=|tier=/.test(t.page.url()), "and the Ranked keys leave the URL");
+});
+
+scenario("hero: the role list groups Blizzard's subroles under each role and works from the keyboard", async (t) => {
+  await t.go("tiers.html?data=ranked");
+  const btn = t.page.locator("#lb-role-btn");
+  eq(await btn.getAttribute("role"), "combobox", "the role menu is a combobox");
+  eq(await btn.getAttribute("aria-controls"), "lb-role-list", "that controls the list");
+  await btn.focus();
+  await t.page.keyboard.press("ArrowDown");
+  eq(await btn.getAttribute("aria-expanded"), "true", "ArrowDown opens it");
+  const opts = await t.page.$$eval("#lb-role-list [role=option]", (os) => os.map((o) => (o.classList.contains("lb__opt--l1") ? "  " : "") + o.textContent.trim()));
+  eq(opts.join("|"), "All roles|Damage|  Flanker|  Sharpshooter|  Specialist|  Recon|Support|  Medic|  Tactician|  Survivor|Tank|  Stalwart|  Initiator|  Bruiser",
+    "Blizzard's grouping: each role over its indented subroles");
+  const look = await t.page.$$eval("#lb-role-list [role=option]", (os) => os.slice(1, 3).map((o) => [+getComputedStyle(o).fontWeight, parseFloat(getComputedStyle(o).paddingLeft)]));
+  check(look[0][0] > look[1][0], "headings are bolder than subroles: " + JSON.stringify(look));
+  check(look[1][1] > look[0][1] + 8, "subroles are indented: " + JSON.stringify(look));
+  await t.page.keyboard.press("End");
+  eq(await btn.getAttribute("aria-activedescendant"), await t.page.locator("#lb-role-list [role=option]").last().getAttribute("id"), "End moves to the last option");
+  await t.page.keyboard.press("Enter");
+  await t.page.waitForTimeout(150);
+  eq(await t.page.evaluate(() => document.activeElement.id), "lb-role-btn", "focus stays on the menu after a pick");
+  eq((await btn.innerText()).trim().toUpperCase(), "BRUISER", "Enter picks it");
+  check(/role=Bruiser/.test(t.page.url()), "the role is in the URL");
+  const ids = await tableIds(t);
+  check(ids.length >= 3 && await onlySub(t, ids, "Bruiser"), "the table lists only Bruisers: " + ids.join(","));
+  await t.page.keyboard.press("m");
+  eq(await btn.getAttribute("aria-expanded"), "true", "a letter opens the list");
+  const act = await btn.getAttribute("aria-activedescendant");
+  eq((await t.page.locator("#" + act).innerText()).trim().toUpperCase(), "MEDIC", "and jumps to the first match");
+  await t.page.keyboard.press("Escape");
+  eq(await btn.getAttribute("aria-expanded"), "false", "Escape closes");
+  eq((await btn.innerText()).trim().toUpperCase(), "BRUISER", "without changing the pick");
+  await t.page.click("#lb-role-btn");
+  await t.page.click('#lb-role-list .lb__opt[data-v="Flanker"]');
+  await t.page.waitForTimeout(200);
+  const fl = await tableIds(t);
+  check(fl.length >= 5 && await onlySub(t, fl, "Flanker"), "a click picks a subrole too: " + fl.join(","));
+  await t.go("tiers.html?role=Medic");
+  const owcs = await tableIds(t);
+  check(owcs.length >= 1 && await onlySub(t, owcs, "Medic"), "a subrole filters the OWCS table as well: " + owcs.join(","));
+  await t.page.click("#lb-role-btn");
+  await t.shot("open");
+});
+
+scenario("hero: on a phone the role menu is the system picker, with the subroles indented", { viewport: "phone" }, async (t) => {
+  await t.go("tiers.html");
+  check(!(await t.page.locator("#lb-role-btn").isVisible()), "the custom list is not used on a phone");
+  const sel = t.page.locator('select[data-key="role"]');
+  check(await sel.isVisible(), "a native select is");
+  const labels = await sel.locator("option").evaluateAll((os) => os.map((o) => o.textContent));
+  check(labels.indexOf(" Flanker") >= 0, "subroles are indented in it");
+  await sel.selectOption("Tactician");
+  await t.page.waitForTimeout(250);
+  const ids = await tableIds(t);
+  check(ids.length >= 1 && await onlySub(t, ids, "Tactician"), "it filters by subrole: " + ids.join(","));
+  await t.page.selectOption('select[data-key="data"]', "ranked");
+  await t.page.waitForTimeout(250);
+  await t.shot("ranked-phone", { fullPage: false });
+});
+
+scenario("motion: the ranked hero dialog does not animate when Motion graphics is off", { reducedMotion: false }, async (t) => {
+  await t.page.addInitScript(() => localStorage.setItem("owcs.still", "1"));
+  await t.go("tiers.html?data=ranked");
+  await t.page.locator('#p-stats tr[data-hero="ana"] a').click();
+  await t.page.locator("dialog.rk").waitFor({ state: "visible" });
+  const anim = await t.page.evaluate(() => { const s = getComputedStyle(document.querySelector("dialog.rk .sv__box")); return s.animationName + " " + s.animationDuration; });
+  check(/^none\b|\b0s\b/.test(anim), "the dialog opens without animating: " + anim);
+  await t.page.keyboard.press("Escape");
+  const tr = await t.page.evaluate(() => getComputedStyle(document.querySelector("#lb-role-btn")).transitionDuration);
+  check(/^0s(, 0s)*$/.test(tr), "the role menu has no transition: " + tr);
+});
+
+/* Tab titles lead with the brand and the section (owner, 2026-12-07). */
+scenario("titles: every tab reads Sparrow and the section, detail pages name what they show", async (t) => {
+  for (const [page, want] of [["index.html", "Sparrow Meta"], ["stats.html", "Sparrow Comps"], ["series.html", "Sparrow Matches"],
+    ["tiers.html", "Sparrow Heroes"], ["teams.html", "Sparrow Teams"], ["how-it-works.html", "Sparrow How it works"]]) {
+    await t.go(page);
+    eq(await t.page.title(), want, page + " tab title");
+  }
+  await t.go("hero.html?id=ana");
+  eq(await t.page.title(), "Sparrow Ana", "a hero's tab names the hero");
+  await t.go("teams.html");
+  await t.page.waitForSelector('#every-team a[href*="team.html?id="]', { timeout: 15000 });
+  const team = await t.page.locator('#every-team a[href*="team.html?id="]').first().getAttribute("href");
+  await t.go(team);
+  const title = await t.page.title();
+  check(/^Sparrow \S/.test(title) && !/StatSparrOW|—/.test(title), "a team's tab leads with Sparrow: " + title);
+  const meta = await t.page.evaluate(() => ["application-name", "apple-mobile-web-app-title"].map((n) => document.querySelector('meta[name="' + n + '"]').content)
+    .concat(document.querySelector('meta[property="og:site_name"]').content));
+  eq(meta.join(","), "StatSparrOW,StatSparrOW,StatSparrOW", "the site name in the metadata stays StatSparrOW");
 });
 
 /* ================================================================= META */

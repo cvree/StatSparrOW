@@ -91,7 +91,10 @@ The header and footer draw the small drawing inline (`BRAND_MARK` in
 `app/shell.js`); `pipeline/test_brand.py` holds that copy to the generator.
 
 Every page's head carries `application-name`, `apple-mobile-web-app-title` and
-`og:site_name` set to StatSparrOW, and a title ending "— StatSparrOW".
+`og:site_name` set to StatSparrOW. The tab title is short: "Sparrow" and
+the section ("Sparrow Meta", "Sparrow Heroes", "Sparrow Ana"; owner,
+2026-12-07). Titles the JS sets go through `P.setTitle` in `core.js`;
+`pipeline/test_brand.py` holds both.
 
 ## Not renamed
 

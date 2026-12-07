@@ -168,6 +168,13 @@
   P.captureRun = (id) => IDX.runs.get(id) || null;
   P.regionName = (id) => (IDX.regions.get(id) || { name: id || "—" }).name;
   P.heroes = () => (D && D.heroes) || [];
+  /* Blizzard's subrole for a hero ("Flanker", "Medic" …), from
+     assets/data/hero_subroles.v1.js (pipeline/hero_roles.py SUBROLES);
+     "" on a page that does not load it. */
+  P.subrole = (id) => (((window.OWCS_SUBROLES || {}).heroes || {})[id]) || "";
+  P.subroleOrder = () => (window.OWCS_SUBROLES || {}).order || {};
+  /* "Damage · Flanker", or just the role when there is no subrole. */
+  P.roleLine = (id, role) => { const s = P.subrole(id); return (role || "") + (role && s ? " · " + s : s); };
   P.teams = () => (D && D.teams) || [];
   P.maps = () => (D && D.mapsCatalog) || [];
 
@@ -786,6 +793,9 @@
 
   /* --------------------------------------------------------- URL + DOM */
   P.qs = (key) => new URL(location.href).searchParams.get(key);
+  /* The tab title: brand first, then the section or the thing on screen,
+     so a narrow tab still reads "Sparrow Heroes" (owner, 2026-12-07). */
+  P.setTitle = (what) => { document.title = "Sparrow " + String(what || "").trim(); };
   P.setQs = (kv) => {
     const u = new URL(location.href);
     Object.keys(kv).forEach((k) => {

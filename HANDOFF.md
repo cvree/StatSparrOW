@@ -1,6 +1,56 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-07, latest): depth on every page, admin code, How it works
+## UPDATE (2026-12-07, latest): Ranked data, subroles, short titles, POV filters
+
+- **Heroes: OWCS or Ranked.** A Data select left of Role (`?data=ranked`).
+  Ranked is Blizzard's public hero rates
+  (overwatch.blizzard.com/en-us/rates), always PC (Mouse & Keyboard) and
+  always Competitive Role Queue (`rq=2`, read off the page's own select).
+  Tier (default Grandmaster and Champion; every tier offered), Map
+  (Blizzard's maps, by mode) and Region (Americas, Europe, Asia) replace
+  the OWCS Map and Region selects. Only pick, win and ban show, with the
+  same bars. In Ranked the time buttons hide (Blizzard publishes one
+  window), Tier list and Comp tiers are disabled ("OWCS only"), Bans
+  shows ban-rate posters and per-role columns only, and a hero opens a
+  Ranked dialog (`assets/js/app/ranked.js`) with the hero's numbers and
+  every tier for the same map and region. No OWCS number is ever drawn
+  under the Ranked label. Source, input, mode and fetch date are one
+  admin-only line.
+- **Pipeline**: `pipeline/ranked_rates.py` reads the `<blz-data-table>`
+  attributes. It writes `assets/data/ranked_rates.v1.js` (all maps, every
+  tier × region) and `assets/data/ranked_maps/<region>.v1.js` (every
+  tier × map, loaded only when a map is picked). It fails loudly on a mode
+  or input echo that is not PC / Competitive Role Queue, an unknown hero,
+  or a subrole that moved. A daily run reads the 27 all-maps pages and
+  refetches the maps only when they changed. Workflow
+  `.github/workflows/ranked-rates.yml` (09:17 UTC daily, `full` and
+  `dry_run` inputs). Tests: `pipeline/test_ranked_rates.py`, offline
+  against `pipeline/fixtures/blizzard_rates/default.html`.
+- **Subroles.** Role is now a listbox (`assets/js/app/listbox.js`, ARIA
+  select-only combobox; a native select under 640px). It lists All roles,
+  then Damage (Flanker, Sharpshooter, Specialist, Recon), Support (Medic,
+  Tactician, Survivor) and Tank (Stalwart, Initiator, Bruiser). The
+  mapping is Blizzard's (`SUBROLES` in `pipeline/hero_roles.py`, written
+  to `assets/data/hero_subroles.v1.js` with `--write-js`;
+  `test_hero_roles.py` checks every hero has one and it sits in its role).
+  `P.subrole`, `P.roleLine` ("Damage · Flanker") in `core.js`. The
+  subrole shows on Heroes cards and rows, the hero page and the Ranked
+  dialog; the Meta hero dialog is unchanged. Filter selects on Heroes
+  now look like Blizzard's: white, square, bold condensed caps.
+- **Tab titles**: "Sparrow Meta", "Sparrow Comps", "Sparrow Heroes",
+  "Sparrow Matches" and so on; JS-set titles ("Sparrow Ana",
+  "Sparrow A vs B · Stage 2") go through `P.setTitle`. The
+  application-name, og:site_name and apple-mobile-web-app-title meta stay
+  StatSparrOW. `test_brand.py` holds the pattern.
+- **Meta, Player POVs**: four filters (All Heroes, All Players, All Teams,
+  All Tournaments) that combine, with "Newest first · N videos" under
+  them and an empty state with Clear filters. Two per row on phones. The
+  list is now newest first (it was grouped by event level since
+  2026-12-05). The heroes per POV come from `pipeline/pov_heroes.py`:
+  it finds the POV's series in the spreadsheet and lists the heroes that
+  player played, most maps first; `pov_feed.py` runs it every time.
+
+## UPDATE (2026-12-07): depth on every page, admin code, How it works
 
 - **Depth on every page** (owner: "the same blending on every page").
   Pages without zones: `body.opens-blue` paints `--depth-1` (#1670E0)

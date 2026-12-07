@@ -330,6 +330,33 @@ python3 pipeline/sheet_sync.py rebuild   # re-parse the committed raw layer, no 
 python3 pipeline/sheet_sync.py check     # CI gate
 ```
 
+### Ranked hero rates (Blizzard)
+
+Heroes (`tiers.html`) has a Data select: OWCS or Ranked (`?data=ranked`).
+Ranked is Blizzard's public hero rates page, always PC (Mouse & Keyboard)
+and Competitive Role Queue: pick, win and ban rate by tier, region
+(Americas, Europe, Asia) and map. `pipeline/ranked_rates.py` reads the
+page's data table and writes `assets/data/ranked_rates.v1.js` (all maps)
+and `assets/data/ranked_maps/<region>.v1.js` (per map, loaded on demand).
+`.github/workflows/ranked-rates.yml` runs it daily; a run whose all-maps
+pages are unchanged writes nothing. Tier list and Comp tiers are OWCS only.
+
+```bash
+python3 pipeline/ranked_rates.py            # daily: refetch maps only if changed
+python3 pipeline/ranked_rates.py --full     # every tier x region x map
+python3 pipeline/ranked_rates.py --dry-run  # parse and check, write nothing
+```
+
+Subroles (Flanker, Medic, Stalwart and so on) are Blizzard's, kept in
+`SUBROLES` in `pipeline/hero_roles.py` and written to
+`assets/data/hero_subroles.v1.js` by `python3 pipeline/hero_roles.py --write-js`.
+The Role filter on Heroes lists them under their role, in OWCS and Ranked.
+
+Tab titles are "Sparrow" plus the section ("Sparrow Heroes"); the JS sets
+them through `P.setTitle`. The Meta page's Player POVs filter by hero,
+player, team and tournament, newest first; `pipeline/pov_heroes.py` finds
+each POV's heroes in the spreadsheet.
+
 ## The pipeline (source → site)
 
 ```

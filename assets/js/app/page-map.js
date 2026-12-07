@@ -61,8 +61,7 @@
 
   function render() {
     const info = P.mapInfo(entry.map);
-    document.title = title() + " — " + P.anyTeamName(entry.teamA) + " vs " +
-      P.anyTeamName(entry.teamB) + " — StatSparrOW";
+    P.setTitle(title() + " · " + P.anyTeamName(entry.teamA) + " vs " + P.anyTeamName(entry.teamB));
     P.mount("crumbs", P.breadcrumbs([
       { label: "Home", href: "index.html" },
       entry.vodId ? { label: "Game", href: "game.html?id=" + encodeURIComponent(entry.vodId.replace(/-m\d+$/, "")) }

@@ -109,7 +109,7 @@
       return;
     }
     const nameA = P.anyTeamName(row.teamA), nameB = P.anyTeamName(row.teamB);
-    document.title = nameA + " vs " + nameB + " · " + (row.stageRaw || "") + " — StatSparrOW";
+    P.setTitle(nameA + " vs " + nameB + (row.stageRaw ? " · " + row.stageRaw : ""));
     set("crumbs", P.breadcrumbs([{ label: "Home", href: "index.html" }, { label: "Matches", href: "series.html" },
       { label: row.stageRaw || P.extStageName(row.stage), href: "series.html?view=brackets" + (P.sched && P.sched.eventOfSeries(row.id) ? "&event=" +
         encodeURIComponent(P.sched.eventOfSeries(row.id).id) : "") },

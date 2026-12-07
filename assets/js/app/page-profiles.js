@@ -32,7 +32,7 @@
 
   /* -------------------------------------------------------- directory */
   function renderDirectory() {
-    document.title = "Teams — StatSparrOW";
+    P.setTitle("Teams");
     /* A top-level page: no breadcrumbs (owner, 2026-12-06). */
     /* The title and one row of jumps to the page's sections (owner,
        2026-12-06: organised, oriented, polished). */
@@ -217,7 +217,7 @@
      as a verified organisation. */
   function renderSheetTeam(id) {
     const name = P.anyTeamName(id);
-    document.title = name + " — StatSparrOW";
+    P.setTitle(name);
     set("crumbs", P.breadcrumbs([
       { label: "Home", href: "index.html" },
       { label: "Teams", href: "teams.html" },
@@ -252,7 +252,7 @@
       set("head", notFound("team", "teams.html", "See every team"));
       return;
     }
-    document.title = t.name + " — StatSparrOW";
+    P.setTitle(t.name);
     set("crumbs", P.breadcrumbs([
       { label: "Home", href: "index.html" },
       { label: "Teams", href: "teams.html" },
@@ -380,7 +380,7 @@
       set("head", notFound("hero", "stats.html?tab=heroes", "See every hero"));
       return;
     }
-    document.title = h.name + " — StatSparrOW";
+    P.setTitle(h.name);
     set("crumbs", P.breadcrumbs([
       { label: "Comps", href: "stats.html" },
       { label: "Heroes", href: "stats.html?tab=heroes" },
@@ -411,7 +411,7 @@
       '<span class="hero hero--lg" data-role="' + esc(h.role || "") + '">' +
       '<span class="hero__face">' + P.heroFace(h, 84) + "</span></span>" +
       "<div><h1 style=\"font-size:clamp(1.8rem,3.6vw,2.8rem)\">" + esc(h.name) + "</h1>" +
-      '<p class="dim u-mt-3">' + esc(h.role || "Role not recorded") + "</p></div></div>" +
+      '<p class="dim u-mt-3">' + esc(P.roleLine(h.id, h.role) || "Role not recorded") + "</p></div></div>" +
       '<p class="lede u-mt-4" id="hero-lede">' +
       (book && book.teamMaps
         ? bookLede(book)

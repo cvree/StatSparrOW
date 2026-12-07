@@ -70,6 +70,23 @@ def main() -> int:
     check("no hint, no date -> today's role", book.role_of("sombra") == "Support")
     check("unchanged hero ignores the hint", book.role_of("tracer", "Support") == "Damage")
 
+    print("subroles (Blizzard's grouping)")
+    with open(os.path.join(HERE, "sample_data.json"), encoding="utf-8") as f:
+        catalog = json.load(f)["heroes"]
+    missing = [h["id"] for h in catalog if not R.subrole(h["id"])]
+    check("every hero in the catalog has a subrole (missing: %s)" % ", ".join(missing), not missing)
+    wrong = [h["id"] for h in catalog if R.subrole(h["id"]) and R.role_of_subrole(R.subrole(h["id"])) != h["role"]]
+    check("each subrole sits inside the hero's current role (wrong: %s)" % ", ".join(wrong), not wrong)
+    known = {s for subs in R.SUBROLE_ORDER.values() for s in subs}
+    check("ten subroles, three roles", len(known) == 10 and sorted(R.SUBROLE_ORDER) == ["Damage", "Support", "Tank"])
+    check("no stray ids in SUBROLES", set(R.SUBROLES) <= {h["id"] for h in catalog})
+    check("only known subroles are used", set(R.SUBROLES.values()) <= known)
+    check("Hazard is an Initiator and Sombra a Tactician (Blizzard, 2026-12-07)",
+          R.subrole("hazard") == "Initiator" and R.subrole("sombra") == "Tactician")
+    with open(R.SUBROLE_JS, encoding="utf-8") as f:
+        check("assets/data/hero_subroles.v1.js is current (run hero_roles.py --write-js)",
+              f.read() == R.render_subroles_js())
+
     print()
     if FAILS:
         print(f"FAILED: {FAILS} check(s)")

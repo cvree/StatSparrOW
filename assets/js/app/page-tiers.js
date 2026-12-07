@@ -12,6 +12,14 @@
      ?t=1|2|3|7|14|30|60|90|custom&tf=…&tt=…&region=…&map=…&role=…
      &view=stats|tiers|comps|bans&sort=hero|pick|win|ban&dir=asc|desc
    (old ?tab=heroes|comps|bans links open the matching view).
+
+   Data (the first menu): OWCS, the above, or Ranked (?data=ranked), the
+   ranked pick, win and ban rates in app/ranked.js, with its own tier,
+   region and map (?tier=…&rregion=…&rmap=…; Grandmaster, Americas and
+   all maps when left out). Ranked has no dates, so the time buttons
+   hide; the tier list and comp tiers need the OWCS maps and are off;
+   Bans shows the ranked ban rates; a hero opens its rates by tier.
+   Role takes a role or one of Blizzard's subroles (app/listbox.js).
    ===================================================================== */
 (function () {
   "use strict";
@@ -26,6 +34,17 @@
   const ROLES = {};
   P.heroes().forEach((h) => { ROLES[h.id] = h.role; });
   const ROLE_ORDER = ["Tank", "Damage", "Support"];
+  /* Blizzard's role menu: All roles, then each role over its subroles. */
+  const SUB = P.subroleOrder();
+  const ROLE_MENU = ["Damage", "Support", "Tank"];
+  const ROLE_ITEMS = [{ value: "", label: "All roles" }];
+  ROLE_MENU.forEach((r) => {
+    ROLE_ITEMS.push({ value: r, label: r });
+    (SUB[r] || []).forEach((s) => ROLE_ITEMS.push({ value: s, label: s, level: 1, name: s + ", " + r }));
+  });
+  const ROLE_VALUES = new Set(ROLE_ITEMS.map((x) => x.value));
+  const inRole = (id, role) => !role || (ROLE_ORDER.indexOf(role) >= 0 ? (P.hero(id).role || ROLES[id]) === role : P.subrole(id) === role);
+  const RK = P.ranked && P.ranked.ok() ? P.ranked.data() : null;
   const REGIONS = [["", "All regions"], ["na", "NA"], ["emea", "EMEA"], ["korea", "Korea"],
     ["japan", "Japan"], ["china", "China"], ["pacific", "Pacific"]];
   /* The time range is the site-wide one (app/timerange.js): the bar under
@@ -42,10 +61,21 @@
   const OLD_TAB = { heroes: "tiers", comps: "comps", bans: "bans" };
   const SORTS = ["hero", "pick", "win", "ban"];
   const wantView = P.qs("view") || OLD_TAB[P.qs("tab")] || "stats";
-  const state = { region: REGIONS.some((r) => r[0] === P.qs("region")) ? P.qs("region") : "", map: P.qs("map") || "", role: P.qs("role") || "",
+  const rkTier = (v) => (RK && RK.tiers.some((t) => t[0] === v) ? v : "");
+  const rkRegion = (v) => (RK && RK.regions.some((r) => r[0] === v) ? v : "");
+  const rkMap = (v) => (RK && RK.maps.some((m) => m.id === v) ? v : "");
+  const state = { region: REGIONS.some((r) => r[0] === P.qs("region")) ? P.qs("region") : "", map: P.qs("map") || "",
+    role: ROLE_VALUES.has(P.qs("role") || "") ? P.qs("role") || "" : "",
+    data: RK && P.qs("data") === "ranked" ? "ranked" : "owcs",
+    tier: rkTier(P.qs("tier")) || (RK ? RK.defaultTier : ""), rregion: rkRegion(P.qs("rregion")) || (RK ? RK.regions[0][0] : ""),
+    rmap: rkMap(P.qs("rmap")),
     view: VIEWS.some((v) => v[0] === wantView) ? wantView : "stats",
     sort: SORTS.indexOf(P.qs("sort")) >= 0 ? P.qs("sort") : "hero", dir: P.qs("dir") === "desc" ? "desc" : P.qs("dir") === "asc" ? "asc" : "" };
   if (!state.dir) state.dir = state.sort === "hero" ? "asc" : "desc";
+  const ranked = () => state.data === "ranked";
+  /* Views that need the OWCS maps: off in Ranked. */
+  const OWCS_ONLY = { tiers: true, comps: true };
+  if (ranked() && OWCS_ONLY[state.view]) state.view = "stats";
   let R = null;
   let missingMap = "";
 
@@ -77,29 +107,51 @@
 
   /* --------------------------------------------------------- filters */
   /* One row of labelled menus, as on the game's hero statistics page:
-     role, map, region and the view. */
+     the data (OWCS or Ranked), role, then map and region (and, in
+     Ranked, the tier). Role is Blizzard's grouped list (app/listbox.js). */
   function renderFilters() {
-    const sel = (key, label, opts) => '<label class="hs-field"><span class="hs-field__k">' + esc(label) +
-      '</span><select class="hs-select" data-key="' + key + '">' + opts.map((o) => '<option value="' + esc(o[0]) + '"' +
-        (String(state[key]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") +
-      "</select></label>";
-    const maps = (R ? R.maps : []).slice().sort((a, b) => mapName(a.map).localeCompare(mapName(b.map)));
-    const mapOpts = [["", "All maps"]].concat(maps.map((b) => [b.map, mapName(b.map)]));
-    if (state.map && !mapOpts.some((o) => o[0] === state.map)) mapOpts.push([state.map, mapName(state.map)]);
+    const sel = (key, label, opts, groups) => '<label class="hs-field"><span class="hs-field__k">' + esc(label) +
+      '</span><select class="hs-select" data-key="' + key + '">' + (groups || [[null, opts]]).map((g) => {
+        const o = g[1].map((x) => '<option value="' + esc(x[0]) + '"' +
+          (String(state[key]) === String(x[0]) ? " selected" : "") + ">" + esc(x[1]) + "</option>").join("");
+        return g[0] ? '<optgroup label="' + esc(g[0]) + '">' + o + "</optgroup>" : o;
+      }).join("") + "</select></label>";
     const el = document.getElementById("filters");
-    el.innerHTML =
-      sel("role", "Role", [["", "All roles"]].concat(ROLE_ORDER.map((r) => [r, r]))) +
-      sel("map", "Map", mapOpts) +
-      sel("region", "Region", REGIONS);
+    /* Put focus back where it was after the redraw (a pick in the role
+       list redraws the row). */
+    const ae = document.activeElement;
+    const back = ae && el.contains(ae) ? (ae.id ? "#" + ae.id : ae.dataset && ae.dataset.key ? 'select[data-key="' + ae.dataset.key + '"]' : null) : null;
+    const data = RK ? sel("data", "Data", [["owcs", "OWCS"], ["ranked", "Ranked"]]) : "";
+    const role = P.listbox.html({ key: "role", label: "Role", value: state.role, items: ROLE_ITEMS });
+    let rest;
+    if (ranked()) {
+      const modes = [];
+      RK.maps.forEach((m) => { let g = modes.find((x) => x[0] === m.mode); if (!g) modes.push(g = [m.mode, []]); g[1].push([m.id, P.ranked.mapName(m.id)]); });
+      modes.forEach((g) => g[1].sort((a, b) => a[1].localeCompare(b[1])));
+      rest = sel("tier", "Tier", RK.tiers) + sel("rmap", "Map", null, [[null, [["", "All maps"]]]].concat(modes)) + sel("rregion", "Region", RK.regions);
+    } else {
+      const maps = (R ? R.maps : []).slice().sort((a, b) => mapName(a.map).localeCompare(mapName(b.map)));
+      const mapOpts = [["", "All maps"]].concat(maps.map((b) => [b.map, mapName(b.map)]));
+      if (state.map && !mapOpts.some((o) => o[0] === state.map)) mapOpts.push([state.map, mapName(state.map)]);
+      rest = sel("map", "Map", mapOpts) + sel("region", "Region", REGIONS);
+    }
+    el.innerHTML = data + role + rest;
+    el.dataset.cols = String((RK ? 1 : 0) + (ranked() ? 4 : 3));
+    if (back) { const f = el.querySelector(back); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
     if (!el.dataset.bound) {
       el.dataset.bound = "1";
-      el.addEventListener("change", (e) => {
-        const k = e.target.dataset.key;
-        if (!k) return;
-        state[k] = e.target.value;
+      const set = (k, v) => {
+        if (state[k] === v) return;
+        state[k] = v;
         if (k === "region") TR.setRegion("tr-range", state.region);
+        if (k === "data") {
+          if (ranked() && OWCS_ONLY[state.view]) { state.view = "stats"; showView(); }
+          renderViewbar();
+        }
         update();
-      });
+      };
+      el.addEventListener("change", (e) => { const k = e.target.dataset.key; if (k) set(k, e.target.value); });
+      P.listbox.bind(el, set);
     }
   }
 
@@ -110,13 +162,17 @@
     const el = document.getElementById("viewbar");
     if (!el) return;
     const cur = VIEWS.find((v) => v[0] === state.view) || VIEWS[0];
+    /* In Ranked the tier list and comp tiers are off: they are built from
+       the OWCS maps, and Blizzard publishes no comps. */
+    const off = (v) => ranked() && OWCS_ONLY[v[0]];
+    const offAttr = (v) => (off(v) ? ' aria-disabled="true" title="OWCS only"' : "");
     el.innerHTML = '<div class="hs-tabs" role="tablist" aria-label="View">' + VIEWS.map((v) =>
-      '<button type="button" role="tab" class="hs-tab" data-view="' + v[0] + '" aria-selected="' + (v[0] === state.view) + '">' +
+      '<button type="button" role="tab" class="hs-tab" data-view="' + v[0] + '" aria-selected="' + (v[0] === state.view) + '"' + offAttr(v) + ">" +
       esc(v[1]) + "</button>").join("") + "</div>" +
       '<div class="hs-vmenu"><button type="button" class="hs-vmenu__btn" aria-haspopup="true" aria-expanded="false">' +
       '<span class="hs-vmenu__k">View</span><b>' + esc(cur[1]) + '</b><span class="hs-vmenu__chev" aria-hidden="true">▾</span></button>' +
       '<div class="hs-vmenu__list" role="menu" hidden>' + VIEWS.map((v) => '<button type="button" role="menuitemradio" data-view="' + v[0] +
-        '" aria-checked="' + (v[0] === state.view) + '">' + esc(v[1]) + "</button>").join("") + "</div></div>";
+        '" aria-checked="' + (v[0] === state.view) + '"' + offAttr(v) + ">" + esc(v[1]) + "</button>").join("") + "</div></div>";
     if (el.dataset.bound) return;
     el.dataset.bound = "1";
     const close = () => {
@@ -134,7 +190,7 @@
         return;
       }
       const v = e.target.closest("[data-view]");
-      if (!v) return;
+      if (!v || v.getAttribute("aria-disabled") === "true") return;
       close();
       if (v.dataset.view === state.view) return;
       state.view = v.dataset.view;
@@ -145,7 +201,7 @@
     el.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { close(); const b = el.querySelector(".hs-vmenu__btn"); if (b && getComputedStyle(b).display !== "none") b.focus(); }
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target.closest(".hs-tab")) {
-        const tabs = Array.from(el.querySelectorAll(".hs-tab"));
+        const tabs = Array.from(el.querySelectorAll('.hs-tab:not([aria-disabled="true"])'));
         const i = tabs.indexOf(e.target.closest(".hs-tab"));
         const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
         n.focus(); n.click();
@@ -173,7 +229,23 @@
 
   /* ---------------------------------------------------------- render */
   function update() {
-    P.setQs({ region: state.region, map: state.map, role: state.role });
+    const rk = ranked();
+    P.setQs({ data: rk ? "ranked" : "", role: state.role,
+      region: rk ? "" : state.region, map: rk ? "" : state.map,
+      tier: rk && state.tier !== RK.defaultTier ? state.tier : "",
+      rregion: rk && state.rregion !== RK.regions[0][0] ? state.rregion : "", rmap: rk ? state.rmap : "" });
+    const bar = document.getElementById("tr-range");
+    if (bar) bar.classList.toggle("is-ranked", rk);
+    document.querySelector("main > .hs").classList.toggle("hs--ranked", rk);
+    renderProvenance();
+    if (rk) {
+      P.mount("summary", "");
+      renderViewbar();
+      renderFilters();
+      P.whenShown("p-stats", renderStats);
+      P.whenShown("p-bans", renderBans);
+      return;
+    }
     R = S.compute(T, ROLES, opts());
     /* A map not played in this range drops out of the pick. */
     const gone = picked().filter((id) => !R.bucket(id));
@@ -193,7 +265,11 @@
   }
 
   function renderProvenance() {
-    P.mount("provenance", P.tierUI ? P.tierUI.sourceBadge() : "");
+    if (!ranked()) { P.mount("provenance", P.tierUI ? P.tierUI.sourceBadge() : ""); return; }
+    /* Where the Ranked numbers come from: admins only (owner, 2026-12-05). */
+    P.mount("provenance", P.isAdmin() ? '<p class="dim small ext-line">Ranked: ' +
+      '<a href="' + esc(RK.source.url) + '" target="_blank" rel="noopener">Blizzard hero statistics</a> · ' +
+      esc(RK.source.input + " · " + RK.source.mode) + " · fetched " + esc(P.fmtDate(RK.fetched.slice(0, 10))) + "</p>" : "");
   }
 
   function renderSummary() {
@@ -214,6 +290,10 @@
      low, then low to high); the default is the heroes A–Z. */
   const COLS = [["hero", "Hero"], ["pick", "Pick rate"], ["win", "Win rate"], ["ban", "Ban rate"]];
   function statRows() {
+    if (ranked()) {
+      const rows = P.ranked.rows(state.tier, state.rregion, state.rmap);
+      return rows && rows.filter((r) => inRole(r.id, state.role));
+    }
     const key = state.map || "*";
     const B = R.bucket(key);
     if (!B) return [];
@@ -224,13 +304,21 @@
       if (seen.has(b.id) || !P.hero(b.id)) return;
       rows.push({ id: b.id, role: b.role || P.hero(b.id).role, pick: 0, win: null, ban: b.rate, tier: null });
     });
-    return state.role ? rows.filter((r) => r.role === state.role) : rows;
+    return rows.filter((r) => inRole(r.id, state.role));
   }
 
   function renderStats() {
-    const B = R.bucket(state.map || "*");
-    if (!B) { P.mount("p-stats", '<div class="hs-empty">' + P.empty("◇", "No maps in this range", "Widen the date range or pick another region.") + "</div>"); return; }
+    const rk = ranked();
+    if (!rk && !R.bucket(state.map || "*")) { P.mount("p-stats", '<div class="hs-empty">' + P.empty("◇", "No maps in this range", "Widen the date range or pick another region.") + "</div>"); return; }
     const rows = statRows();
+    if (rows == null) {
+      /* A ranked map: its region's file loads the first time. */
+      P.mount("p-stats", '<div class="hs-empty hs-empty--wait" role="status">' + P.empty("◇", "Loading…", "") + "</div>");
+      const want = state.rregion;
+      P.ranked.load(want).then(() => { if (ranked() && state.rregion === want) renderStats(); },
+        () => P.mount("p-stats", '<div class="hs-empty">' + P.empty("◇", "Couldn’t load this map", "Try again, or pick All maps.") + "</div>"));
+      return;
+    }
     const name = (r) => (P.hero(r.id) || {}).name || r.id;
     const dir = state.dir === "asc" ? 1 : -1;
     const val = (r) => (r[state.sort] == null ? -1 : r[state.sort]);
@@ -243,32 +331,45 @@
     const w = (v, max) => Math.max(v > 0 ? 2 : 0, Math.round((v / max) * 100));
     const cell = (kind, v, width) => '<td class="hs-stat" data-kind="' + kind + '"><span class="hs-stat__v">' +
       (v == null ? "—" : pct(v, 1)) + '</span><span class="hs-bar" aria-hidden="true"><span style="width:' + width + '%"></span></span></td>';
-    const head = COLS.map((c) => {
+    /* Only the columns that have numbers (owner: hide what has no data). */
+    const cols = COLS.filter((c) => c[0] === "hero" || rows.some((r) => r[c[0]] != null));
+    const head = cols.map((c) => {
       const on = state.sort === c[0];
       const arrow = on && c[0] !== "hero" ? '<span class="hs-sort__dir" aria-hidden="true">' + (state.dir === "asc" ? "↑" : "↓") + "</span>" : "";
       return '<th scope="col"' + (on ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : "") +
         (c[0] === "hero" ? ' class="hs-hero-h"' : "") + '><button type="button" class="hs-sort" data-sort="' + c[0] + '">' +
         esc(c[1]) + arrow + "</button></th>";
     }).join("");
+    const has = (k) => cols.some((c) => c[0] === k);
     const body = rows.map((r) => {
       const h = P.hero(r.id) || { id: r.id, name: r.id, role: r.role };
       return '<tr data-hero="' + esc(r.id) + '">' +
-        '<th scope="row" class="hs-hero"><a href="hero.html?id=' + encodeURIComponent(r.id) + '">' +
+        '<th scope="row" class="hs-hero"><a href="hero.html?id=' + encodeURIComponent(r.id) + '"' + (rk ? ' data-rk-hero="' + esc(r.id) + '"' : "") + ">" +
           '<span class="hs-face">' + P.heroFace(h, 44) + "</span>" +
-          '<span class="hs-role" title="' + esc(h.role || "") + '">' + roleIcon(h.role, 14) + "</span>" +
+          '<span class="hs-role" title="' + esc(P.roleLine(r.id, h.role)) + '">' + roleIcon(h.role, 14) + "</span>" +
           '<span class="hs-name">' + esc(h.name) + "</span></a></th>" +
-        cell("pick", r.pick, w(r.pick, maxPick)) +
-        cell("win", r.win, r.win == null ? 0 : Math.max(2, Math.round(hi > lo ? ((r.win - lo) / (hi - lo)) * 100 : 50))) +
-        cell("ban", r.ban, w(r.ban, maxBan)) + "</tr>";
+        (has("pick") ? cell("pick", r.pick, w(r.pick, maxPick)) : "") +
+        (has("win") ? cell("win", r.win, r.win == null ? 0 : Math.max(2, Math.round(hi > lo ? ((r.win - lo) / (hi - lo)) * 100 : 50))) : "") +
+        (has("ban") ? cell("ban", r.ban, w(r.ban, maxBan)) : "") + "</tr>";
     }).join("");
+    const what = rk ? "Ranked, " + P.ranked.tierName(state.tier) + ", " + P.ranked.regionName(state.rregion) + ", " + P.ranked.mapName(state.rmap)
+      : mapName(state.map);
     P.mount("p-stats", rows.length
-      ? '<div class="hs-wrap"><table class="hs-table"><caption class="visually-hidden">Hero statistics, ' + esc(mapName(state.map)) +
+      ? '<div class="hs-wrap"><table class="hs-table" data-cols="' + cols.length + '"><caption class="visually-hidden">Hero statistics, ' + esc(what) +
         "</caption><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table></div>"
-      : '<div class="hs-empty">' + P.empty("◇", "No heroes in this range", "Widen the date range or pick another role.") + "</div>");
+      : '<div class="hs-empty">' + (rk ? P.empty("◇", "No heroes here", "Pick another role, tier or map.")
+        : P.empty("◇", "No heroes in this range", "Widen the date range or pick another role.")) + "</div>");
     const el = document.getElementById("p-stats");
     if (el && !el.dataset.bound) {
       el.dataset.bound = "1";
       el.addEventListener("click", (e) => {
+        /* In Ranked a hero opens its rates by tier here; a modified click
+           still opens the hero page, as a link should. */
+        const hero = e.target.closest("[data-rk-hero]");
+        if (hero && ranked() && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button)) {
+          if (P.ranked.open(hero.dataset.rkHero, { tier: state.tier, region: state.rregion, map: state.rmap, from: hero })) e.preventDefault();
+          return;
+        }
         const b = e.target.closest("[data-sort]");
         if (!b) return;
         const k = b.dataset.sort;
@@ -321,7 +422,7 @@
     const comp = (r.comps || []).find((c) => c.n >= 2);
     return "<tr>" +
       '<td class="tr-hero">' + P.heroTile(r.id, { size: "sm", link: true }) + "</td>" +
-      '<td class="small">' + esc(r.role || "—") + "</td>" +
+      '<td class="small">' + esc(P.roleLine(r.id, r.role) || "—") + "</td>" +
       '<td class="num">' + pct(r.pickShare) + "</td>" +
       '<td class="num">' + pct(r.rawWin) + "</td>" +
       '<td class="num"><strong>' + pct(r.adjWin, 1) + "</strong></td>" +
@@ -352,7 +453,7 @@
       '<span class="tr-card__body">' +
         '<span class="tr-card__pos">#' + (i + 1) + "</span>" +
         '<span class="tr-card__name">' + esc(h.name) + "</span>" +
-        '<span class="tr-card__role">' + esc(h.role || "") + "</span>" +
+        '<span class="tr-card__role">' + esc(P.roleLine(r.id, h.role)) + "</span>" +
         '<span class="tr-card__stats"><span><b>' + pct(r.adjWin, 1) + "</b> win</span>" +
           "<span><b>" + pct(r.pickShare) + "</b> pick</span></span>" +
         (big ? '<span class="tr-card__val" data-dir="' + (v > 0.05 ? "up" : v < -0.05 ? "down" : "flat") + '">' +
@@ -372,7 +473,7 @@
     const B = R.bucket(state.map || "*");
     if (!B) { P.mount("p-heroes", P.empty("◇", "No maps in this range", "Widen the date range or pick another region.")); return; }
     let rows = R.heroTiers(state.map || "*");
-    if (state.role) rows = rows.filter((r) => r.role === state.role);
+    rows = rows.filter((r) => inRole(r.id, state.role));
     const roleRank = (r) => { const i = ROLE_ORDER.indexOf(r.role); return i < 0 ? 9 : i; };
     const html = (W.tiers || []).map((t) => {
       /* Inside a tier the order is the ranking, led by pick rate (see
@@ -558,7 +659,57 @@
      one bar, each role's ban list, every map's usual bans as map cards
      (tap one to open its own list) and the pairs that go together. */
   const roleIcon = (role, px) => (P.roleIcon ? P.roleIcon(role, px) : "");
+  /* Ranked bans: Blizzard's ban rate per hero, as posters for the top
+     three and a list per role. No per-map cards or pairs (Blizzard does
+     not publish which heroes are banned together). */
+  function renderRankedBans() {
+    const rows = P.ranked.rows(state.tier, state.rregion, state.rmap);
+    if (rows == null) {
+      P.mount("p-bans", '<div role="status">' + P.empty("⊘", "Loading…", "") + "</div>");
+      const want = state.rregion;
+      P.ranked.load(want).then(() => { if (ranked() && state.rregion === want) renderRankedBans(); },
+        () => P.mount("p-bans", P.empty("⊘", "Couldn’t load this map", "Try again, or pick All maps.")));
+      return;
+    }
+    const list = rows.filter((r) => r.ban != null && inRole(r.id, state.role)).sort((a, b) => b.ban - a.ban);
+    if (!list.length) { P.mount("p-bans", P.empty("⊘", "No bans here", "Pick another role, tier or map.")); return; }
+    const where = P.ranked.tierName(state.tier) + " · " + P.ranked.regionName(state.rregion);
+    const poster = (r, i) => {
+      const h = P.hero(r.id);
+      const art = P.heroCard(r.id) || P.heroArtwork(r.id);
+      return '<a class="bn-poster" href="hero.html?id=' + encodeURIComponent(r.id) + '" data-rk-hero="' + esc(r.id) + '" data-place="' + (i + 1) + '" style="--role-h:' + P.roleHue(h.role) + '">' +
+        '<span class="bn-poster__art">' + (art ? '<img src="' + esc(art) + '" alt="" loading="lazy" decoding="async">'
+          : '<span class="bn-poster__face">' + P.heroFace(h, 120) + "</span>") + "</span>" +
+        '<span class="bn-stamp" aria-hidden="true">Banned</span>' +
+        '<span class="bn-poster__body">' +
+          '<span class="bn-poster__place">#' + (i + 1) + " most banned</span>" +
+          '<span class="bn-poster__name">' + esc(h.name) + "</span>" +
+          '<span class="bn-poster__rate"><b>' + pct(r.ban, 1) + "</b> ban rate</span>" +
+          '<span class="bn-poster__after">' + roleIcon(h.role, 14) + esc(P.roleLine(r.id, h.role)) + "</span>" +
+        "</span></a>";
+    };
+    const line = (r, max) => {
+      const h = P.hero(r.id);
+      return '<a class="bn-row" href="hero.html?id=' + encodeURIComponent(r.id) + '" data-rk-hero="' + esc(r.id) + '">' +
+        '<span class="bn-row__face">' + P.heroFace(h, 48) + "</span>" +
+        '<span class="bn-row__mid"><span class="bn-row__name">' + esc(h.name) + "</span>" +
+          '<span class="bn-row__bar"><span style="width:' + Math.max(3, Math.round((r.ban / max) * 100)) + '%"></span></span></span>' +
+        '<span class="bn-row__end"><b class="bn-row__rate">' + pct(r.ban, 1) + '</b><span class="bn-row__after">' + pct(r.win, 1) + " win</span></span></a>";
+    };
+    const cols = ROLE_ORDER.map((role) => {
+      const mine = list.filter((r) => r.role === role);
+      const max = mine.reduce((m, r) => Math.max(m, r.ban), 0) || 1;
+      return mine.length ? '<section class="bn-col" data-role="' + esc(role) + '"><h3 class="bn-col__hd">' + roleIcon(role, 22) + esc(role) + " bans</h3>" +
+        '<div class="bn-col__list">' + mine.slice(0, 8).map((r) => line(r, max)).join("") + "</div></section>" : "";
+    }).join("");
+    P.mount("p-bans",
+      '<h2 class="u-mt-5">' + esc(P.ranked.mapName(state.rmap)) + ' <span class="sample">' + esc(where) + "</span></h2>" +
+      '<div class="bn-posters u-mt-5">' + list.slice(0, 3).map(poster).join("") + "</div>" +
+      '<div class="bn-cols u-mt-6">' + cols + "</div>");
+  }
+
   function renderBans() {
+    if (ranked()) { renderRankedBans(); return; }
     const key = state.map || "*";
     const bp = R.banProfile(key);
     if (!bp || !bp.rows.length) { P.mount("p-bans", P.empty("⊘", "No bans recorded in this range", "Widen the range.")); return; }
@@ -641,6 +792,11 @@
     if (el && !el.dataset.bound) {
       el.dataset.bound = "1";
       el.addEventListener("click", (e) => {
+        const hero = e.target.closest("[data-rk-hero]");
+        if (hero && ranked() && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button)) {
+          if (P.ranked.open(hero.dataset.rkHero, { tier: state.tier, region: state.rregion, map: state.rmap, from: hero })) e.preventDefault();
+          return;
+        }
         const b = e.target.closest("[data-map]");
         if (!b) return;
         state.map = b.dataset.map;
