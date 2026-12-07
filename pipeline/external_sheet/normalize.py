@@ -240,6 +240,7 @@ def import_workbook(raw: dict, aliases: AliasBook, layout: Layout,
         else:
             _parse_sheet(ctx, sheet, g, origin, header, inv)
 
+    _finish_bans(ctx)
     _finish_matches(ctx, score_fixes or [])
     inventory = _inventory(ctx, raw, sheets_inv, credits)
     if any(t["purpose"] == "match_cards" for t in sheets_inv):
@@ -971,6 +972,49 @@ def _match_row(ctx: Ctx, row: Row, filled: dict, tab: dict, inv: dict) -> str | 
         m.setdefault("flags", []).append("series-only")
         inv["parsed"]["matches"] += 1
     return None
+
+
+def _finish_bans(ctx: Ctx) -> None:
+    """A ban whose text and picture name different heroes keeps the text,
+    unless the picture alone makes the map possible. OWCS rules: a banned
+    hero is played by neither team, and the two bans are from different
+    roles. Checked on the sheet (fact check, 2026-12-07): where the two
+    disagree, the picture fits the map's hero lists in 20 of 23 maps and
+    the text in 1. So the picture is taken only when it removes a
+    contradiction the text leaves and no reading of the pair fits better."""
+    pools: dict[str, set] = {}
+    for c in ctx.compositions.values():
+        if c.get("kind") == "hero-pool":
+            pools.setdefault(c["mapId"], set()).update(h for h in c.get("heroes") or [] if h)
+    role = ctx.aliases.role_of if ctx.aliases else (lambda h, *a, **k: None)
+    for map_id, bans in ctx.bans_by_map.items():
+        alts = [b for b in bans if b.get("pictureHero")]
+        if not alts:
+            continue
+        played = pools.get(map_id, set())
+
+        def bad(heroes: list) -> int:
+            n = sum(1 for h in heroes if h in played)
+            roles = [role(h) for h in heroes]
+            return n + (1 if len(heroes) == 2 and roles[0] and roles[0] == roles[1] else 0)
+
+        options = []
+        for mask in range(1 << len(alts)):
+            use = {alts[i]["id"] for i in range(len(alts)) if mask >> i & 1}
+            heroes = [b["pictureHero"] if b["id"] in use else b["hero"] for b in bans]
+            options.append((bad(heroes), mask, use))
+        now = options[0][0]
+        best = min(o[0] for o in options)
+        winners = [o for o in options if o[0] == best]
+        if best >= now or len(winners) != 1:
+            continue
+        rec = ctx.maps.get(map_id)
+        for b in bans:
+            if b["id"] in winners[0][2]:
+                b["textHero"], b["hero"] = b["hero"], b["pictureHero"]
+                b["heroMethod"] = "picture:fits-the-map"
+                if rec is not None:
+                    rec.setdefault("flags", []).append("ban-taken-from-picture:" + b["side"])
 
 
 def _score_winner(x: dict) -> str | None:

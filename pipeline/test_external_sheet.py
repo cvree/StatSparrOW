@@ -297,6 +297,41 @@ class ParseFixture(unittest.TestCase):
         self.assertEqual(kr["winnerMethod"], "map-score:reconciles-series-score")
 
 
+class BanPicture(unittest.TestCase):
+    """normalize._finish_bans: a ban's picture replaces its text only when
+    that alone makes the map possible under OWCS rules."""
+
+    @staticmethod
+    def run_one(bans, pool):
+        from external_sheet.normalize import Ctx, _finish_bans
+
+        class Roles:
+            R = {"zarya": "Tank", "mauga": "Tank", "dva": "Tank", "brig": "Support",
+                 "kiriko": "Support", "ana": "Support", "tracer": "Damage"}
+
+            def role_of(self, h, *a, **k):
+                return self.R.get(h)
+        ctx = Ctx(aliases=Roles(), layout=None)
+        ctx.maps["x"] = {"id": "x", "flags": []}
+        ctx.compositions["c"] = {"id": "c", "kind": "hero-pool", "mapId": "x", "heroes": pool}
+        for i, (side, text, pic) in enumerate(bans):
+            ctx.add_ban({"id": "b%d" % i, "mapId": "x", "side": side, "hero": text,
+                         **({"pictureHero": pic} if pic else {})})
+        _finish_bans(ctx)
+        return [b["hero"] for b in ctx.bans_by_map["x"]], ctx.maps["x"]["flags"]
+
+    def test_picture_taken_when_the_text_ban_was_played(self):
+        heroes, flags = self.run_one([("a", "zarya", "kiriko"), ("b", "brig", "mauga")],
+                                     ["zarya", "brig", "tracer"])
+        self.assertEqual(heroes, ["kiriko", "mauga"])
+        self.assertIn("ban-taken-from-picture:a", flags)
+
+    def test_text_kept_when_it_fits(self):
+        heroes, flags = self.run_one([("a", "zarya", "ana"), ("b", "brig", None)], ["tracer", "ana"])
+        self.assertEqual(heroes, ["zarya", "brig"])
+        self.assertEqual(flags, [])
+
+
 class Reconcile(unittest.TestCase):
     """normalize._finish_matches: map winners are made to add up to the
     written series score only when exactly one reading of the sheet's own

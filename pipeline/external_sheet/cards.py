@@ -599,6 +599,7 @@ def _card_map(ctx, N, name: str, card: dict, m: dict, order: int, entry: dict | 
             txt, cell = pan.get(txt_key) or (None, None)
             pic, pic_cell = pan.get(pic_key) or (None, None)
             res = None
+            pic_hero = None
             if _text(txt) and norm(txt) in L.ban_blank:
                 rec["flags"].append(f"no-ban:{side}:{norm(txt)}")
                 continue
@@ -609,6 +610,7 @@ def _card_map(ctx, N, name: str, card: dict, m: dict, order: int, entry: dict | 
                     pres = _hero(ctx, ref, pic, name, pic_cell)
                     if pres and pres.id and res.id and pres.id != res.id:
                         rec["flags"].append(f"ban-text-disagrees-with-picture:{side}")
+                        pic_hero = pres.id
             elif pic:
                 res, cell = _hero(ctx, ref, pic, name, pic_cell), pic_cell
             if res is not None and res.id and pic and pic not in ref["pictures"]["heroes"] \
@@ -621,7 +623,8 @@ def _card_map(ctx, N, name: str, card: dict, m: dict, order: int, entry: dict | 
                 continue
             bans.append({"id": f"xban-{map_id[5:]}-{side}-1", "mapId": map_id, "matchId": m["id"],
                          "side": side, "teamId": team_of[side], "hero": res.id, "heroRaw": res.raw,
-                         "heroMethod": res.method, "order": 1, "src": {"sheet": name, "cell": cell}})
+                         "heroMethod": res.method, "order": 1, "src": {"sheet": name, "cell": cell},
+                         **({"pictureHero": pic_hero, "pictureCell": pic_cell} if pic_hero else {})})
         for side in ("a", "b"):
             for pl in pan["players" + side.upper()]:
                 pname, pcell = pl["name"]
