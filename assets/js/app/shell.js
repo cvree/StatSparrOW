@@ -877,7 +877,7 @@
         ". Show when each data source was refreshed");
       freshEl.innerHTML = '<h3 class="help__h">Last updated</h3>' +
         '<ul class="help__fresh-list">' + list.map((x) => '<li' + (x.stale ? ' data-stale="true"' : "") + ">" +
-          '<span class="help__fresh-src">' + (x.href ? '<a href="' + esc(x.href) + '">' + esc(x.label) + "</a>" : esc(x.label)) + "</span>" +
+          '<span class="help__fresh-src">' + (x.href ? '<a href="' + esc(x.href) + '"' + (/^https?:/.test(x.href) ? ' target="_blank" rel="noopener"' : "") + ">" + esc(x.label) + "</a>" : esc(x.label)) + "</span>" +
           '<time datetime="' + esc(x.at) + '">' + esc(when(x.at)) + '<span class="dim"> · ' + esc(P.fmtDateTime(x.at)) + "</span></time>" +
           (x.checked && x.checked !== x.at ? '<span class="dim small">checked ' + esc(when(x.checked)) + "</span>" : "") +
           (x.stale ? '<b class="help__fresh-stale">stale: no refresh in over ' + x.staleAfterHours + "h</b>" : "") +

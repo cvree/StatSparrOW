@@ -302,6 +302,13 @@
     if (lp && lp.fetchedAt) add("schedule", "Start times (Liquipedia)", lp.fetchedAt, null, 36, "series.html#sx-sources");
     const scan = P.disc && P.disc.scan;
     if (scan && scan.generatedAt) add("scan", "Broadcast scan", scan.generatedAt, null, scan.staleAfterHours || 24, null);
+    const pov = window.OWCS_POV_VODS || null;
+    if (pov && pov.updated) {
+      /* The POV list is rewritten only when the channel posts something
+         new, so a quiet week is not a stale feed: its age is stated. */
+      add("pov", "Player POVs (YouTube)", pov.updated, null, Infinity,
+        (pov.channel && pov.channel.url) || null);
+    }
     if (D && D.meta && D.meta.generatedAt && !D.meta.demo) {
       /* The VOD export has no schedule: it is rewritten when a reading is
          published. Its age is stated, never called stale. */
