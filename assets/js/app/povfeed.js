@@ -1,7 +1,7 @@
 /* =====================================================================
    OWCS Comp Tracker — app/povfeed.js
    The home page's "Player POVs": ObsSojourn's newest uploads, one video
-   per player per series, grouped by series, highest event level first (newest within a level). Each
+   per player per series, grouped by series, newest first. Each
    tile opens that player's POV on YouTube.
 
    Data: assets/data/pov_vods.v1.js (window.OWCS_POV_VODS), refreshed by
@@ -11,6 +11,12 @@
 
    Only OWCS series are shown; the channel also posts collegiate and
    other events, which the "All on YouTube" link still reaches.
+
+   Four filters over the list (owner, 2026-12-07): hero, player, team and
+   tournament, combined. Their options are only what the videos hold; a
+   video's heroes come from the spreadsheet's per-player listings
+   (pipeline/pov_heroes.py, `heroes` on each video). Newest first, with
+   the count of videos that match.
    ===================================================================== */
 (function () {
   "use strict";
@@ -62,21 +68,17 @@
       const key = norm(m[3]) + "|" + norm(m[4]) + "|" + norm(ev);
       let g = groups.get(key);
       if (!g) groups.set(key, g = { a: m[3], b: m[4], event: ev, latest: "", povs: [] });
-      g.povs.push({ id: v.id, player: m[1], tag: m[2], published: v.published, duration: v.duration });
+      g.povs.push({ id: v.id, player: m[1], tag: m[2], published: v.published, duration: v.duration,
+        heroes: (v.heroes || []).filter((h) => P.idx && P.idx.heroes && P.idx.heroes.has(h)) });
       if ((v.published || "") > g.latest) g.latest = v.published || "";
     });
     const out = Array.from(groups.values());
     out.forEach((g) => g.povs.sort((x, y) => x.player.localeCompare(y.player, undefined, { sensitivity: "base" })));
-    /* Highest level of play first, among recent uploads (owner,
-       2026-12-05): World Finals, then international events, grand
-       finals, playoffs, then the stage. Ties and anything older than
-       RECENT days before the newest upload go newest first. */
-    const newest = out.reduce((m, g) => (g.latest > m ? g.latest : m), "");
-    const cut = newest ? new Date(Date.parse(newest) - RECENT * 86400000).toISOString() : "";
-    out.forEach((g) => { g.level = g.latest >= cut ? level(g.event) : 0; });
-    return out.sort((x, y) => (y.level - x.level) || (y.latest > x.latest ? 1 : y.latest < x.latest ? -1 : 0));
+    /* Newest first (owner, 2026-12-07: the list says "Newest first"; it
+       used to put the highest event level first). */
+    out.forEach((g) => { g.level = level(g.event); });
+    return out.sort((x, y) => (y.latest > x.latest ? 1 : y.latest < x.latest ? -1 : 0));
   }
-  const RECENT = 21;
   function level(ev) {
     const e = String(ev || "");
     if (/World Finals/i.test(e)) return 6;
@@ -128,7 +130,69 @@
       "</article>";
   }
 
+  /* ------------------------------------------------------- filters */
+  const F = { hero: "", player: "", team: "", event: "" };
+  const KEYS = [["hero", "All Heroes"], ["player", "All Players"], ["team", "All Teams"], ["event", "All Tournaments"]];
+  const keyOf = { player: (x) => norm(x), team: (x) => teamId(x) || norm(x), event: (x) => norm(x) };
+  const ci = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base" });
+
+  /* Every value the videos hold, for each menu. */
+  function options(all) {
+    const heroes = new Map(), players = new Map(), teams = new Map(), events = new Map();
+    all.forEach((g) => {
+      [g.a, g.b].forEach((t) => { const k = keyOf.team(t); if (!teams.has(k)) teams.set(k, (teamId(t) && P.team && P.team(teamId(t)) || {}).name || t); });
+      if (!events.has(keyOf.event(g.event))) events.set(keyOf.event(g.event), g.event);
+      g.povs.forEach((p) => {
+        if (!players.has(keyOf.player(p.player))) players.set(keyOf.player(p.player), p.player);
+        p.heroes.forEach((h) => heroes.set(h, P.hero(h).name));
+      });
+    });
+    const sorted = (m) => Array.from(m.entries()).sort((x, y) => ci(x[1], y[1]));
+    /* tournaments in list order: the newest first */
+    return { hero: sorted(heroes), player: sorted(players), team: sorted(teams), event: Array.from(events.entries()) };
+  }
+
+  const keep = (g, p) => (!F.hero || p.heroes.indexOf(F.hero) >= 0) &&
+    (!F.player || keyOf.player(p.player) === F.player) &&
+    (!F.team || keyOf.team(g.a) === F.team || keyOf.team(g.b) === F.team) &&
+    (!F.event || keyOf.event(g.event) === F.event);
+
+  function filtered(all) {
+    return all.map((g) => Object.assign({}, g, { povs: g.povs.filter((p) => keep(g, p)) })).filter((g) => g.povs.length);
+  }
+
+  function barHtml(all) {
+    const o = options(all);
+    return '<div class="pv-filters" role="group" aria-label="Filter player POVs">' + KEYS.map((k) => {
+      const opts = o[k[0]];
+      if (F[k[0]] && !opts.some((x) => x[0] === F[k[0]])) F[k[0]] = "";
+      return '<label class="pv-filter"><span class="visually-hidden">' + esc(k[1].replace(/^All /, "")) + "</span>" +
+        '<select class="pv-select" data-pv="' + k[0] + '"><option value="">' + esc(k[1]) + "</option>" +
+        opts.map((x) => '<option value="' + esc(x[0]) + '"' + (F[k[0]] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>").join("") +
+        "</select></label>";
+    }).join("") + "</div>" +
+      '<p class="pv-count" id="pov-count" aria-live="polite"></p><div id="pov-list"></div>';
+  }
+
   let shown = PAGE;
+  function renderList(all) {
+    const list = document.getElementById("pov-list");
+    if (!list) return;
+    const rows = filtered(all);
+    const n = rows.reduce((m, g) => m + g.povs.length, 0);
+    const count = document.getElementById("pov-count");
+    if (count) count.textContent = "Newest first · " + n + " video" + (n === 1 ? "" : "s");
+    if (!rows.length) {
+      list.innerHTML = '<div class="pv-empty">' + P.empty("◇", "No videos match", "Try fewer filters.") +
+        '<button type="button" class="btn btn--ghost" data-pv-clear>Clear filters</button></div>';
+      return;
+    }
+    const left = rows.length - Math.min(shown, rows.length);
+    list.innerHTML = '<div class="pv-list">' + rows.slice(0, shown).map(card).join("") + "</div>" +
+      (left > 0 ? '<div class="row u-mt-5"><button type="button" class="btn btn--ghost" id="pov-more">Show ' +
+        Math.min(PAGE, left) + " more series</button></div>" : "");
+  }
+
   function render() {
     const host = document.getElementById("pov");
     if (!host) return;
@@ -149,16 +213,32 @@
         (ch.url ? '<a href="' + esc(ch.url) + '" target="_blank" rel="noopener">See the channel →</a>' : ""));
       return;
     }
-    const left = all.length - Math.min(shown, all.length);
-    host.innerHTML = '<div class="pv-list">' + all.slice(0, shown).map(card).join("") + "</div>" +
-      (left > 0 ? '<div class="row u-mt-5"><button type="button" class="btn btn--ghost" id="pov-more">Show ' +
-        Math.min(PAGE, left) + " more series</button></div>" : "");
-    const more = document.getElementById("pov-more");
-    if (more) more.addEventListener("click", () => { shown += PAGE; render(); });
+    host.innerHTML = barHtml(all);
+    renderList(all);
+    if (host.dataset.bound) return;
+    host.dataset.bound = "1";
+    host.addEventListener("change", (e) => {
+      const k = e.target.dataset && e.target.dataset.pv;
+      if (!k) return;
+      F[k] = e.target.value;
+      shown = PAGE;
+      renderList(all);
+    });
+    host.addEventListener("click", (e) => {
+      if (e.target.closest("#pov-more")) { shown += PAGE; renderList(all); return; }
+      if (e.target.closest("[data-pv-clear]")) {
+        Object.keys(F).forEach((k) => { F[k] = ""; });
+        host.querySelectorAll("[data-pv]").forEach((s2) => { s2.value = ""; });
+        shown = PAGE;
+        renderList(all);
+        const first = host.querySelector("[data-pv]");
+        if (first) first.focus();
+      }
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else render();
 
-  P.povFeed = { series: series, teamId: teamId, level: level };
+  P.povFeed = { series: series, teamId: teamId, level: level, filtered: filtered, options: options, filters: F };
 })();

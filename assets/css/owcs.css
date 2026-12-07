@@ -2750,9 +2750,26 @@ a.pv-team:hover .pv-team__name { text-decoration: underline; }
 .pv-pov:hover .pv-pov__player { text-decoration: underline; }
 .pv-pov__tag { font-size: 12px; color: var(--tx-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #bvods > summary #feed-count { margin-left: auto; }
+/* The POV filters (owner, 2026-12-07): four dark rounded selects with
+   up/down chevrons on the navy, a quiet count under them. */
+.pv-filters { display: grid; gap: var(--s-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pv-filter { display: block; min-width: 0; }
+.pv-select {
+  appearance: none; -webkit-appearance: none; width: 100%; min-height: 44px; cursor: pointer;
+  padding: 10px 36px 10px 14px; border: 1px solid rgba(245, 249, 252, .16); border-radius: var(--r-3);
+  background: #0E2740 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9' fill='none' stroke='%23B9CBDD' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  color: var(--ice); font: 600 14px/1.2 var(--f-body); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.pv-select:hover { border-color: rgba(245, 249, 252, .32); background-color: #12304E; }
+.pv-select:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.pv-select option { background: #0E2740; color: var(--ice); }
+.pv-count { margin: var(--s-3) 0 var(--s-4); font: 500 13px/1.3 var(--f-body); color: #B9CBDD; }
+.pv-empty { display: grid; justify-items: start; gap: var(--s-3); }
 @media (max-width: 640px) {
   .pv-series__ev { margin-left: 0; flex: 1 1 100%; }
   .pv-povs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .pv-select { font-size: 16px; padding-left: 12px; }
 }
 
 /* Overall comps band on the home page. */
@@ -2917,6 +2934,9 @@ section.band.zone.hs-views { padding-top: var(--s-5); }
   transition: background var(--t-1) var(--ease), color var(--t-1) var(--ease); }
 .hs-tab:hover { color: var(--ice); background: rgba(245, 249, 252, .06); }
 .hs-tab[aria-selected="true"] { background: var(--mint); color: var(--navy); }
+/* Tier list and Comp tiers in Ranked: OWCS only (owner, 2026-12-07). */
+.hs-tab[aria-disabled="true"], .hs-vmenu__list button[aria-disabled="true"] { opacity: .38; cursor: not-allowed; }
+.hs-tab[aria-disabled="true"]:hover, .hs-vmenu__list button[aria-disabled="true"]:hover { color: #B9CBDD; background: transparent; }
 .hs-tab:focus-visible, .hs-vmenu__btn:focus-visible, .hs-vmenu__list button:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
 .hs-vmenu { position: relative; display: none; }
 .hs-vmenu__btn { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 48px; padding: 8px 16px;
@@ -2938,18 +2958,56 @@ section.band.zone.hs-views { padding-top: var(--s-5); }
   .hs-tabs { display: none; }
   .hs-vmenu { display: block; }
 }
+/* The filter row in the game's own type (owner, 2026-12-07): bold
+   condensed caps over white, square selects with a chevron, dark caps. */
+.hs-filters[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Ranked: Data, Role, Tier, Map, Region; Tier is the long one
+   ("Grandmaster and Champion"). */
+.hs-filters[data-cols="5"] { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, .9fr); }
 .hs-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.hs-field__k { font: 800 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--on-blue); }
+.hs-field__k { font: 700 16px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--on-blue); }
 .hs-select {
-  appearance: none; -webkit-appearance: none; width: 100%; min-height: 36px; cursor: pointer;
-  padding: 7px 30px 7px 10px; border: 1px solid var(--navy); border-radius: 2px;
-  background: var(--ice) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23071A2D' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;
-  color: var(--navy); font: 700 12.5px/1.2 var(--f-body); letter-spacing: .04em; text-transform: uppercase;
-  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  appearance: none; -webkit-appearance: none; width: 100%; min-height: 40px; cursor: pointer;
+  padding: 8px 34px 8px 12px; border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(7, 26, 45, .35);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23071A2D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--navy); font: 600 15px/1.2 var(--f-display); letter-spacing: .04em; text-transform: uppercase;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden; text-align: left;
 }
-.hs-select:hover { background-color: #fff; }
+.hs-select:hover { background-color: #EEF5FC; }
 .hs-select:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; box-shadow: 0 0 0 4px var(--navy); }
 .hs-select option, .hs-select optgroup { text-transform: none; background: #fff; color: var(--navy); }
+/* The role list (app/listbox.js): role headings in bold caps, subroles
+   indented under them. A native select stands in on a phone. */
+.lb { position: relative; }
+.lb__btn { display: block; }
+.lb__btn[aria-expanded="true"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23071A2D' stroke-width='2'/%3E%3C/svg%3E");
+}
+.lb__v { display: block; overflow: hidden; text-overflow: ellipsis; }
+.lb__list {
+  position: absolute; left: 0; top: calc(100% + 2px); z-index: 40; min-width: 100%; width: max-content; max-width: 320px;
+  max-height: min(500px, 75vh); overflow: auto; margin: 0; padding: 6px 0; list-style: none;
+  background: #fff; box-shadow: inset 0 0 0 1px rgba(7, 26, 45, .35), 0 16px 36px rgba(7, 26, 45, .35);
+}
+.lb__list[hidden] { display: none; }
+.lb__opt {
+  position: relative; padding: 7px 40px 7px 14px; cursor: pointer; color: var(--navy);
+  font: 700 15px/1.2 var(--f-display); letter-spacing: .05em; text-transform: uppercase;
+}
+.lb__opt--l1 { padding-left: 32px; font-weight: 500; color: #1E3A57; }
+.lb__opt.is-active { background: #DCEBFA; }
+.lb__opt[aria-selected="true"]::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 11px; height: 6px; margin-top: -5px;
+  border: solid #0A5FC2; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
+}
+.lb__native { display: none; }
+@media (max-width: 640px) {
+  .lb { display: none; }
+  .lb__native { display: block; }
+}
+/* Ranked has no dates: the range bar keeps only the view tabs. */
+#tr-range.is-ranked .trange__in > :not(.trange__slot) { display: none !important; }
+.hs-empty--wait { opacity: .85; }
 #summary:not(:empty) { max-width: 1000px; margin: var(--s-3) auto 0; }
 
 .hs-panel { margin-top: var(--s-5); }
@@ -2996,13 +3054,20 @@ section.band.zone.hs-views { padding-top: var(--s-5); }
 .hs-stat[data-kind="pick"] .hs-bar > span { background: #FB8B24; }
 .hs-stat[data-kind="win"] .hs-bar > span { background: linear-gradient(90deg, #0052B3, #005FCF); }
 .hs-stat[data-kind="ban"] .hs-bar > span { background: #45607D; }
-@media (max-width: 760px) {
-  .hs-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) {
+  .hs-filters, .hs-filters[data-cols="4"], .hs-filters[data-cols="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
-  .hs-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .hs-filters .hs-field:last-child { grid-column: 1 / -1; }
+  .hs-filters, .hs-filters[data-cols="4"], .hs-filters[data-cols="5"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hs-filters:not([data-cols="4"]):not([data-cols="5"]) .hs-field:last-child { grid-column: 1 / -1; }
+  .hs-filters[data-cols="5"] .hs-field:has(select[data-key="tier"]) { grid-column: 1 / -1; }
 }
+/* A hero's ranked rates by tier (app/ranked.js), in the hero dialog. */
+.rk-tiers { margin-top: 0; }
+.rk-tiers thead th { padding: 0 var(--s-4); }
+.rk-tiers thead th:first-child { width: 30%; padding-left: var(--s-4); }
+.rk-tiers tbody th { font: 700 14px/1.15 var(--f-display); letter-spacing: .05em; text-transform: uppercase; padding-left: var(--s-4); }
+.rk-tiers tbody tr.is-cur { background: #fff; box-shadow: inset 4px 0 0 #FB8B24; }
 @media (max-width: 560px) {
   .hs-table thead th { height: 44px; font-size: 11px; }
   .hs-sort { min-height: 44px; padding: 0 6px; gap: 3px; }

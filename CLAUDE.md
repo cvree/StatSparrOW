@@ -82,6 +82,32 @@ browser test reads it from `OWCS_ADMIN_CODE`). Admin pages must check
 Owner, 2026-12-07: `how-it-works.html` is three short steps and a
 thank-you line, with no eyebrow, lede or jargon. Do not grow it back.
 
+## Heroes: OWCS or Ranked
+
+Owner, 2026-12-07. Heroes (`tiers.html`, `page-tiers.js`) opens with a
+Data select (OWCS, Ranked; `?data=ranked`). Ranked is Blizzard's hero
+rates, always PC and always Competitive Role Queue: never add Console or
+Quick Play. It shows only pick, win and ban. Never draw an OWCS number
+under the Ranked label: in Ranked the time buttons hide, Tier list and
+Comp tiers are disabled, and heroes open the Ranked dialog (`ranked.js`).
+Data from `pipeline/ranked_rates.py` and the daily `ranked-rates.yml`;
+the source line is admin-only.
+
+Role is a listbox with Blizzard's subroles (`listbox.js`; native select
+on phones). The hero → subrole mapping lives in `SUBROLES` in
+`pipeline/hero_roles.py`; a new hero needs one, and
+`python3 pipeline/hero_roles.py --write-js` regenerates
+`assets/data/hero_subroles.v1.js`. Show a role as `P.roleLine(id)`
+("Damage · Flanker") where it reads cleanly.
+
+## Tab titles
+
+Owner, 2026-12-07: a tab reads "Sparrow" plus the section ("Sparrow
+Meta", "Sparrow Heroes", "Sparrow Ana"), at most 24 characters in the
+HTML. Set titles from JS with `P.setTitle`, never `document.title`. The
+StatSparrOW metadata (application-name, og:site_name,
+apple-mobile-web-app-title) stays.
+
 ## Other project skills
 
 Each is vendored in `.claude/skills/` with its licence and a SOURCE.txt
@@ -123,6 +149,13 @@ map →" link and the POV lede cut. The approved screenshots predate this.
 
 Later on 2026-12-06: "Upsets and big wins" became "Upsets", and the
 Broadcast VODs fold is one faint line tagged "In progress".
+
+On 2026-12-07 the owner asked for filters on Player POVs (`povfeed.js`):
+All Heroes, All Players, All Teams, All Tournaments as dark rounded
+selects, two per row on phones, one quiet "Newest first · N videos" line
+under them. The list is newest first. A POV's heroes come from
+`pipeline/pov_heroes.py` (the spreadsheet's listing for that player in
+that series).
 
 Also on 2026-12-06 the owner asked for the S tier hero cards by name: the
 hero cut out of the art and slid against the scene behind (parallax,

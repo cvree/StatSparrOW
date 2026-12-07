@@ -47,7 +47,7 @@
       return;
     }
 
-    document.title = game.title + " — StatSparrOW";
+    P.setTitle(game.title);
     P.evidence.wire(document);
     renderCrumbs();
     renderHead();

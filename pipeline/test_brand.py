@@ -9,8 +9,11 @@ test_brand.py: one brand, StatSparrOW, everywhere (docs/BRAND.md).
   * the mark uses the site's four brand tokens and nothing else;
   * the wordmark in the header and footer reads STATSPARROW, one word, and the old
     name and the old five-slot mark are gone from public surfaces;
-  * every page carries the StatSparrOW title, site-name metadata and the
-    favicon, .ico and home-screen icon links;
+  * every page's tab title leads with the brand and the section, "Sparrow
+    Heroes" (owner, 2026-12-07: a narrow tab used to read "Comps — St…"),
+    and titles set by script do the same through P.setTitle; the site-name
+    metadata stays StatSparrOW, with the favicon, .ico and home-screen
+    icon links;
   * the 16 px icon still shows each part of the bird, and the keylined
     mark keeps its edge on dark and light grounds.
 
@@ -181,7 +184,9 @@ class Site(unittest.TestCase):
         for name, html in pages():
             with self.subTest(page=name):
                 title = re.search(r"<title>(.*?)</title>", html).group(1)
-                self.assertIn("StatSparrOW", title)
+                self.assertRegex(title, r"^Sparrow [A-Z]", "the tab leads with the brand, then the section")
+                self.assertLessEqual(len(title), 24, "a tab title stays short: " + title)
+                self.assertNotIn("—", title)
                 self.assertNotIn("Comp Tracker", title)
                 self.assertIn('<meta name="application-name" content="StatSparrOW">', html)
                 self.assertIn('<meta property="og:site_name" content="StatSparrOW">', html)
@@ -191,11 +196,18 @@ class Site(unittest.TestCase):
                 self.assertIn('href="assets/img/brand/apple-touch-icon.png"', html)
 
     def test_titles_set_by_script_use_the_new_name(self):
+        core = read("assets", "js", "app", "core.js")
+        self.assertIn('P.setTitle = (what) => { document.title = "Sparrow " +', core)
+        setters = 0
         for path in glob.glob(os.path.join(ROOT, "assets", "js", "app", "*.js")):
             with open(path, encoding="utf-8") as f:
                 js = f.read()
+            name = os.path.basename(path)
+            setters += len(re.findall(r"P\.setTitle\(", js))
             for line in re.findall(r"document\.title = .*", js):
-                self.assertNotIn("Comp Tracker", line, os.path.basename(path))
+                self.assertEqual(name, "core.js", "set the tab title with P.setTitle: " + line)
+            self.assertNotIn("— StatSparrOW", js, name)
+        self.assertGreaterEqual(setters, 7, "hero, team, map, series and game pages name what they show")
 
 
 if __name__ == "__main__":

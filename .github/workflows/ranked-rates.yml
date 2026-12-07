@@ -1,0 +1,97 @@
+# =====================================================================
+# StatSparrOW — ranked hero rates (ranked-rates)
+# ---------------------------------------------------------------------
+# The Heroes page's "Ranked" data: Blizzard's public pick, win and ban
+# rates for every hero (PC, Competitive Role Queue), every tier, region
+# and map. pipeline/ranked_rates.py reads the JSON the rates page embeds
+# (no API key) and writes assets/data/ranked_rates.v1.js plus one
+# assets/data/ranked_maps/<region>.v1.js per region.
+#
+# Daily it reads the 27 All Maps pages. Blizzard refreshes about once a
+# patch, so most days those match the committed file and the run stops
+# there, committing nothing. When they changed (or with "full") it reads
+# every map too (about 860 pages, one at a time with a pause) and commits.
+#
+# Any surprise (the page lost its table, a column, a filter, Competitive
+# Role Queue moved off rq=2, a new hero, a hero changed subrole) fails the
+# run and commits nothing; the last good data stays live.
+#
+# $0, no secrets beyond the default GITHUB_TOKEN.
+# =====================================================================
+name: ranked-rates
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Fetch every map even if All Maps is unchanged"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Fetch All Maps and print, commit nothing"
+        type: boolean
+        default: false
+
+concurrency:
+  group: owcs-generated-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write   # dispatch pages.yml after publishing
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Dry run (prints, writes nothing)
+        if: github.event.inputs.dry_run == 'true'
+        run: python pipeline/ranked_rates.py --dry-run
+
+      - name: Fetch and test
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          args=""
+          if [ "${{ github.event.inputs.full }}" = "true" ]; then args="--full"; fi
+          python pipeline/ranked_rates.py $args
+          python pipeline/test_ranked_rates.py
+          python pipeline/test_hero_roles.py
+
+      - name: Publish
+        id: publish
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          PATHS=(assets/data/ranked_rates.v1.js assets/data/ranked_maps)
+          if [ -z "$(git status --porcelain -- "${PATHS[@]}")" ]; then
+            echo "Ranked rates unchanged."; echo "committed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git config user.name  "owcs-ranked[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A "${PATHS[@]}"
+          git commit -m "ranked: hero rates ($(date -u +'%Y-%m-%d %H:%M') UTC)"
+          pushed=false
+          for attempt in 1 2 3; do
+            # only this job writes these files, so a rebase never clashes on them
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then pushed=true; break; fi
+            sleep $((attempt * 5))
+          done
+          [ "$pushed" = "true" ] || { echo "::error::could not push"; exit 1; }
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Redeploy the site
+        if: steps.publish.outputs.committed == 'true' && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"

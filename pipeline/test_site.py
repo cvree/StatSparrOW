@@ -184,8 +184,9 @@ def test_shared_shell() -> None:
         check(f"{page}: skip link, lang, viewport",
               'class="skip-link"' in h and '<html lang="en">' in h
               and 'name="viewport"' in h)
-        check(f"{page}: a title that names the product",
-              re.search(r"<title>[^<]*StatSparrOW[^<]*</title>", h) is not None)
+        check(f"{page}: a tab title that leads with the brand (Sparrow …)",
+              re.search(r"<title>Sparrow [^<]+</title>", h) is not None
+              and 'content="StatSparrOW"' in h)
         check(f"{page}: no superseded stylesheet",
               "public.css" not in h and "portal-guide.css" not in h
               and "assets/css/style.css" not in h)
