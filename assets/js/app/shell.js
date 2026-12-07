@@ -846,6 +846,11 @@
           "</dl>" +
           '<h3 class="help__h">Shortcuts</h3><p class="help__keys"><kbd>?</kbd> this help · ' +
           '<kbd>Esc</kbd> close. Hover or tap any hero picture to see who it is; hover a comp for its full record.</p>' +
+          /* Owner, 2026-12-07: credit the community spreadsheet and link it
+             (an asked-for exception to the no-source-text rule). */
+          '<p class="help__credit">Match history from the ' +
+            '<a href="https://docs.google.com/spreadsheets/d/1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ/edit?usp=sharing" target="_blank" rel="noopener">Overwatch Champions Series spreadsheet</a>' +
+            ' by <a href="https://x.com/pthandley32" target="_blank" rel="noopener">@pthandley32</a>. Thank you!</p>' +
           /* Owner, 2026-12-07: "add a This Site Was Made Using AI". */
           '<p class="help__ai">This site was made using AI.</p>' +
           /* Admins see their links here. There is no way in from Help:

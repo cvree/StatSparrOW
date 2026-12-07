@@ -7026,7 +7026,10 @@ html.still .hdr .brand .brand__mark { transform: none !important; }
 html.still .hdr .brand:is(:hover, :focus-visible) .brand__word { letter-spacing: normal !important; }
 
 /* Help → Settings */
-.help__ai { margin: var(--s-5) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line); color: var(--tx-2); font-size: 13.5px; }
+.help__credit { margin: var(--s-5) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line); color: var(--tx-2); font-size: 13.5px; line-height: 1.6; }
+.help__credit a { color: var(--tx); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.help__credit a:hover { color: var(--accent, #218FFE); }
+.help__ai { margin: var(--s-2) 0 0; color: var(--tx-2); font-size: 13.5px; }
 .help__set { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); width: 100%;
   padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-2); background: var(--s1); }
 .help__set-t { display: grid; gap: 2px; }
