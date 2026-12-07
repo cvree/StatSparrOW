@@ -139,8 +139,8 @@ def test_navigation() -> None:
         return
     labels = re.findall(r'label: "([^"]+)"', nav.group(1))
     # Hero (the old Tiers) sits before Teams.
-    check(f"the public nav: meta, comps, matches, heroes, teams last ({labels})",
-          labels == ["Meta", "Comps", "Matches", "Heroes", "Teams"])
+    check(f"the public nav: meta, comps, heroes, matches, teams last ({labels})",
+          labels == ["Meta", "Comps", "Heroes", "Matches", "Teams"])
     check("Draft is parked: no public page links to it yet",
           not any("draft.html" in read(f) for f in
                   ["index.html"] + ["assets/js/app/" + j for j in os.listdir(os.path.join(ROOT, "assets/js/app"))

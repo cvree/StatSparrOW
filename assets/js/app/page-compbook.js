@@ -523,9 +523,19 @@
     return { maps: out, total: total };
   }
 
+  /* What the map dialog needs: the page's window, region and its name. */
+  function mapCompsOpts(el) {
+    const region = state.cr || null;
+    const w = TR ? TR.buildOpts({ region: region }) : {};
+    const r = TR ? TR.resolve({ region: region }) : null;
+    return { asOf: w.asOf || null, from: w.from || null, region: region, label: r ? r.label : "", el: el || null };
+  }
+  let mapCompsAttached = false;
+
   function drawMaps() {
     const host = document.getElementById("cb-maps");
     if (!host) return;
+    if (P.mapComps && !mapCompsAttached) { mapCompsAttached = true; P.mapComps.attach(() => mapCompsOpts(null)); }
     const region = state.cr || null;
     const r = TR ? TR.resolve({ region: region }) : { to: (T.dates || {}).max, from: null };
     const cur = mapTally(r.from, r.to, region);
@@ -622,8 +632,12 @@
     const card = (x, i) => {
       const art = P.mapArt ? P.mapArt(x.id) : null;
       const big = mapView.sort === "played" && !mapView.mode && i < 3;
-      return '<article class="mp-card' + (big ? " mp-card--top" : "") + '" id="mp-' + esc(x.id) + '" style="--i:' + Math.min(i, 14) + '">' +
-        '<a class="mp-card__hd" href="tiers.html?map=' + encodeURIComponent(x.id) + '" title="Hero tiers on ' + esc(x.name) + '"' +
+      /* The whole card opens the map's comps in a dialog (app/mapcomps.js);
+         the page never changes (owner, 2026-12-07). */
+      return '<article class="mp-card' + (big ? " mp-card--top" : "") + '" id="mp-' + esc(x.id) + '" style="--i:' + Math.min(i, 14) + '"' +
+          (P.mapComps ? ' data-cmap="' + esc(x.id) + '"' : "") + ">" +
+        '<a class="mp-card__hd" href="' + (P.mapComps ? "#cmap=" + encodeURIComponent(x.id) : "tiers.html?map=" + encodeURIComponent(x.id)) +
+          '" title="' + esc(P.mapComps ? "Comps on " + x.name : "Hero tiers on " + x.name) + '"' +
           (art ? " style=\"background-image:url('" + esc(art) + "')\"" : "") + ">" +
           '<span class="mp-card__rank">#' + rankOf.get(x.id) + "</span>" +
           '<span class="mp-card__mode">' + (P.modeIcon ? P.modeIcon(x.mode, 16) : "") + esc(x.mode || "") + "</span>" +
@@ -676,6 +690,13 @@
     if (!host.dataset.bound) {
       host.dataset.bound = "1";
       host.addEventListener("click", (e) => {
+        const cm = P.mapComps && e.target.closest(".mp-card[data-cmap]");
+        if (cm) {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          P.mapComps.open(cm.dataset.cmap, mapCompsOpts(cm));
+          return;
+        }
         const m = e.target.closest("[data-mode]");
         const so = e.target.closest("[data-msort]");
         if (m) mapView.mode = mapView.mode === m.dataset.mode ? "" : m.dataset.mode;

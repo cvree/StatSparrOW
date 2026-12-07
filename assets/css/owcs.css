@@ -3734,6 +3734,119 @@ body.opens-blue main > .hm-window .hm-window__k { color: var(--on-blue); }
 .hv-col .hv-pair__win { width: auto; }
 .hv__note { margin: 0; }
 .hv__foot { margin: 0; }
+/* ---- the Comps page's map dialog (app/mapcomps.js): reuses the .sv / .mv shell.
+   Pick heroes to filter, the latest games with both comps side by side,
+   then the comps run on the map (tap one for its latest games). */
+.mc__head { min-height: 190px; }
+.mc__body { gap: var(--s-5); }
+.mc-sec { display: grid; gap: var(--s-3); }
+.mc-sec__hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.mc-heroes { padding: var(--s-3) var(--s-4) var(--s-4); border-radius: var(--r-3); background: var(--s2); }
+.mc-heroes .mv-sec__h { display: flex; align-items: center; gap: var(--s-3); }
+.mc-clear { border: 1px solid var(--line-2); background: transparent; color: var(--tx); cursor: pointer; border-radius: var(--r-pill);
+  padding: 4px 10px; font: 600 12px/1 var(--f-body); letter-spacing: 0; text-transform: none; }
+.mc-clear:hover { border-color: var(--tx); }
+.mc-heroes__grid { display: grid; gap: var(--s-2); }
+.mc-heroes__role { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--s-3); }
+.mc-heroes__k { font: 600 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tx-3); }
+.mc-heroes__role[data-role="Tank"] .mc-heroes__k { color: var(--role-tank); }
+.mc-heroes__role[data-role="Damage"] .mc-heroes__k { color: var(--role-damage); }
+.mc-heroes__role[data-role="Support"] .mc-heroes__k { color: var(--role-support); }
+.mc-heroes__list { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-hero { position: relative; display: grid; padding: 0; border: 2px solid transparent; border-radius: var(--r-2); background: var(--s3);
+  cursor: pointer; opacity: .78; transition: transform var(--t-1) var(--ease), opacity var(--t-1) var(--ease), border-color var(--t-1) var(--ease); }
+.mc-hero img, .mc-hero .hero-mono { width: 34px; height: 34px; border-radius: 4px; display: block; }
+.mc-hero:hover { opacity: 1; transform: translateY(-2px); }
+.mc-hero:focus-visible { outline: 2px solid var(--bone); outline-offset: 1px; }
+.mc-hero[aria-pressed="true"] { opacity: 1; border-color: var(--emerald); transform: scale(1.08);
+  box-shadow: 0 0 0 3px rgba(53, 207, 141, .25); }
+
+.mc-games, .mc-comps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.mc-game, .mc-comp { animation: mc-in .28s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes mc-in { from { opacity: 0; transform: translateY(6px); } }
+.mc-game { display: grid; gap: 6px; padding: var(--s-3) var(--s-4); border-radius: var(--r-3); background: var(--s2); border: 1px solid transparent; }
+.mc-game:first-child { border-color: var(--line-2); }
+.mc-game__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--s-3); }
+.mc-game__ev { font: 700 12px/1.2 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tx-2); }
+.mc-game__when { font: 500 12px/1 var(--f-mono); color: var(--tx-3); }
+.mc-side { display: grid; grid-template-columns: minmax(0, 190px) auto 1fr; align-items: center; gap: var(--s-3); padding: 6px 8px;
+  border-radius: var(--r-2); }
+.mc-side[data-won] { background: var(--wash-emerald); box-shadow: inset 3px 0 0 var(--emerald); }
+.mc-side[data-lost] .mc-side__faces { opacity: .55; filter: grayscale(.35); }
+.mc-side[data-lost] .mc-side__name { color: var(--tx-3); }
+.mc-side__team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mc-side__mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; }
+.mc-side__mark img { width: 22px; height: 22px; object-fit: contain; }
+.mc-side__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 14px; }
+.mc-win { flex: none; font: 800 10.5px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
+  background: var(--emerald); padding: 4px 6px; border-radius: var(--r-1); }
+.mc-side__faces { gap: 4px; }
+.mc-side__faces .faces__one { border-radius: var(--r-2); transition: transform var(--t-1) var(--ease); }
+.mc-side__faces .faces__one[data-hit] { box-shadow: 0 0 0 2px var(--emerald); transform: translateY(-2px); }
+.mc-side__bans { justify-self: end; display: inline-flex; gap: 6px; }
+.mc-game__open { justify-self: end; border: 0; background: none; padding: 4px 0; font: 600 13px/1 var(--f-body, inherit); color: var(--tx);
+  text-decoration: underline; text-decoration-color: var(--tx-3); text-underline-offset: 3px; cursor: pointer; }
+.mc-game__open:hover { text-decoration-color: currentColor; }
+
+.mc-comp { border-radius: var(--r-3); background: var(--s2); border: 1px solid transparent; overflow: hidden;
+  transition: border-color var(--t-1) var(--ease); }
+.mc-comp[data-open] { border-color: var(--line-2); }
+.mc-comp__btn { width: 100%; display: grid; grid-template-columns: 22px auto 88px auto minmax(0, 1fr) 16px; align-items: center; gap: var(--s-3);
+  padding: 8px var(--s-3); border: 0; background: transparent; color: var(--tx); text-align: left; cursor: pointer; font: inherit; }
+.mc-comp__btn:hover { background: var(--s3); }
+.mc-comp__btn:focus-visible { outline: 2px solid var(--bone); outline-offset: -2px; }
+.mc-comp__rank { font: 800 18px/1 var(--f-display); color: var(--tx-3); text-align: center; }
+.mc-comp:first-child .mc-comp__rank { color: var(--tx); }
+.mc-comp__faces .faces { gap: 4px; }
+.mc-comp__faces .faces__one { border-radius: var(--r-2); }
+.mc-comp__n { display: grid; gap: 5px; }
+.mc-comp__n b { font: 800 20px/1 var(--f-display); }
+.mc-comp__used { display: block; height: 5px; border-radius: var(--r-pill); background: var(--s3); overflow: hidden; }
+.mc-comp__used span { display: block; height: 100%; border-radius: inherit; background: var(--bar); }
+.mc-comp__rec { display: grid; gap: 4px; justify-items: start; white-space: nowrap; }
+.mc-comp__rec b { font: 700 15px/1 var(--f-mono); }
+.mc-comp__rec i { font: 600 12px/1 var(--f-mono); font-style: normal; color: var(--tx-2); }
+.mc-comp__rec i[data-dir="up"] { color: var(--emerald); }
+.mc-comp__rec i[data-dir="down"] { color: #ff8a8e; }
+.mc-comp__who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx-2); }
+.mc-comp__chev { color: var(--tx-3); transition: transform var(--t-2) var(--ease); }
+.mc-comp[data-open] .mc-comp__chev { transform: rotate(180deg); color: var(--tx); }
+.mc-comp__games { list-style: none; margin: 0; padding: 4px var(--s-3) var(--s-3) calc(22px + var(--s-3) * 2); display: grid; gap: 6px;
+  animation: mc-in .22s ease both; }
+.mc-comp__games li { display: grid; grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+  font-size: 13.5px; }
+.mc-comp__games .dim.small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-res { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-1); font: 800 12px/1 var(--f-display);
+  background: var(--s3); color: var(--tx-2); }
+.mc-res[data-res="w"] { background: var(--emerald); color: var(--ink); }
+.mc-res[data-res="l"] { background: rgba(229, 72, 77, .85); color: #fff; }
+.mc-comp__opp .faces { gap: 2px; }
+
+/* Map cards on the Comps page open the dialog: the whole card is the target. */
+.mp-card[data-cmap] { cursor: pointer; }
+
+@media (max-width: 760px) {
+  .mc-side { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t b" "f f"; gap: 6px var(--s-2); }
+  .mc-side__team { grid-area: t; }
+  .mc-side__bans { grid-area: b; }
+  .mc-side__faces, .mc-side__none { grid-area: f; }
+  .mc-comp__btn { grid-template-columns: 18px auto minmax(0, 1fr) 16px; grid-template-areas: "r f f c" ". n x ." ". w w ."; row-gap: 6px; }
+  .mc-comp__rank { grid-area: r; }
+  .mc-comp__faces { grid-area: f; }
+  .mc-comp__n { grid-area: n; min-width: 72px; }
+  .mc-comp__rec { grid-area: x; }
+  .mc-comp__who { grid-area: w; }
+  .mc-comp__chev { grid-area: c; }
+  .mc-comp__games { padding-left: var(--s-3); }
+  .mc-comp__games li { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .mc-comp__games li > .dim.small { grid-column: 2 / -1; grid-row: 2; }
+  .mc-heroes__role { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-game, .mc-comp, .mc-comp__games { animation: none !important; }
+  .mc-hero, .mc-comp__chev, .mc-side__faces .faces__one { transition: none !important; }
+}
+
 @media (max-width: 560px) {
   .hv-pairs--lead { grid-template-columns: 1fr; }
   .hv__head { min-height: 170px; }

@@ -40,7 +40,7 @@
      map with its comps, the overall comps, and the teams. Nothing on it
      asks a fan to submit, review or label anything.
 
-         Meta · Comps · Matches · Tiers · Teams
+         Meta · Comps · Heroes · Matches · Teams
 
      The Draft Lab page is parked: it still works by URL, but
      nothing links to it until it is ready to come back.
@@ -65,11 +65,12 @@
       match: ["index.html", "", "game.html", "map.html"] },
     { href: "stats.html", label: "Comps", note: "Every map: how often it is played and what teams run on it",
       match: ["stats.html", "meta.html"] },
-    { href: "series.html", label: "Matches", note: "Results, series by series",
-      match: ["series.html"] },
     { href: "tiers.html", label: "Heroes", note: "Every hero's pick, win and ban rate, and the S–D tier list",
       match: ["tiers.html", "hero.html"] },
-    /* Order on the owner's word (2026-12-05, later): Meta, Comps, Matches, Tiers, Teams.
+    { href: "series.html", label: "Matches", note: "Results, series by series",
+      match: ["series.html"] },
+    /* Order on the owner's word (2026-12-07): Meta, Comps, Heroes, Matches, Teams
+       (was Meta, Comps, Matches, Tiers, Teams on 2026-12-05).
        Tiers became Hero, a hero statistics page, on 2026-12-06, and
        Hero became Heroes later that day. */
     { href: "teams.html", label: "Teams", note: "Every team, what they run, and head-to-head",

@@ -1,5 +1,23 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
+## UPDATE (2026-12-07, latest): Comps map dialog, nav order
+
+- **A map on Comps opens in a dialog** (owner: "pop up view, fun to
+  interact with, easy to understand the highest level most recent comps,
+  do not make the user leave the page"). `assets/js/app/mapcomps.js`
+  (`P.mapComps`), loaded only by `stats.html`. The whole map card is the
+  target; the URL hash is `#cmap=<map>` so Back closes it and a link
+  opens it. Inside, in the page's range and region: Pick heroes (tap one
+  or more to keep only games and comps with all of them), Latest games
+  (both comps side by side, winner lit; Newest or Biggest matches, the
+  latter by tierstats `importance`), and Comps run here (Most run or
+  Winning most, 3+ runs; tap a comp for its last four games). A game's
+  "Whole series →" opens the series dialog (`seriesview.js`, now also on
+  `stats.html`). Styles: the `.mc-` block after the hero dialog in
+  `owcs.css`; its row entrances stop under `html.still` and reduced motion.
+- **Nav order** (owner, 2026-12-07): Meta, Comps, Heroes, Matches, Teams.
+  `pipeline/test_site.py` checks it.
+
 ## UPDATE (2026-12-07, latest): Motion off by default, faint card light, HD S tier art
 
 - **Motion graphics is off by default.** `core.js` reads `owcs.still`;
