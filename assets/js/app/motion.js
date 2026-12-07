@@ -7,8 +7,8 @@
    All that is left here:
      countUp   Numbers on the dashboard settle rather than snap.
 
-   Hard rules: prefers-reduced-motion or Save-Data disables everything
-   (Help's Motion graphics switch leaves count-ups running: they smooth);
+   Hard rules: prefers-reduced-motion, Save-Data or Help's Motion
+   graphics switch off (html.still, the default) disables everything;
    no layer may throw; the page is complete with this file absent.
    ===================================================================== */
 (function () {
@@ -46,7 +46,8 @@
     const target = parseFloat(el.dataset.countTo || el.textContent) || 0;
     const suffix = el.dataset.countSuffix || "";
     const settle = () => { el.textContent = (target % 1 ? target.toFixed(1) : target) + suffix; };
-    if (reduced || typeof requestAnimationFrame !== "function") { settle(); return; }
+    if (reduced || document.documentElement.classList.contains("still") ||
+        typeof requestAnimationFrame !== "function") { settle(); return; }
     const DUR = 800;
     let t0 = null;
     const frame = (now) => {

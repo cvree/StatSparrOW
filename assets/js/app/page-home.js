@@ -150,7 +150,7 @@
      part is mouse and pen only; all of it is off for reduced motion. */
   function bindScrollDepth(host) {
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!host || (still && still.matches) || host.dataset.depthBound) return;
+    if (!host || (still && still.matches) || host.dataset.depthBound || (P.motionOff && P.motionOff())) return;
     host.dataset.depthBound = "1";
     let queued = false;
     const paint = () => {
@@ -184,7 +184,7 @@
 
   function bindTilt(host) {
     const ok = window.matchMedia && window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-    if (!host || !ok || !ok.matches || host.dataset.tiltBound) return;
+    if (!host || !ok || !ok.matches || host.dataset.tiltBound || (P.motionOff && P.motionOff())) return;
     host.dataset.tiltBound = "1";
     sharpenFilter();
     let on = null;

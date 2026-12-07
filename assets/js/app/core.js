@@ -31,13 +31,14 @@
      2026-12-07: "have motion graphics off by default"); a visitor who
      turns it on is remembered in localStorage ("owcs.still" = "0").
 
-     Off stills only the motion graphics: the S tier cards' tilt, lift,
-     parallax and pointer light, and cards that rise on hover (html.still
-     in owcs.css; page-home.js checks P.still()). Everything that smooths
-     or opens keeps running: transitions, dialogs and folds opening, the
-     region switch's FLIP (P.morph), count-ups and the StatSparrOW logo.
-     The device's own reduced-motion setting still stops everything, as
-     before; this switch no longer imitates it. */
+     Off stills everything that moves (owner, 2026-12-07: "remove all
+     motion graphics from the default site view; as not laggy and
+     optimized as possible"): animations and transitions are cut to a
+     frame and backdrop blur is dropped (html.still in owcs.css); the S
+     tier cards' tilt, parallax and pointer light, the region switch's
+     FLIP (P.morph) and count-ups do not run, and the cards' scroll and
+     pointer listeners are not bound (P.motionOff). On brings all of it
+     back. The device's reduced-motion setting stops everything too. */
   const STILL_KEY = "owcs.still";
   let still = true;
   try { still = localStorage.getItem(STILL_KEY) !== "0"; } catch (e) { /* private window: the default */ }
@@ -51,6 +52,10 @@
     html.classList.toggle("still", still);
   };
   P.still = () => still;
+  /* True when nothing should move: the switch is off (the default) or the
+     device asks for reduced motion. Count-ups, P.morph and the S tier
+     cards' scroll and pointer listeners check this. */
+  P.motionOff = () => still || P.deviceStill();
   P.setStill = (on) => {
     still = !!on;
     try { localStorage.setItem(STILL_KEY, still ? "1" : "0"); } catch (e) { /* not kept */ }
@@ -791,7 +796,7 @@
   P.morph = (id, html) => {
     const el = typeof id === "string" ? document.getElementById(id) : id;
     if (!el) return null;
-    if (!el.firstElementChild || !el.animate || !motionOK()) {
+    if (!el.firstElementChild || !el.animate || !motionOK() || P.motionOff()) {
       el.innerHTML = html;
       if (P.observeReveals) P.observeReveals(el);
       return el;

@@ -598,7 +598,8 @@
     if (el) el.scrollIntoView({ block: "start" });
   }
 
-  const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = () => (P.motionOff && P.motionOff()) ||
+    (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   /* Bars grow and the podium numbers count up once, on first draw. */
   let animated = false;

@@ -6885,17 +6885,35 @@ body.opens-blue main :is(.u-mt-4 > .cb-summary, .cb-list > .cb-head):not(.zone *
 .bn-split__seg span { font-size: 14px; }
 
 /* Help → Settings → Motion graphics off, the default (core.js P.setStill,
-   html.still). Only the motion graphics stop: the S tier cards' tilt,
-   lift, parallax and pointer light, and cards that rise on hover.
-   Transitions, opening animations, the region switch and the logo keep
-   running (owner, 2026-12-07). */
+   html.still). Owner, 2026-12-07: "remove all motion graphics from the
+   default site view; as not laggy and optimized as possible". So off
+   means still: no animation, no transition, no tilt, parallax, pointer
+   light or hover lift, no logo bounce, and no backdrop blur (the costliest
+   paint on a weak GPU). Animations and transitions are cut to a frame
+   rather than removed, so every end state and every *end event still
+   lands. Turning Motion graphics on brings it all back. */
+html.still *, html.still *::before, html.still *::after {
+  animation-duration: .001ms !important; animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important; transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+/* The pointer's resting wait before a tooltip opens is a delay, not motion. */
+html.still .tip:hover .tip__card { animation: tip-wait .7s steps(1, end) both !important; }
+html.still .tip:focus-within .tip__card { animation: none !important; }
+html.still * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.still .hm-hero__rank, html.still .hm-hero__trend .trend, html.still .hm-hero__stats { background: rgba(4, 16, 30, .82); }
 html.still .hm-hero { transform: none !important; }
-html.still .hm-hero__bg, html.still .hm-hero__cut, html.still .hm-hero__art { transform: scale(1.08) !important; }
+html.still .hm-hero__bg, html.still .hm-hero__cut, html.still .hm-hero__art { transform: scale(1.08) !important; will-change: auto !important; }
 html.still .hm-hero__focus, html.still .hm-hero__sheen { display: none !important; }
-/* Cards that rise or slide on hover stay put. */
-html.still :is(.hm-mini, .tr-card, .rv-btn, .dl-hero, .teamwall__team, .pr-pod, .pr-swap, .sx-tl__bar, .team--tt .team__logo):is(:hover, :focus-visible) { transform: none !important; }
+html.still .tr-tier[data-tier="S"]::after { display: none !important; }
+/* Nothing rises, slides or grows on hover. */
+html.still :is(.hm-mini, .tr-card, .rv-btn, .dl-hero, .teamwall__team, .pr-pod, .pr-swap, .sx-tl__bar, .team--tt .team__logo):is(:hover, :focus-visible),
+html.still .hdr .brand .brand__mark { transform: none !important; }
+html.still .hdr .brand:is(:hover, :focus-visible) .brand__word { letter-spacing: normal !important; }
 
 /* Help → Settings */
+.help__ai { margin: var(--s-5) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line); color: var(--tx-2); font-size: 13.5px; }
 .help__set { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); width: 100%;
   padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-2); background: var(--s1); }
 .help__set-t { display: grid; gap: 2px; }

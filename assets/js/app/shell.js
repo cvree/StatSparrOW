@@ -752,7 +752,8 @@
       });
     return visits.loading;
   }
-  const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = () => (P.motionOff ? P.motionOff() : false) ||
+    (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   /* Count a number up from zero, once, when it is first shown. */
   const countUp = (el, to) => {
     if (to == null) { el.textContent = "—"; return; }
@@ -830,10 +831,10 @@
           '<button type="button" class="btn btn--ghost btn--sm" data-close aria-label="Close help">Close <kbd aria-hidden="true">Esc</kbd></button></div></div>' +
         '<div class="help__body">' +
           '<div class="help__fresh" id="help-fresh" hidden></div>' +
-          /* Motion graphics: off by default; off stills tilt, parallax and the card light (core.js P.setStill). */
+          /* Motion graphics: off by default; off stills every animation (core.js P.setStill). */
           '<h3 class="help__h">Settings</h3>' +
           '<label class="switch help__set"><span class="help__set-t"><b>Motion graphics</b>' +
-            '<span id="help-motion-note">Moving cards, parallax and card light</span></span>' +
+            '<span id="help-motion-note">Animations, moving cards and card light</span></span>' +
             '<input type="checkbox" role="switch" id="help-motion" aria-describedby="help-motion-note">' +
             '<span class="switch__track" aria-hidden="true"></span></label>' +
           '<h3 class="help__h">Where to go</h3><ul class="help__pages">' +
@@ -844,6 +845,8 @@
           "</dl>" +
           '<h3 class="help__h">Shortcuts</h3><p class="help__keys"><kbd>?</kbd> this help · ' +
           '<kbd>Esc</kbd> close. Hover or tap any hero picture to see who it is; hover a comp for its full record.</p>' +
+          /* Owner, 2026-12-07: "add a This Site Was Made Using AI". */
+          '<p class="help__ai">This site was made using AI.</p>' +
           /* Admins see their links here. There is no way in from Help:
              admin mode takes the code (owner, 2026-12-07; buildAdminCode). */
           (P.isAdmin()
@@ -912,7 +915,7 @@
       const device = P.deviceStill ? P.deviceStill() : false;
       motionIn.disabled = device;
       motionIn.checked = !device && !(P.still && P.still());
-      motionNote.textContent = device ? "Off in your device settings" : "Moving cards, parallax and card light";
+      motionNote.textContent = device ? "Off in your device settings" : "Animations, moving cards and card light";
     };
     motionIn.addEventListener("change", () => { if (P.setStill) P.setStill(!motionIn.checked); paintMotion(); });
     let last = null;

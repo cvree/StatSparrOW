@@ -693,15 +693,25 @@ scenario("hero: on a phone the role menu is the system picker, with the subroles
   await t.shot("ranked-phone", { fullPage: false });
 });
 
-/* Motion graphics off (the default since 2026-12-07) stills only tilt,
-   parallax and the card light: dialogs and menus keep opening smoothly. */
-scenario("motion: with Motion graphics off, the ranked hero dialog still opens smoothly", { reducedMotion: false }, async (t) => {
-  await t.page.addInitScript(() => localStorage.setItem("owcs.still", "1"));
+/* Motion graphics off (the default since 2026-12-07) stills everything
+   (owner, 2026-12-07: "remove all motion graphics from the default site
+   view"): a dialog still opens, at once, and ends fully shown. On, it
+   opens with its animation. */
+scenario("motion: with Motion graphics off, the ranked hero dialog opens at once; on, it animates", { reducedMotion: false }, async (t) => {
+  /* No stored choice: the default. */
   await t.go("tiers.html?data=ranked");
   await t.page.locator('#p-stats tr[data-hero="ana"] a').click();
   await t.page.locator("dialog.rk").waitFor({ state: "visible" });
-  const anim = await t.page.evaluate(() => { const s = getComputedStyle(document.querySelector("dialog.rk .sv__box")); return s.animationName + " " + s.animationDuration; });
-  check(!/^none\b/.test(anim) && !/^\S+ 0s\b/.test(anim), "the dialog opens with its animation: " + anim);
+  const read = () => t.page.evaluate(() => { const s = getComputedStyle(document.querySelector("dialog.rk .sv__box"));
+    return { dur: parseFloat(s.animationDuration) || 0, opacity: +s.opacity }; });
+  let a = await read();
+  check(a.dur < 0.01 && a.opacity > 0.99, "off: the dialog is shown whole with no animation: " + JSON.stringify(a));
+  await t.page.evaluate(() => localStorage.setItem("owcs.still", "0"));
+  await t.go("tiers.html?data=ranked");
+  await t.page.locator('#p-stats tr[data-hero="ana"] a').click();
+  await t.page.locator("dialog.rk").waitFor({ state: "visible" });
+  a = await read();
+  check(a.dur > 0.05, "on: the dialog opens with its animation: " + JSON.stringify(a));
 });
 
 /* Tab titles lead with the brand and the section (owner, 2026-12-07). */
@@ -1627,7 +1637,7 @@ scenario("motion: without reduced motion, content still ends up visible", { redu
   eq(hidden, 0, "every card in view has finished appearing");
 });
 
-scenario("motion: Help's Motion graphics switch starts off, stills the cards only, and is kept on reload", { reducedMotion: false }, async (t) => {
+scenario("motion: Help's Motion graphics switch starts off, stills everything, and is kept on reload", { reducedMotion: false }, async (t) => {
   await t.go("index.html");
   await t.page.waitForTimeout(1500);
   const read = () => t.page.evaluate(() => {
@@ -1635,20 +1645,24 @@ scenario("motion: Help's Motion graphics switch starts off, stills the cards onl
     const sheen = document.querySelector(".hm-hero__sheen");
     return { still: document.documentElement.classList.contains("still"),
       reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      heroTransition: h ? getComputedStyle(h).transitionDuration : "0s",
+      heroTransition: h ? Math.max(...getComputedStyle(h).transitionDuration.split(",").map(parseFloat)) : 0,
+      blur: getComputedStyle(document.querySelector(".hdr")).backdropFilter,
+      tilt: (document.getElementById("hm-stier") || {}).dataset ? document.getElementById("hm-stier").dataset.tiltBound || "" : "",
       sheen: sheen ? getComputedStyle(sheen).display : "none" };
   });
   let s = await read();
   check(s.still && !s.reduce, "off by default, without imitating reduced motion: " + JSON.stringify(s));
   check(s.sheen === "none", "the card light is off: " + s.sheen);
-  check(!/^0s(, 0s)*$/.test(s.heroTransition), "transitions keep running: " + s.heroTransition);
+  check(s.heroTransition < 0.01, "transitions are cut to a frame: " + s.heroTransition);
+  check(s.blur === "none", "no backdrop blur while still: " + s.blur);
+  check(!s.tilt, "the cards' pointer listener is not bound while still");
   await t.page.keyboard.press("?");
   const sw = t.page.locator("#help-motion");
   await sw.waitFor({ state: "attached" });
   check(!(await sw.isChecked()), "Motion graphics starts off");
   await t.page.locator("label.help__set").click();
   s = await read();
-  check(!s.still && s.sheen !== "none", "on brings the cards' motion and light back: " + JSON.stringify(s));
+  check(!s.still && s.sheen !== "none" && s.heroTransition > 0.05, "on brings the cards' motion and light back: " + JSON.stringify(s));
   await t.page.reload({ waitUntil: "networkidle" });
   s = await read();
   check(!s.still, "the choice is kept after a reload");

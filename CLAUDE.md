@@ -54,15 +54,21 @@ the Windows app's install names (OWCSCompTracker.exe and so on).
 ## Motion switch and depth gradient
 
 Help → Settings → Motion graphics (owner, 2026-12-06) is OFF by default
-(owner, 2026-12-07; turning it on stores `owcs.still` = "0"). Off stills
-only the motion graphics: the S tier cards' tilt, lift, parallax and
-pointer light, and cards that rise on hover (`P.setStill` in `core.js`,
-`html.still` in `owcs.css`). It no longer imitates reduced motion:
-transitions, dialogs and folds opening, the region switch (`P.morph`),
-count-ups and the StatSparrOW logo animation keep running. A new tilt,
-parallax or pointer effect must stop under `P.still()` or `html.still`;
-a new transition or opening animation need not. The device's own
-reduced-motion setting still stops everything.
+(owner, 2026-12-07; turning it on stores `owcs.still` = "0"). Off means
+nothing moves (owner, 2026-12-07: "remove all motion graphics from the
+default site view; as not laggy and optimized as possible", for players
+on modest machines): `html.still` in `owcs.css` cuts every animation and
+transition to a frame and drops backdrop blur; `P.motionOff()` in
+`core.js` skips count-ups, the region switch's FLIP (`P.morph`) and the
+S tier cards' tilt, parallax and pointer listeners. On brings all of it
+back. Anything new that moves must stop under `P.motionOff()` or
+`html.still`, and the default view must stay cheap to paint. The
+device's own reduced-motion setting still stops everything.
+
+S tier card art (owner, 2026-12-07): Genji is the reference for clarity
+and brightness. `pipeline/tone_hero_cards.py` lifts the dark splash art
+toward it and bakes the result into `cut.webp` and `card-bg.webp`; run it
+after `build_hero_cutouts.py` (`test_tone_hero_cards.py` fails until you do).
 
 The S tier card light is deliberately faint and wide (owner,
 2026-12-07: "utterly more blended and less intense"); do not brighten
