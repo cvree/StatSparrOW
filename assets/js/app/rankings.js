@@ -213,7 +213,7 @@
       const sw = sl.filter((s) => s.won).length;
       const h = hist.get(r.team) || [];
       const peak = h.reduce((p, x) => (!p || x[1] > p[1] ? x : p), null);
-      const upset = sl.filter((s) => s.won && s.exp != null && s.exp < 0.42)
+      const upset = sl.filter((s) => s.won && s.exp != null && s.exp < 0.4)
         .reduce((u, s) => (!u || s.exp < u.exp ? s : u), null);
       return Object.assign({}, r, {
         name: name(r.team), series: sl, sw: sw, sl: sl.length - sw, hist: h, peak: peak, upset: upset,
