@@ -55,10 +55,13 @@ chrome asks a visitor to submit, review or label anything.
 **Admins** run the pipeline: **Submit a game → Automatic processing →
 Review what was detected → Approve or correct → Published match stats**.
 The admin pages (`P.ADMIN_PAGES` in `core.js`) carry their own five-entry
-nav and are linked from the public site only by a quiet "Admin" footer
-link. Opening any admin page (or `?admin=1`) puts that browser in admin
-mode, which adds an "Admin" link to the public header and the admin
-sections to the game and team pages; `?admin=0` leaves it.
+nav and are not linked from the public site. Admin mode takes the admin
+code (ask the owner; only a salted SHA-256 of it ships, in `core.js`):
+type it anywhere on a public page, or into the box an admin page shows
+when opened without it. It adds the admin links to Help and the admin
+sections to the game and team pages; `?admin=0` leaves it. It keeps the
+tools out of fans' way and is not security: nothing secret may sit
+behind it.
 
 Every org renders an icon everywhere (`P.teamMark`): its logo when one is
 on record, otherwise its crest. Logos come from the broadcast HUD
@@ -79,7 +82,7 @@ own published image (`team-logos.yml` → `pipeline/team_logos.py`).
 | `review.html` | **Audit** — the human audit, and the best screen in the product. Publication does not wait on it: every detection the detector accepted is already published, and this is where a person checks it against the frame it was read from — confidence as a bar, the tier each reading earned, a fast hero picker, whole-map and whole-line-up confirmation, swap and map-boundary checks, and a full keyboard (`j`/`k` move, `a` approve, `c` correct, `f` flag, `⇧A` approve every clean read). A correction leaves as `corrections/corrections.json`, so git is the audit trail. |
 | `game.html` | **One game**, in whatever state it is in — including `?video=<id>`, a broadcast the scan found that nobody has submitted, which shows exactly what is known and what is not: the six-step progression with live output while it runs, the blocker and its exact fix when it is stuck, and the published maps and line-ups once it is approved. |
 | `teams.html` · `team.html` · `hero.html` | nested profiles, reached from a game or a stats table. |
-| `how-it-works.html` | the explainer, in plain language, rendering the product's own step definitions so it cannot drift. |
+| `how-it-works.html` | three short steps and a thank-you to the spreadsheet's editors (owner, 2026-12-07: minimal, no jargon); the run-your-own-copy section shows in admin mode only. |
 | `tools.html` | everything technical, off the main path: automatic-discovery health (when the scan last ran, what it found, every source error), broadcast sources, processing history, calibration health, download authentication, storage, publishing, the evidence archive. |
 | `calibrate.html` | the in-browser calibration wizard — the one operator tool that works fully on the published copy. |
 | `404.html` | the legacy-URL map. Every page the redesign removed names where it went, and goes there. |

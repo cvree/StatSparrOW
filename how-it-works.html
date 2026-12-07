@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works — StatSparrOW</title>
-<meta name="description" content="How a broadcast becomes published match data, what published means here, how anyone can audit it against the original frames, and how to run your own copy.">
+<meta name="description" content="Every OWCS match, every hero, and the pick, win and ban rates that come from them.">
 <meta name="application-name" content="StatSparrOW">
 <meta name="apple-mobile-web-app-title" content="StatSparrOW">
 <meta property="og:site_name" content="StatSparrOW">
@@ -16,192 +16,56 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/owcs.css">
 </head>
-<body>
+<body class="opens-blue">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <main id="main" class="shell">
 
-  <div class="page-head">
-    <p class="eyebrow eyebrow--cyan">In plain language</p>
-    <h1>How a broadcast becomes data you can trust</h1>
-    <p class="lede">No jargon, no computer-vision vocabulary. If any of this is unclear, that
-      is a bug in the writing — the product is meant to be usable without reading it at all.</p>
+  <div class="page-head page-head--tight">
+    <h1>How it works</h1>
   </div>
 
-  <section class="band" aria-labelledby="h-steps">
-    <div class="sec-head"><h2 id="h-steps">The six steps</h2></div>
-    <div class="card"><div class="flow" id="steps"></div></div>
-    <p class="dim small u-mt-4" style="max-width:70ch">All six steps are the machine, and
-      it runs unattended: a broadcast that airs is found, read and published without anyone
-      starting it. A person comes <em>after</em> publication, not before it — every reading
-      is published beside the frame it came from, and
-      <a href="review.html">anyone can audit it</a> and correct what is wrong. That is a
-      deliberate trade: the alternative is a queue that only moves when someone is
-      available, and a site that goes stale whenever nobody is.</p>
+  <section class="band" aria-label="Steps">
+    <ol class="how-steps">
+      <li class="how-step"><span class="how-step__n" aria-hidden="true">1</span>
+        <h2>Every match</h2><p>Teams, maps, scores and bans from every OWCS series.</p></li>
+      <li class="how-step"><span class="how-step__n" aria-hidden="true">2</span>
+        <h2>Every hero</h2><p>Who played what, map by map.</p></li>
+      <li class="how-step"><span class="how-step__n" aria-hidden="true">3</span>
+        <h2>The numbers</h2><p>Pick, win and ban rates, counted from those maps.</p></li>
+    </ol>
   </section>
 
-  <section class="band" aria-labelledby="h-published">
-    <div class="sec-head"><h2 id="h-published">What “published” means here</h2></div>
-    <div class="grid grid--2">
-      <div class="card">
-        <h3>A published line-up has all four of these</h3>
-        <ul class="stack u-mt-4" style="padding-left:1.1em;color:var(--tx-2)">
-          <li>Five heroes read off the actual broadcast frame, not entered by hand from memory.</li>
-          <li>A confidence the detector was willing to stand behind. A slot it could not
-            read is recorded as <b>unknown</b> — it is never guessed, and a line-up with
-            an unknown slot is not a line-up.</li>
-          <li>The image file it was read from, kept and linked.</li>
-          <li>The tier it earned, stated on the page: <b>confirmed</b> (a person checked
-            it), <b>strong</b> (hundreds of frames agreed), or <b>provisional</b>
-            (accepted, but on weaker evidence — worth auditing first). A reading judged
-            wrong is marked <b>rejected</b> and is never published.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Where the facts come from</h3>
-        <p class="dim u-mt-3">Two separate sources that never mix:</p>
-        <ul class="stack u-mt-3" style="padding-left:1.1em;color:var(--tx-2)">
-          <li><b>Hero compositions</b> only ever come from reading the video, or from a
-            person correcting that reading. FACEIT can never supply a composition.</li>
-          <li><b>Match facts</b> — teams, maps, scores, bans — come from FACEIT, official
-            pages, or manual entry.</li>
-        </ul>
-        <p class="dim small u-mt-4">Keeping them apart is why a score being wrong can never
-          make a composition wrong, and vice versa. A third, imported source — a community
-          spreadsheet — is explained <a href="#sources">below</a>; it never becomes a
-          VOD reading either.</p>
-      </div>
-    </div>
+  <section class="band" id="sources" aria-label="Thanks">
+    <p class="how-credit">Thanks to the fans who keep the OWCS spreadsheet this comes from.
+      <span id="credit-live"></span></p>
   </section>
 
-  <section class="band" id="sources" aria-labelledby="h-sources">
-    <div class="sec-head"><h2 id="h-sources">Two kinds of record: VOD timelines and spreadsheet observations</h2></div>
-    <div class="grid grid--2">
-      <div class="card">
-        <h3><span class="trust src-badge" data-src="vod" data-trust="production">VOD verified</span></h3>
-        <p class="u-mt-3">The tracker watched the broadcast and read every hero portrait on the HUD,
-          second by second. It knows <b>when</b> each hero was on the field and <b>for how long</b>,
-          when a player swapped, and it keeps the frames it read as evidence.</p>
-        <ul class="stack u-mt-3" style="padding-left:1.1em;color:var(--tx-2)">
-          <li><b>Time on a hero</b> counts only live play — the round windows — never setup,
-            replays or the gaps between rounds.</li>
-          <li>A moment where a portrait could not be read is <b>unknown</b>. It is reported, and it is
-            left out of every percentage: a share is “seconds on this hero ÷ seconds we actually
-            know”, and the <b>coverage</b> beside it tells you how much of the map that is.</li>
-          <li>Swaps are only counted when hundreds of frames agree; rejected ones are shown as rejected.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3><span class="trust src-badge" data-src="sheet" data-trust="detected">Spreadsheet imported</span></h3>
-        <p class="u-mt-3">A public, community-maintained Google Sheet documents OWCS series by hand: map
-          picks, map results, hero bans and the heroes listed for each player. It covers far more
-          matches than the tracker has read, and we import <b>all of it</b> — every tab.</p>
-        <ul class="stack u-mt-3" style="padding-left:1.1em;color:var(--tx-2)">
-          <li>It records <b>what</b> was played, not <b>when</b> or <b>for how long</b>. A player listed
-            on “Juno / Lúcio” played both at some point; the sheet does not say which first or for how long,
-            and nothing on this site pretends it does.</li>
-          <li>So spreadsheet numbers are <b>counts</b> — appearances, appearance rates, bans, picks —
-            labelled “Spreadsheet observation”, and never called time-weighted.</li>
-          <li>Values the importer cannot recognise (a typo’d hero, an unknown team) are kept with their
-            original text and never guessed.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="card u-mt-5">
-      <h3>When both sources describe the same map</h3>
-      <p class="dim u-mt-3">The pipeline links a spreadsheet map to a VOD map only when it is safe to (same
-        two teams, matching date, map and map number — ambiguous cases wait for a person). Both records are
-        kept, and every field is compared:</p>
-      <div class="row u-mt-3">
-        <span class="trust src-badge" data-src="both" data-trust="reviewed">Both sources agree</span>
-        <span class="trust src-badge" data-src="partial" data-trust="partial">Partly matched</span>
-        <span class="trust src-badge" data-src="conflict" data-trust="failed">Conflicting sources</span>
-      </div>
-      <p class="dim small u-mt-3">“Partly matched” means nothing disagrees but some field is recorded by only
-        one source. “Conflicting” means they disagree — both claims are shown and the site never picks one;
-        a map whose winner is disputed is left out of every win count. Win shares everywhere are
-        <b>observational</b> (“observed map-win share”, “usage among eventual map winners”): they describe
-        what happened, not what causes wins.</p>
-    </div>
-    <div class="card u-mt-5" id="credit">
-      <h3>Credit</h3>
-      <p class="u-mt-3">Spreadsheet records come from a public, community-maintained Google Sheet
-        (spreadsheet id <code>1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ</code>; the link to the
-        original is below). All credit for collecting them belongs to its editors; any error introduced by our import is ours. The site never contacts Google — the
-        sheet is imported by the pipeline and the import is committed, with its hash and date.</p>
-      <div id="credit-live" class="u-mt-3"></div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="h-correct">
-    <div class="sec-head"><h2 id="h-correct">What happens when the machine is wrong</h2></div>
+  <!-- Admins only: running the tracker on your own machine. Admin pages
+       link here (#run-it-yourself); pipeline/test_serve.py checks the
+       command is on the site. -->
+  <section class="band admin-only" id="run-it-yourself" aria-labelledby="h-run">
+    <div class="sec-head"><h2 id="h-run">Run your own copy</h2></div>
     <div class="card">
-      <p>It gets corrected, and the original reading is kept.</p>
-      <p class="dim">A correction never deletes what the detector saw. It is recorded as an
-        additional, attributed, reversible layer: the hero it read, the confidence it had, the
-        frame it read from, who overruled it, when, and why. Both sit side by side in the
-        record, and the correction file is committed to git — so the history of every change
-        is public and permanent.</p>
-      <p class="dim">This is deliberate. A tracker that quietly overwrites its own mistakes
-        cannot be audited, and a tracker that cannot be audited is just an opinion.</p>
-      <p class="dim">Because publication no longer waits on a person, the audit is the
-        real safeguard rather than a formality — so it is open on the published site
-        itself, not behind an operator's tool. Anything you can read, you can check
-        against the frame it came from.</p>
-      <div class="row u-mt-4">
-        <a class="btn btn--sm" href="review.html">Audit the published data</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="h-limits">
-    <div class="sec-head"><h2 id="h-limits">What this site does <em>not</em> claim</h2></div>
-    <div class="grid grid--2" id="limits"></div>
-  </section>
-
-  <section class="band" id="run-it-yourself" aria-labelledby="h-run">
-    <div class="sec-head"><h2 id="h-run">Running your own copy</h2></div>
-    <div class="card">
-      <p>The published site is a static file. It has no server, so it cannot download a
-        video — which is why submitting a game here hands you a command instead of pretending
-        to work.</p>
-      <p class="dim">To actually process a broadcast you run the tracker on your own machine.
-        It is free and open, and it does not phone anything home.</p>
-      <ol class="stack u-mt-4" style="padding-left:1.2em;color:var(--tx-2)">
+      <ol class="stack" style="padding-left:1.2em;color:var(--tx-2)">
         <li>Install Python 3.11 or newer, plus <code>ffmpeg</code> and <code>yt-dlp</code>.</li>
         <li>Clone the repository and run <code>pip install -r requirements.txt</code>.</li>
-        <li>Start the local portal:
-          <pre class="console u-mt-3" style="max-height:none">python3 pipeline/serve.py</pre>
-        </li>
-        <li>Open the address it prints. Every page you have seen here works the same way,
-          except now Submit really submits and Review really writes.</li>
+        <li>Start it: <pre class="console u-mt-3" style="max-height:none">python3 pipeline/serve.py</pre></li>
+        <li>Open the address it prints.</li>
       </ol>
       <div class="row u-mt-4">
         <button class="btn btn--sm" data-copy="python3 pipeline/serve.py">Copy the command</button>
-        <a class="btn btn--sm btn--ghost" href="tools.html">Diagnostics</a>
       </div>
     </div>
-  </section>
-
-  <section class="band" aria-labelledby="h-terms">
-    <div class="sec-head"><h2 id="h-terms">Words you will see</h2></div>
-    <div class="card"><dl class="u-mt-0" id="glossary" style="display:grid;
-      grid-template-columns:minmax(150px,auto) 1fr;gap:var(--s-3) var(--s-5);margin:0"></dl></div>
   </section>
 
 </main>
 
-<script src="assets/vendor/fuse.basic.min.js" defer></script>
 <script src="assets/js/app/motion.js" defer></script>
 <script src="assets/data/hero_art.v1.js"></script>
-<script src="assets/data/sheet_icons.v1.js"></script>
 <script src="assets/data/public_data.v1.js"></script>
-<script src="assets/data/discovered.lite.v1.js"></script>
-<script src="assets/data/external_sheet.v1.js"></script>
+<script src="assets/data/external_summary.v1.js"></script>
 <script src="assets/js/app/core.js"></script>
-<script src="assets/js/app/games.js"></script>
-<script src="assets/js/app/api.js"></script>
-<script src="assets/js/app/sources.js"></script>
 <script src="assets/js/app/hovercard.js" defer></script>
 <script src="assets/js/app/shell.js"></script>
 <script src="assets/js/app/page-how.js"></script>

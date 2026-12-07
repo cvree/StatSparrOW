@@ -57,9 +57,30 @@ Help → Settings → Motion graphics (owner, 2026-12-06) turns off moving
 cards, parallax and animation site-wide (`P.setStill` in `core.js`,
 `html.still` in `owcs.css`). A new effect must stop when it is off:
 check `matchMedia("(prefers-reduced-motion: reduce)")` or `P.still()`,
-or put it in a reduced-motion block. Blue pages deepen toward the navy
-footer (the depth band, HANDOFF 2026-12-06); never put small text on
-the deep blue.
+or put it in a reduced-motion block.
+
+Every blue page deepens toward the navy footer as it scrolls (owner,
+2026-12-07: "the same blending on every page"; the Depth block in
+`owcs.css`). On pages without zones, text straight on the blue below
+the title is WHITE (`--on-blue` is redefined on `main`); the title
+block keeps lead blue and navy ink. On Meta and Heroes a blue zone holds
+lead blue for its first 280px and deepens behind cards only. Never put
+small text on the deep part of a zone.
+
+## Admin mode takes a code
+
+Owner, 2026-12-07: no link or URL opens admin mode; it takes the admin
+code, typed anywhere on a public page or into the box an admin page
+shows when locked (`P.enterAdmin` in `core.js`, `buildAdminCode` in
+`shell.js`). Only a salted SHA-256 of the code is in the repository.
+Never write the code itself in a file, a commit message or a test (the
+browser test reads it from `OWCS_ADMIN_CODE`). Admin pages must check
+`P.isAdmin()`, not only `P.isAdminPage()`, before showing admin detail.
+
+## How it works is minimal
+
+Owner, 2026-12-07: `how-it-works.html` is three short steps and a
+thank-you line, with no eyebrow, lede or jargon. Do not grow it back.
 
 ## Other project skills
 

@@ -575,22 +575,72 @@
     "tools.html", "guide.html", "styleguide.html", "calibrate.html", "sheet-sync.html"];
   P.pageName = () => location.pathname.split("/").pop() || "index.html";
   P.isAdminPage = () => P.ADMIN_PAGES.indexOf(P.pageName()) >= 0;
+  /* Admin mode is entered with a code (owner, 2026-12-07): typed
+     anywhere on a public page, or into the box an admin page shows when
+     it is opened without it. Opening an admin page or ?admin=1 no longer
+     switches it on; ?admin=0 still leaves it. Only a salted SHA-256 of
+     the code ships. This is a static site, so this keeps the admin tools
+     out of fans' way: it is NOT security (anything here can be read and
+     set from the browser), and nothing secret may sit behind it. */
+  const ADMIN_KEY = "owcs.admin.v2";
+  const ADMIN_HASH = "a0189a27ba05d03be80fbfac0c6ea79a41c16070b692ddfa3d36a8cf0f103c70";
+  const sha256 = (str) => {
+    const K = [], H = [];
+    let n = 0;
+    for (let c = 2; n < 64; c++) {
+      let prime = true;
+      for (let d = 2; d * d <= c; d++) if (c % d === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (n < 8) H[n] = (Math.pow(c, 1 / 2) * 4294967296) | 0;
+      K[n++] = (Math.pow(c, 1 / 3) * 4294967296) | 0;
+    }
+    const bytes = unescape(encodeURIComponent(str));
+    const words = [];
+    const bits = bytes.length * 8;
+    for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes.charCodeAt(i) << (24 - (i % 4) * 8);
+    words[bits >> 5] |= 0x80 << (24 - (bits % 32));
+    words[(((bits + 64) >> 9) << 4) + 15] = bits;
+    const rot = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let j = 0; j < words.length; j += 16) {
+      const w = [];
+      for (let i = 0; i < 16; i++) w[i] = words[j + i] | 0;   /* holes are zero words */
+      const h = H.slice();
+      for (let i = 0; i < 64; i++) {
+        if (i >= 16) {
+          const a = w[i - 15], b = w[i - 2];
+          w[i] = (w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + w[i - 7] + (rot(b, 17) ^ rot(b, 19) ^ (b >>> 10))) | 0;
+        }
+        const t1 = (h[7] + (rot(h[4], 6) ^ rot(h[4], 11) ^ rot(h[4], 25)) + ((h[4] & h[5]) ^ (~h[4] & h[6])) + K[i] + w[i]) | 0;
+        const t2 = ((rot(h[0], 2) ^ rot(h[0], 13) ^ rot(h[0], 22)) + ((h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]))) | 0;
+        h.unshift((t1 + t2) | 0);
+        h[4] = (h[4] + t1) | 0;
+        h.pop();
+      }
+      for (let i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0;
+    }
+    return H.map((x) => ("00000000" + (x >>> 0).toString(16)).slice(-8)).join("");
+  };
+  P.sha256 = sha256;
+  P.adminCodeOk = (code) => sha256("statsparrow-admin:" + String(code || "").trim().toLowerCase()) === ADMIN_HASH;
+  P.enterAdmin = (code) => {
+    if (!P.adminCodeOk(code)) return false;
+    try { localStorage.setItem(ADMIN_KEY, ADMIN_HASH.slice(0, 16)); } catch (e) { return false; }
+    return true;
+  };
+  P.leaveAdmin = () => { try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* nothing kept */ } };
   P.isAdmin = (() => {
     let on = false;
     try {
-      const flag = new URL(location.href).searchParams.get("admin");
-      if (flag === "0") localStorage.removeItem("owcs.admin");
-      else if (flag === "1" || P.ADMIN_PAGES.indexOf(location.pathname.split("/").pop()) >= 0) {
-        localStorage.setItem("owcs.admin", "1");
-      }
-      on = localStorage.getItem("owcs.admin") === "1";
-    } catch (err) {
-      on = P.ADMIN_PAGES.indexOf(location.pathname.split("/").pop()) >= 0;
-    }
+      localStorage.removeItem("owcs.admin");          /* the old, code-less flag */
+      if (new URL(location.href).searchParams.get("admin") === "0") localStorage.removeItem(ADMIN_KEY);
+      on = localStorage.getItem(ADMIN_KEY) === ADMIN_HASH.slice(0, 16);
+    } catch (err) { on = false; }
     /* Mark the page, so admin-only detail (the "unmapped" registry
        marks, for one) can be shown by a stylesheet rule instead of an
-       if in every renderer. */
+       if in every renderer. An admin page opened without the code is
+       locked: shell.js shows the code box in place of the page. */
     if (on) document.documentElement.classList.add("is-admin");
+    else if (P.isAdminPage()) document.documentElement.classList.add("admin-locked");
     return () => on;
   })();
 

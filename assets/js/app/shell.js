@@ -98,7 +98,7 @@
       match: ["calibrate.html"] },
     { href: "guide.html", label: "Guides", note: "Every task, walked through",
       match: ["guide.html"] },
-    { href: "how-it-works.html", label: "How it works", note: "In plain language",
+    { href: "how-it-works.html", label: "How it works", note: "Three steps",
       match: ["how-it-works.html"] },
   ];
 
@@ -106,7 +106,8 @@
   function buildHeader() {
     const here = location.pathname.split("/").pop() || "index.html";
     const counts = P.games ? P.games.counts() : { review: 0 };
-    const adminPage = P.isAdminPage();
+    /* A locked admin page (no code yet) wears the public header. */
+    const adminPage = P.isAdminPage() && P.isAdmin();
     const items = adminPage ? ADMIN_NAV : NAV;
 
     const link = (n) => {
@@ -179,7 +180,7 @@
        broadcast reads, which is an operator's question. A fan's version
        of it (where the data comes from, when it was last generated) is
        in the footer and behind each page's ⓘ source badge. */
-    const line = P.isAdmin() || P.isAdminPage() ? buildDataline() : null;
+    const line = P.isAdmin() ? buildDataline() : null;
     let tail = hdr;
     if (line) { hdr.after(line); tail = line; }
 
@@ -336,7 +337,7 @@
     const items = [];
     const add = (it) => items.push(it);
 
-    const adminPage = P.isAdminPage();
+    const adminPage = P.isAdminPage() && P.isAdmin();
     if (P.games) {
       P.games.all().filter((g) => adminPage || g.state === "published").forEach((g) => {
         const a = P.team(g.teamA), b = P.team(g.teamB);
@@ -814,7 +815,7 @@
   P.GLOSSARY = GLOSSARY;
 
   function buildHelp() {
-    if (P.isAdminPage()) return;
+    if (P.isAdminPage() && P.isAdmin()) return;
     const btn = document.getElementById("help-btn");
     if (!btn) return;
     const wrap = document.createElement("div");
@@ -843,8 +844,8 @@
           "</dl>" +
           '<h3 class="help__h">Shortcuts</h3><p class="help__keys"><kbd>?</kbd> this help · ' +
           '<kbd>Esc</kbd> close. Hover or tap any hero picture to see who it is; hover a comp for its full record.</p>' +
-          /* Admin mode is reached from here and nowhere else in the public
-             chrome (owner, 2026-12-06). */
+          /* Admins see their links here. There is no way in from Help:
+             admin mode takes the code (owner, 2026-12-07; buildAdminCode). */
           (P.isAdmin()
             ? '<div class="help__admin"><h3 class="help__h">Admin</h3><ul class="help__admin-list">' +
                 [["admin.html", "Dashboard"], ["games.html", "Games"], ["submit.html", "Submit a game"], ["review.html", "Review"],
@@ -852,7 +853,7 @@
                  ["sheet-sync.html", "Source health"], ["calibrate.html", "Calibrate a broadcast"], ["styleguide.html", "Design system"],
                  ["index.html?admin=0", "Leave admin mode"]].map((x) => '<li><a href="' + x[0] + '">' + esc(x[1]) + "</a></li>").join("") +
               "</ul></div>"
-            : '<p class="help__admin"><a class="help__admin-go" href="admin.html" rel="nofollow">Admin</a></p>') +
+            : "") +
         "</div>" +
       "</div>";
     document.body.appendChild(wrap);
@@ -966,12 +967,56 @@
       (g ? ' title="' + esc(g[2]) + '"' : "") + ">" + esc(text || (g ? g[1] : key)) + "</button>";
   };
 
+  /* ------------------------------------------------------- admin code
+     Admin mode takes a code (owner, 2026-12-07). On any page, typing it
+     (outside a text box) switches admin mode on; an admin page opened
+     without it shows a code box in place of the page (html.admin-locked,
+     set in core.js), which is the way in on a phone. */
+  function buildAdminCode() {
+    let typed = "";
+    document.addEventListener("keydown", (e) => {
+      if (P.isAdmin() || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      typed = (typed + e.key.toLowerCase()).slice(-16);
+      for (let n = 4; n <= typed.length; n++) {
+        if (P.enterAdmin(typed.slice(-n))) {
+          typed = "";
+          if (P.toast) P.toast("Admin mode on");
+          setTimeout(() => location.reload(), 600);
+          return;
+        }
+      }
+    });
+    if (!document.documentElement.classList.contains("admin-locked")) return;
+    const gate = document.createElement("div");
+    gate.className = "admin-gate";
+    gate.innerHTML = '<form class="admin-gate__box card" autocomplete="off">' +
+      '<h1 class="admin-gate__h" id="admin-gate-h">Admin</h1>' +
+      '<label class="admin-gate__l" for="admin-gate-in">Code</label>' +
+      '<div class="admin-gate__row"><input class="input" id="admin-gate-in" type="password" autocapitalize="none" ' +
+        'spellcheck="false" aria-describedby="admin-gate-msg">' +
+      '<button class="btn" type="submit">Enter</button></div>' +
+      '<p class="admin-gate__msg" id="admin-gate-msg" role="alert" hidden>That code is not right.</p>' +
+      '<p class="admin-gate__back"><a href="index.html">← Back to the site</a></p></form>';
+    const main = document.getElementById("main") || document.querySelector("main");
+    if (main) main.before(gate); else document.body.prepend(gate);
+    const form = gate.querySelector("form"), input = gate.querySelector("input"), msg = gate.querySelector("#admin-gate-msg");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (P.enterAdmin(input.value)) { location.reload(); return; }
+      msg.hidden = false;
+      input.select();
+    });
+    input.focus();
+  }
+
   /* ----------------------------------------------------------- boot */
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
     buildFooter();
     try { countVisit(); } catch (err) { if (window.console) console.warn("[shell] countVisit skipped:", err); }
-    [buildHelp].forEach((fn) => {
+    [buildHelp, buildAdminCode].forEach((fn) => {
       try { fn(); } catch (err) { if (window.console) console.warn("[shell] " + fn.name + " skipped:", err); }
     });
     initReveals();

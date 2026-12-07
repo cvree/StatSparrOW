@@ -329,8 +329,13 @@ def test_the_six_steps() -> None:
                     "Published, open for audit"])
     check("the last step is publication, not a queue waiting on a person",
           "Ready for review" not in games)
-    check("the explainer renders the same definitions, so it cannot drift",
-          "P.games.STEPS" in read("assets/js/app/page-how.js"))
+    # How it works is three short steps and a thank-you since 2026-12-07
+    # (owner: "utterly minimise, no jargon"); it no longer lists the
+    # pipeline's six steps, and must not grow an eyebrow or lede back.
+    how = read("how-it-works.html")
+    check("How it works stays minimal: three steps, no eyebrow or lede",
+          how.count('class="how-step"') == 3 and "eyebrow" not in how
+          and 'class="lede"' not in how)
     check("every step is explained in words a newcomer can read",
           "say:" in games and "computer vision" not in games.lower())
 

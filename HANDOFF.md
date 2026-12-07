@@ -1,6 +1,37 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-06, latest): motion switch, depth gradient, logo boxes
+## UPDATE (2026-12-07, latest): depth on every page, admin code, How it works
+
+- **Depth on every page** (owner: "the same blending on every page").
+  Pages without zones: `body.opens-blue` paints `--depth-1` (#1670E0)
+  → `--depth-3` → the footer navy, holding for `min(560px, 35%)` so a
+  short page never shows a step; `body::before` is off there and the
+  body is a flex column, so the footer always sits at the bottom. White
+  ink on that blue (`--on-blue`, `--blue-line`, `--on-blue-soft` set on
+  `main`); the title block keeps lead blue and navy ink and fades into
+  the deeper blue over its bottom padding. Empty states on blue pages
+  are solid navy panels. Zone pages: `.hs` and `.hs-views` on Heroes,
+  and on Meta the blue zone that runs into a navy one (Best comp per
+  map), hold lead blue for 280px then deepen. The 128px band of the
+  last update is gone. Checked: every text straight on the blue on the
+  zone-less pages is 4.5:1 or better, desktop and phone.
+- **Meta, Most banned**: bars in the Heroes table's pick-rate orange.
+- **How it works**: rewritten to three steps (Every match, Every hero,
+  The numbers) and a thank-you line with a link to the spreadsheet. It
+  is a blue page now and loads `external_summary.v1.js` instead of the
+  2.7 MB sheet file. "Run your own copy" (`#run-it-yourself`) stays,
+  admin-only. `#sources` is the thank-you line.
+- **Admin mode takes a code** (owner; the code is not written in the
+  repository: ask the owner). `P.enterAdmin`, `P.adminCodeOk`,
+  `P.leaveAdmin` in `core.js`; the flag is `localStorage["owcs.admin.v2"]`
+  (the old `owcs.admin` flag is cleared, so every admin enters the code
+  once). Opening an admin page or `?admin=1` no longer turns it on; an
+  admin page without it shows a code box (`html.admin-locked`). The
+  Help "Admin" link is gone. Header, search, Help and the data strip
+  now check `P.isAdmin()`. Not security: a static site cannot keep a
+  secret, and the flag can be set from the browser.
+
+## UPDATE (2026-12-06): motion switch, depth gradient, logo boxes
 
 - **Help → Settings → Motion graphics** (owner: "turn off all extra stuff
   like moving cards, parallax, anything that weighs the site down"). Off

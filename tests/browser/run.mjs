@@ -1442,6 +1442,34 @@ scenario("motion: Help's Motion graphics switch stills the site and is kept on r
   check(!s.still && !s.reduce, "on again restores motion: " + JSON.stringify(s));
 });
 
+/* Admin mode takes a code (owner, 2026-12-07). The code itself is never
+   written in the repository; the right-code half runs only when it is
+   given as OWCS_ADMIN_CODE. */
+scenario("admin: mode needs the code; Help and ?admin=1 no longer open it", async (t) => {
+  const isAdmin = () => t.page.evaluate(() => document.documentElement.classList.contains("is-admin"));
+  await t.go("admin.html");
+  check(await t.page.locator(".admin-gate").isVisible(), "an admin page opened without the code shows the code box");
+  check(!(await t.page.locator("main").isVisible()), "and not the page behind it");
+  await t.page.fill("#admin-gate-in", "not-the-code");
+  await t.page.press("#admin-gate-in", "Enter");
+  check(await t.page.locator("#admin-gate-msg").isVisible(), "a wrong code says so");
+  check(!(await isAdmin()), "a wrong code does not open admin mode");
+  await t.go("index.html?admin=1");
+  check(!(await isAdmin()), "?admin=1 no longer opens admin mode");
+  await t.page.keyboard.press("?");
+  eq(await t.page.locator(".help__admin, .help__admin-go").count(), 0, "Help offers no way into admin mode");
+  await t.page.keyboard.press("Escape");
+  const code = process.env.OWCS_ADMIN_CODE;
+  if (!code) return;
+  await t.page.mouse.click(5, 300);
+  await t.page.keyboard.type(code, { delay: 20 });
+  await t.page.waitForTimeout(1500);
+  await t.page.waitForLoadState("networkidle");
+  check(await isAdmin(), "typing the code on a public page opens admin mode");
+  await t.go("admin.html");
+  check(await t.page.locator("main").isVisible() && !(await t.page.locator(".admin-gate").count()), "and admin pages open");
+});
+
 scenario("security: no credential-shaped string is shipped to the browser", async (t) => {
   const seen = [];
   t.page.on("response", async (r) => {
