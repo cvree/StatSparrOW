@@ -40,6 +40,10 @@ unless `P.isAdmin()`, and no public table has a Source column. Never use
 a source badge as the only text of a label. Say "N maps", never "N pro
 maps".
 
+The only exception (owner, 2026-12-07): Help ends with a credit line
+linking the community spreadsheet and its editor (@pthandley32), just
+above "This site was made using AI." Keep it; add no other source text.
+
 ## Brand: StatSparrOW
 
 The site's name is StatSparrOW; the header and footer wordmark reads
