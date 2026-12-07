@@ -3375,18 +3375,20 @@ html.tips-held .tip:hover .tip__card { display: none; }
 .hm-hero__scrim { position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: radial-gradient(70% 55% at 0% 100%, rgba(4, 16, 30, .72), rgba(4, 16, 30, .3) 55%, transparent 80%),
     radial-gradient(40% 30% at 100% 0%, rgba(4, 16, 30, .4), transparent 75%); }
-/* Under the pointer's light the hero comes into focus: a sharpened,
-   brighter copy shows through a soft round window that follows it. */
+/* Under the pointer's light the hero comes faintly into focus: a barely
+   sharper, barely brighter copy shows through a wide window that fades
+   from its centre with no edge to see. The light itself is a broad, weak
+   glow (owner, 2026-12-07: "utterly more blended and less intense"). */
 .hm-hero__focus { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0, #000 16%, transparent 34%);
-  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0, #000 16%, transparent 34%);
-  transition: opacity var(--t-2) var(--ease); }
-.hm-hero__focus > img { filter: url(#hm-sharp) brightness(1.2) contrast(1.08) saturate(1.12); }
-.hm-hero__focus > .hm-hero__cut { filter: url(#hm-sharp) brightness(1.22) contrast(1.08) saturate(1.14); }
-.hm-hero:hover .hm-hero__focus { opacity: 1; }
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), rgba(0, 0, 0, .7) 0, rgba(0, 0, 0, .45) 18%, rgba(0, 0, 0, .18) 36%, transparent 58%);
+  mask-image: radial-gradient(circle at var(--mx) var(--my), rgba(0, 0, 0, .7) 0, rgba(0, 0, 0, .45) 18%, rgba(0, 0, 0, .18) 36%, transparent 58%);
+  transition: opacity .6s var(--ease); }
+.hm-hero__focus > img { filter: url(#hm-sharp) brightness(1.04) contrast(1.02) saturate(1.03); }
+.hm-hero__focus > .hm-hero__cut { filter: url(#hm-sharp) brightness(1.05) contrast(1.02) saturate(1.04); }
+.hm-hero:hover .hm-hero__focus { opacity: .6; }
 .hm-hero__sheen { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; mix-blend-mode: soft-light;
-  background: radial-gradient(60% 70% at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 70%);
-  transition: opacity var(--t-2) var(--ease); }
+  background: radial-gradient(90% 100% at var(--mx) var(--my), rgba(255, 255, 255, .14), rgba(255, 255, 255, .07) 35%, rgba(255, 255, 255, .02) 65%, transparent 90%);
+  transition: opacity .6s var(--ease); }
 .hm-hero:hover .hm-hero__sheen { opacity: 1; }
 /* The overall #1 hero: a pink glow round the card on hover. The text
    and chips keep their colours (owner, 2026-12-05). */
@@ -6882,23 +6884,14 @@ body.opens-blue main :is(.u-mt-4 > .cb-summary, .cb-list > .cb-head):not(.zone *
 .bn-split__seg b { font-size: 15px; }
 .bn-split__seg span { font-size: 14px; }
 
-/* Help → Settings → Motion graphics off (core.js P.setStill, html.still).
-   The @media (prefers-reduced-motion) blocks above are switched on by
-   core.js; these rules stop whatever they do not name. Animations run
-   to their last frame at once, so nothing is left half-faded. */
-html.still, html.still *, html.still *::before, html.still *::after {
-  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
-  transition-duration: 0s !important; transition-delay: 0s !important;
-  scroll-behavior: auto !important; will-change: auto !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-}
-/* Meta's S tier cards: no tilt, no lift, no parallax, no light. */
+/* Help → Settings → Motion graphics off, the default (core.js P.setStill,
+   html.still). Only the motion graphics stop: the S tier cards' tilt,
+   lift, parallax and pointer light, and cards that rise on hover.
+   Transitions, opening animations, the region switch and the logo keep
+   running (owner, 2026-12-07). */
 html.still .hm-hero { transform: none !important; }
 html.still .hm-hero__bg, html.still .hm-hero__cut, html.still .hm-hero__art { transform: scale(1.08) !important; }
 html.still .hm-hero__focus, html.still .hm-hero__sheen { display: none !important; }
-/* Glass that loses its blur gets more opaque so text on art still reads. */
-html.still .hm-hero__stats, html.still .hm-hero__rank, html.still .hm-hero__trend .trend { background-color: rgba(4, 16, 30, .86) !important; }
-html.still .palette__scrim { background: rgba(3, 12, 22, .88); }
 /* Cards that rise or slide on hover stay put. */
 html.still :is(.hm-mini, .tr-card, .rv-btn, .dl-hero, .teamwall__team, .pr-pod, .pr-swap, .sx-tl__bar, .team--tt .team__logo):is(:hover, :focus-visible) { transform: none !important; }
 

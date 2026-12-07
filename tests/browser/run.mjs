@@ -693,16 +693,15 @@ scenario("hero: on a phone the role menu is the system picker, with the subroles
   await t.shot("ranked-phone", { fullPage: false });
 });
 
-scenario("motion: the ranked hero dialog does not animate when Motion graphics is off", { reducedMotion: false }, async (t) => {
+/* Motion graphics off (the default since 2026-12-07) stills only tilt,
+   parallax and the card light: dialogs and menus keep opening smoothly. */
+scenario("motion: with Motion graphics off, the ranked hero dialog still opens smoothly", { reducedMotion: false }, async (t) => {
   await t.page.addInitScript(() => localStorage.setItem("owcs.still", "1"));
   await t.go("tiers.html?data=ranked");
   await t.page.locator('#p-stats tr[data-hero="ana"] a').click();
   await t.page.locator("dialog.rk").waitFor({ state: "visible" });
   const anim = await t.page.evaluate(() => { const s = getComputedStyle(document.querySelector("dialog.rk .sv__box")); return s.animationName + " " + s.animationDuration; });
-  check(/^none\b|\b0s\b/.test(anim), "the dialog opens without animating: " + anim);
-  await t.page.keyboard.press("Escape");
-  const tr = await t.page.evaluate(() => getComputedStyle(document.querySelector("#lb-role-btn")).transitionDuration);
-  check(/^0s(, 0s)*$/.test(tr), "the role menu has no transition: " + tr);
+  check(!/^none\b/.test(anim) && !/^\S+ 0s\b/.test(anim), "the dialog opens with its animation: " + anim);
 });
 
 /* Tab titles lead with the brand and the section (owner, 2026-12-07). */
@@ -1628,31 +1627,36 @@ scenario("motion: without reduced motion, content still ends up visible", { redu
   eq(hidden, 0, "every card in view has finished appearing");
 });
 
-scenario("motion: Help's Motion graphics switch stills the site and is kept on reload", { reducedMotion: false }, async (t) => {
+scenario("motion: Help's Motion graphics switch starts off, stills the cards only, and is kept on reload", { reducedMotion: false }, async (t) => {
   await t.go("index.html");
   await t.page.waitForTimeout(1500);
+  const read = () => t.page.evaluate(() => {
+    const h = document.querySelector(".hm-hero");
+    const sheen = document.querySelector(".hm-hero__sheen");
+    return { still: document.documentElement.classList.contains("still"),
+      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      heroTransition: h ? getComputedStyle(h).transitionDuration : "0s",
+      sheen: sheen ? getComputedStyle(sheen).display : "none" };
+  });
+  let s = await read();
+  check(s.still && !s.reduce, "off by default, without imitating reduced motion: " + JSON.stringify(s));
+  check(s.sheen === "none", "the card light is off: " + s.sheen);
+  check(!/^0s(, 0s)*$/.test(s.heroTransition), "transitions keep running: " + s.heroTransition);
   await t.page.keyboard.press("?");
   const sw = t.page.locator("#help-motion");
   await sw.waitFor({ state: "attached" });
-  check(await sw.isChecked(), "Motion graphics starts on");
+  check(!(await sw.isChecked()), "Motion graphics starts off");
   await t.page.locator("label.help__set").click();
-  const read = () => t.page.evaluate(() => {
-    const h = document.querySelector(".hm-hero");
-    return { still: document.documentElement.classList.contains("still"),
-      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      heroTransition: h ? getComputedStyle(h).transitionDuration : "0s" };
-  });
-  let s = await read();
-  check(s.still && s.reduce, "off stills the page and motion queries answer reduce: " + JSON.stringify(s));
-  check(/^0s(, 0s)*$/.test(s.heroTransition), "the hero cards no longer transition: " + s.heroTransition);
+  s = await read();
+  check(!s.still && s.sheen !== "none", "on brings the cards' motion and light back: " + JSON.stringify(s));
   await t.page.reload({ waitUntil: "networkidle" });
   s = await read();
-  check(s.still, "the choice is kept after a reload");
+  check(!s.still, "the choice is kept after a reload");
   await t.page.keyboard.press("?");
-  check(!(await sw.isChecked()), "the switch shows off after a reload");
+  check(await sw.isChecked(), "the switch shows on after a reload");
   await t.page.locator("label.help__set").click();
   s = await read();
-  check(!s.still && !s.reduce, "on again restores motion: " + JSON.stringify(s));
+  check(s.still && !s.reduce, "off again stills the cards: " + JSON.stringify(s));
 });
 
 /* Admin mode takes a code (owner, 2026-12-07). The code itself is never

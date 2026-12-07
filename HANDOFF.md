@@ -1,6 +1,28 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-07, latest): Ranked data, subroles, short titles, POV filters
+## UPDATE (2026-12-07, latest): Motion off by default, faint card light, HD S tier art
+
+- **Motion graphics is off by default.** `core.js` reads `owcs.still`;
+  anything but "0" is still. Off now stills only tilt, lift, parallax,
+  the S tier card light and hover-rise cards (`html.still` in
+  `owcs.css`). The switch no longer rewrites `matchMedia` or the
+  reduced-motion blocks, so transitions, dialogs opening, the region
+  switch's FLIP, count-ups and the logo keep running. Match-day confetti
+  stops under it. Browser tests updated (`motion:` scenarios).
+- **S tier card light**: the soft-light sheen is now a weak, wide glow
+  (white .14 fading over 90%, was .55 over 60%); the focus window is a
+  graded mask at 60% opacity with brightness 1.04 and a gentler sharpen
+  kernel (centre 2, was 4).
+- **HD hero art**: `pipeline/upscale_hero_cards.py` (new) crops each
+  artwork with the card's own box and upscales it 4x with Real-ESRGAN
+  x4plus (ONNX, onnxruntime CPU, model cached in ~/.cache/statsparrow and
+  checked by SHA-256), then sizes it to 1280×853 as `card-hd.webp`.
+  `build_hero_cutouts.py` now splits `card-hd.webp` (falls back to
+  `card.webp`) with blur and dilate sizes scaled to the image, so
+  `cut.webp` and `card-bg.webp` are 1280 px for every hero. `card.webp`
+  (640, used elsewhere) is unchanged.
+
+## UPDATE (2026-12-07): Ranked data, subroles, short titles, POV filters
 
 - **Heroes: OWCS or Ranked.** A Data select left of Role (`?data=ranked`).
   Ranked is Blizzard's public hero rates

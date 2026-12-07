@@ -53,11 +53,22 @@ the Windows app's install names (OWCSCompTracker.exe and so on).
 
 ## Motion switch and depth gradient
 
-Help → Settings → Motion graphics (owner, 2026-12-06) turns off moving
-cards, parallax and animation site-wide (`P.setStill` in `core.js`,
-`html.still` in `owcs.css`). A new effect must stop when it is off:
-check `matchMedia("(prefers-reduced-motion: reduce)")` or `P.still()`,
-or put it in a reduced-motion block.
+Help → Settings → Motion graphics (owner, 2026-12-06) is OFF by default
+(owner, 2026-12-07; turning it on stores `owcs.still` = "0"). Off stills
+only the motion graphics: the S tier cards' tilt, lift, parallax and
+pointer light, and cards that rise on hover (`P.setStill` in `core.js`,
+`html.still` in `owcs.css`). It no longer imitates reduced motion:
+transitions, dialogs and folds opening, the region switch (`P.morph`),
+count-ups and the StatSparrOW logo animation keep running. A new tilt,
+parallax or pointer effect must stop under `P.still()` or `html.still`;
+a new transition or opening animation need not. The device's own
+reduced-motion setting still stops everything.
+
+The S tier card light is deliberately faint and wide (owner,
+2026-12-07: "utterly more blended and less intense"); do not brighten
+`.hm-hero__sheen` or `.hm-hero__focus` again. The cards' layers are
+1280 px, from `pipeline/upscale_hero_cards.py` (Real-ESRGAN x4 to
+`card-hd.webp`) and then `pipeline/build_hero_cutouts.py`.
 
 Every blue page deepens toward the navy footer as it scrolls (owner,
 2026-12-07: "the same blending on every page"; the Depth block in

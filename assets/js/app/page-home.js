@@ -178,7 +178,7 @@
     d.setAttribute("aria-hidden", "true");
     d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
     d.innerHTML = '<svg width="0" height="0" focusable="false"><filter id="hm-sharp" color-interpolation-filters="sRGB">' +
-      '<feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.75 0 -0.75 4 -0.75 0 -0.75 0"/></filter></svg>';
+      '<feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.25 0 -0.25 2 -0.25 0 -0.25 0"/></filter></svg>';
     document.body.appendChild(d);
   }
 

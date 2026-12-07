@@ -830,10 +830,10 @@
           '<button type="button" class="btn btn--ghost btn--sm" data-close aria-label="Close help">Close <kbd aria-hidden="true">Esc</kbd></button></div></div>' +
         '<div class="help__body">' +
           '<div class="help__fresh" id="help-fresh" hidden></div>' +
-          /* Motion graphics: off stills the site (core.js P.setStill). */
+          /* Motion graphics: off by default; off stills tilt, parallax and the card light (core.js P.setStill). */
           '<h3 class="help__h">Settings</h3>' +
           '<label class="switch help__set"><span class="help__set-t"><b>Motion graphics</b>' +
-            '<span id="help-motion-note">Moving cards, parallax and animations</span></span>' +
+            '<span id="help-motion-note">Moving cards, parallax and card light</span></span>' +
             '<input type="checkbox" role="switch" id="help-motion" aria-describedby="help-motion-note">' +
             '<span class="switch__track" aria-hidden="true"></span></label>' +
           '<h3 class="help__h">Where to go</h3><ul class="help__pages">' +
@@ -912,7 +912,7 @@
       const device = P.deviceStill ? P.deviceStill() : false;
       motionIn.disabled = device;
       motionIn.checked = !device && !(P.still && P.still());
-      motionNote.textContent = device ? "Off in your device settings" : "Moving cards, parallax and animations";
+      motionNote.textContent = device ? "Off in your device settings" : "Moving cards, parallax and card light";
     };
     motionIn.addEventListener("change", () => { if (P.setStill) P.setStill(!motionIn.checked); paintMotion(); });
     let last = null;

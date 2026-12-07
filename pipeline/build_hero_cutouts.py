@@ -3,8 +3,9 @@
 build_hero_cutouts.py — split each hero's card art into two layers for the
 parallax S-tier cards on the Meta page (owner, 2026-12-06).
 
-From assets/img/heroes/official/<id>/card.webp it writes, at the same size
-so the layers line up pixel for pixel:
+From assets/img/heroes/official/<id>/card-hd.webp (the 1280 px upscale from
+upscale_hero_cards.py; card.webp when there is none) it writes, at the same
+size so the layers line up pixel for pixel:
 
   * cut.webp      — the hero alone, on a transparent background
   * card-bg.webp  — the scene with the hero painted out
@@ -82,15 +83,18 @@ def split(session, path: str):
 
     # Paint the hero out of the scene: inpaint a slightly grown mask, then
     # soften the fill so it reads as out-of-focus backdrop.
+    # Sizes below were tuned on the 640 px card; scale them with the art.
+    k = w / 640.0
+    grow = max(3, int(round(9 * k)) | 1)
     hard = (alpha > 0.08).astype(np.uint8) * 255
-    hard = cv2.dilate(hard, np.ones((9, 9), np.uint8))
+    hard = cv2.dilate(hard, np.ones((grow, grow), np.uint8))
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     small = cv2.resize(bgr, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
     small_m = cv2.resize(hard, (w // 2, h // 2), interpolation=cv2.INTER_NEAREST)
-    filled = cv2.inpaint(small, small_m, 9, cv2.INPAINT_TELEA)
-    filled = cv2.GaussianBlur(filled, (0, 0), 4)
+    filled = cv2.inpaint(small, small_m, int(round(9 * k)), cv2.INPAINT_TELEA)
+    filled = cv2.GaussianBlur(filled, (0, 0), 4 * k)
     filled = cv2.resize(filled, (w, h), interpolation=cv2.INTER_CUBIC)
-    m = cv2.GaussianBlur(hard.astype(np.float32) / 255.0, (0, 0), 3)[:, :, None]
+    m = cv2.GaussianBlur(hard.astype(np.float32) / 255.0, (0, 0), 3 * k)[:, :, None]
     bg = bgr.astype(np.float32) * (1 - m) + filled.astype(np.float32) * m
     # Where the cut fades out, keep the original pixels: the layers stay one
     # picture at the bottom edge.
@@ -129,9 +133,12 @@ def main() -> int:
                                if os.path.exists(os.path.join(ART_DIR, n, "card.webp"))]
         for hid in ids:
             folder = os.path.join(ART_DIR, hid)
-            cut, bg = split(session, os.path.join(folder, "card.webp"))
-            cut.save(os.path.join(folder, "cut.webp"), "WEBP", quality=88, method=6)
-            bg.save(os.path.join(folder, "card-bg.webp"), "WEBP", quality=82, method=6)
+            src = os.path.join(folder, "card-hd.webp")
+            if not os.path.exists(src):
+                src = os.path.join(folder, "card.webp")
+            cut, bg = split(session, src)
+            cut.save(os.path.join(folder, "cut.webp"), "WEBP", quality=86, method=6)
+            bg.save(os.path.join(folder, "card-bg.webp"), "WEBP", quality=78, method=6)
             print(f"  {hid}")
 
     with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as f:

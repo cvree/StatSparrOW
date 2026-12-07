@@ -451,7 +451,7 @@
   /* --------------------------------------------------------------- fx
      Bursts in the team's colour on a pick, confetti on a call that came
      true. Nothing moves under prefers-reduced-motion or Save-Data. */
-  const reduced = () => !!(window.OWCSMotion && window.OWCSMotion.reduced) ||
+  const reduced = () => !!(window.OWCSMotion && window.OWCSMotion.reduced) || !!(P.still && P.still()) ||
     (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
   const GOLD = "#f1c75b";
   function burst(r, colors, n, spread) {

@@ -27,83 +27,37 @@
   P.work = W;
 
   /* ---------------------------------------------------- motion switch
-     Help → Settings → Motion graphics (owner, 2026-12-06: "turn off all
-     extra stuff like moving cards, parallax, anything that weighs the
-     site down"). Off behaves exactly as if the device asked for reduced
-     motion, so it reuses what the site already does for that:
+     Help → Settings → Motion graphics. It is OFF by default (owner,
+     2026-12-07: "have motion graphics off by default"); a visitor who
+     turns it on is remembered in localStorage ("owcs.still" = "0").
 
-       1. window.matchMedia answers motion queries as "reduce", so every
-          script that checks (tilt, parallax, count-ups, FLIP, reels)
-          stands still, with no change to those files;
-       2. every @media (prefers-reduced-motion) block in the stylesheets
-          is rewritten to match the same way;
-       3. html.still (owcs.css) stops whatever is left: transitions,
-          animations, blur behind glass, the hero cards' depth layers.
-
-     It runs here, before any page script reads a media query; the
-     stylesheets in <head> are already parsed by then. Kept per browser
-     in localStorage. Each step is guarded: a failure leaves motion on. */
+     Off stills only the motion graphics: the S tier cards' tilt, lift,
+     parallax and pointer light, and cards that rise on hover (html.still
+     in owcs.css; page-home.js checks P.still()). Everything that smooths
+     or opens keeps running: transitions, dialogs and folds opening, the
+     region switch's FLIP (P.morph), count-ups and the StatSparrOW logo.
+     The device's own reduced-motion setting still stops everything, as
+     before; this switch no longer imitates it. */
   const STILL_KEY = "owcs.still";
-  const RM = /\(\s*prefers-reduced-motion\s*(?::\s*(reduce|no-preference)\s*)?\)/gi;
-  const YES = "(min-width: 0px)", NO = "(max-width: -1px)";
-  const stillQuery = (q) => String(q).replace(RM, (m, v) => (v && v.toLowerCase() === "no-preference" ? NO : YES));
-  let still = false;
-  try { still = localStorage.getItem(STILL_KEY) === "1"; } catch (e) { /* private window: motion stays on */ }
+  let still = true;
+  try { still = localStorage.getItem(STILL_KEY) !== "0"; } catch (e) { /* private window: the default */ }
   const nativeMM = typeof window.matchMedia === "function" ? window.matchMedia.bind(window) : null;
-  if (nativeMM) {
-    try { window.matchMedia = (q) => nativeMM(still ? stillQuery(q) : q); } catch (e) { /* read-only: leave it */ }
-  }
   /* The OS setting alone, for the switch to show "off on this device". */
   P.deviceStill = () => {
     try { return !!(nativeMM && nativeMM("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
   };
-  const mediaOrig = new WeakMap();
-  const swapSheets = () => {
-    const walk = (rules) => {
-      for (let i = 0; i < rules.length; i++) {
-        const r = rules[i];
-        if (r.media && r.cssRules) {
-          let orig = mediaOrig.get(r);
-          if (orig == null) {
-            orig = r.media.mediaText;
-            if (!/prefers-reduced-motion/i.test(orig)) orig = "";
-            mediaOrig.set(r, orig);
-          }
-          if (orig) {
-            const want = still ? stillQuery(orig) : orig;
-            if (r.media.mediaText !== want) r.media.mediaText = want;
-          }
-        }
-        if (r.cssRules) walk(r.cssRules);
-      }
-    };
-    Array.prototype.forEach.call(document.styleSheets || [], (sh) => {
-      let rules = null;
-      try { rules = sh.cssRules; } catch (e) { return; /* another origin's sheet */ }
-      if (rules) try { walk(rules); } catch (e) { /* leave this sheet as it is */ }
-    });
-  };
   const applyStill = () => {
     const html = document.documentElement;
     html.classList.toggle("still", still);
-    if (still) html.classList.remove("motion-on");
-    else if (!P.deviceStill() && document.body) html.classList.add("motion-on");
-    swapSheets();
   };
   P.still = () => still;
   P.setStill = (on) => {
     still = !!on;
-    try { if (still) localStorage.setItem(STILL_KEY, "1"); else localStorage.removeItem(STILL_KEY); } catch (e) { /* not kept */ }
+    try { localStorage.setItem(STILL_KEY, still ? "1" : "0"); } catch (e) { /* not kept */ }
     applyStill();
     try { document.dispatchEvent(new CustomEvent("owcs:still", { detail: { still: still } })); } catch (e) { /* old engine */ }
   };
-  if (still) {
-    try { applyStill(); } catch (e) { /* motion stays on */ }
-    /* A sheet that finishes loading later (fonts.css, a late <link>). */
-    const again = () => { try { swapSheets(); } catch (e) { /* ignore */ } };
-    document.addEventListener("DOMContentLoaded", again);
-    window.addEventListener("load", again);
-  }
+  try { applyStill(); } catch (e) { /* motion stays on */ }
 
   /* The THIRD dataset, and the only one that fills itself: what the
      unattended scan has found on the official broadcast channels
@@ -459,7 +413,8 @@
   P.heroCard = (heroId) =>
     ART.has(heroId) ? "assets/img/heroes/official/" + encodeURIComponent(heroId) + "/card.webp" : null;
   /* The card split in two for parallax (pipeline/build_hero_cutouts.py):
-     the hero alone and the scene without them, both the size of card.webp.
+     the hero alone and the scene without them, 1280 px wide, cut from the
+     upscaled card-hd.webp (pipeline/upscale_hero_cards.py).
      Only pages that load assets/data/hero_cut.v1.js get them. */
   const CUT = new Set(window.OWCS_HERO_CUT || []);
   P.heroLayers = (heroId) => {
