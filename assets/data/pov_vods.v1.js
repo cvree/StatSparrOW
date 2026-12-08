@@ -7,8 +7,28 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-06T20:41:37Z",
+ "updated": "2026-12-08T18:44:13Z",
  "videos": [
+  {
+   "id": "q__fiu42SGM",
+   "title": "[ Zest ] Most Underrated Flex DPS EVER | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-08T09:27:56Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "genji",
+    "sym",
+    "tracer",
+    "pharah"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "AT5YY9bKfOw",
+   "title": "[ Proud ] Grand Finals MVP and Hitscan Extraordinaire! | T1 vs ZETA DIVISION | 2026",
+   "published": "2026-12-08T06:48:32Z",
+   "duration": null
+  },
   {
    "id": "KvXs-9XDwbE",
    "title": "[Co-Stream] OWCS World Finals Day 5 | Rare Stream! | Giveaways | Who Will Win It All?",
