@@ -7,8 +7,118 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-08T18:44:13Z",
+ "updated": "2026-12-09T21:18:47Z",
  "videos": [
+  {
+   "id": "I-MfxzTFWww",
+   "title": "[ Shu ] On Another Level | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T14:00:20Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno",
+    "doctrine",
+    "ana",
+    "moira"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "jhgNHgYwp_w",
+   "title": "[ Viol2t ] Always Limit Testing | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T12:00:13Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "brig",
+    "juno",
+    "jetcat",
+    "ana",
+    "lucio"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "Bsx11jfigP8",
+   "title": "[ Bernar ] Forever My Goat | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T10:00:18Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "orisa",
+    "zarya",
+    "hazard",
+    "dva",
+    "mauga",
+    "doomfist"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "ieWnD96sPlk",
+   "title": "[ Knife ] Flexgod Prodigy | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T08:00:03Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "emre",
+    "hanzo",
+    "reaper"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "A3Y3BFW5tyE",
+   "title": "[ Proper ] Highest Elims in OWCS History | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T06:14:36Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "echo",
+    "sym",
+    "genji",
+    "shion"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "7SKDv4ChBa4",
+   "title": "[ Skewed ] Juno & Kiri MASTERCLASS | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T04:10:29Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno",
+    "jetcat"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "wHFALgp8Dvw",
+   "title": "[ Bliss ] The Secret MVP of the Match | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-09T01:13:50Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "jetcat",
+    "brig",
+    "doctrine"
+   ],
+   "series": "xm-91d33204b4"
+  },
+  {
+   "id": "1bBlq8Zt-dA",
+   "title": "[ Donghak ] He is King of the Queen | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
+   "published": "2026-12-08T22:41:33Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "hazard",
+    "ram",
+    "mauga"
+   ],
+   "series": "xm-91d33204b4"
+  },
   {
    "id": "q__fiu42SGM",
    "title": "[ Zest ] Most Underrated Flex DPS EVER | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
