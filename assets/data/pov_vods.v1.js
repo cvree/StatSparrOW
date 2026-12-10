@@ -7,8 +7,94 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-09T21:18:47Z",
+ "updated": "2026-12-10T09:47:53Z",
  "videos": [
+  {
+   "id": "dbHMree2J8U",
+   "title": "[ HeeSang ] Wraith Ringer | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T09:00:31Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "genji",
+    "venture",
+    "tracer",
+    "vendetta",
+    "echo",
+    "sym"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "d01Khw1pmPo",
+   "title": "[ Cjay ] Ofuda Fury | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T07:00:21Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "brig",
+    "juno"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "pvOdhNqzDgg",
+   "title": "[ Lukemino ] Infused Performance | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T05:00:37Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "doctrine",
+    "juno",
+    "jetcat",
+    "kiriko"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "orJaUxseh1o",
+   "title": "[ Kellan ] Tesla Takedown | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T03:00:04Z",
+   "duration": null,
+   "heroes": [
+    "winston",
+    "jq",
+    "mauga",
+    "orisa"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "e2i7sR1VDw0",
+   "title": "[ Kronik ] Dynamite Dynamo | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T01:00:00Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "ashe",
+    "widow",
+    "sym",
+    "shion"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "qsTJNe7z4Fg",
+   "title": "[ Seonjun ] He's the Next Proper | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-09T22:52:12Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "sym",
+    "tracer",
+    "pharah",
+    "hanzo",
+    "echo",
+    "widow",
+    "reaper"
+   ],
+   "series": "xm-3d1017ae93"
+  },
   {
    "id": "I-MfxzTFWww",
    "title": "[ Shu ] On Another Level | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
