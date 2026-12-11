@@ -7,8 +7,115 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-11T05:57:58Z",
+ "updated": "2026-12-11T23:42:36Z",
  "videos": [
+  {
+   "id": "F96J92axCvE",
+   "title": "[ Admiral ] Brigitte Masterclass | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-11T23:00:00Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "jetcat"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "tjKJC2vPR7g",
+   "title": "[ Hawk ] Gravity Grounder | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-11T21:00:13Z",
+   "duration": null,
+   "heroes": [
+    "dva",
+    "hazard",
+    "zarya",
+    "orisa",
+    "mauga"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "iCHeFVD7-Gk",
+   "title": "[ Lethal ] Shotgun Showdown | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-11T19:00:20Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "ashe",
+    "bastion",
+    "cass",
+    "sojourn",
+    "widow"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "pigIYNhT77Q",
+   "title": "[ Sugarfree ] 10 Years of Pro OW | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-11T17:00:38Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "echo"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "Fh3z3f6u6Y0",
+   "title": "[ Rav ] Pulse Peppering | Spacestation vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-11T15:00:39Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym"
+   ],
+   "series": "xm-9d70776ab0"
+  },
+  {
+   "id": "PDe1Ir7t2mM",
+   "title": "[ Willys ] The Original Hazard | Spacestation vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-11T13:00:18Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "dva"
+   ],
+   "series": "xm-9d70776ab0"
+  },
+  {
+   "id": "fM38yJeiAxA",
+   "title": "[ Knife ] Disrupting  | Zeta Division vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-11T11:00:04Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "genji"
+   ],
+   "series": "xm-71c240bf9c"
+  },
+  {
+   "id": "2kMdY0p4RnA",
+   "title": "[ Shu ] Spatial Support | Zeta Division vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-11T09:00:16Z",
+   "duration": null,
+   "heroes": [
+    "juno"
+   ],
+   "series": "xm-71c240bf9c"
+  },
+  {
+   "id": "OVqMBVVXBW4",
+   "title": "[ TOPDRAGON ] Copy King | Crazy Raccoon vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-11T07:00:13Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "echo"
+   ],
+   "series": "xm-a1e6d15fb7"
+  },
   {
    "id": "gG0d2xzeTBY",
    "title": "[ HeeSang ] Flank FIghter | Crazy Raccoon vs Varrel | OWCS World Finals 2026",
