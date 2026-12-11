@@ -18625,7 +18625,7 @@
    }
   ]
  },
- "fetchedAt": "2026-12-09T17:02:30+00:00",
+ "fetchedAt": "2026-12-11T19:53:08+00:00",
  "imports": {
   "Overwatch Champions Series/2026/Champions Clash": {},
   "Overwatch Champions Series/2026/EMEA/Stage 1": {},
@@ -25046,6 +25046,10 @@
    "country": "South Korea",
    "id": "RUSH",
    "links": [
+    {
+     "kind": "chzzk",
+     "url": "https://chzzk.naver.com/57818ecc713848fd0f2dc0ec5de1dd93"
+    },
     {
      "kind": "x",
      "url": "https://x.com/RUSH_coach"
