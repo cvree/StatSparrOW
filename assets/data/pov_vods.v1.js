@@ -7,8 +7,133 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-10T09:47:53Z",
+ "updated": "2026-12-11T05:57:58Z",
  "videos": [
+  {
+   "id": "gG0d2xzeTBY",
+   "title": "[ HeeSang ] Flank FIghter | Crazy Raccoon vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-11T05:00:01Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "reaper"
+   ],
+   "series": "xm-a1e6d15fb7"
+  },
+  {
+   "id": "7Lq87M37wwU",
+   "title": "[ zeruhh ] Shuriken Sniper | Team Liquid vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-11T03:00:14Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "genji"
+   ],
+   "series": "xm-d5d7ffc3da"
+  },
+  {
+   "id": "5yUuGzl83_o",
+   "title": "[ KIVIS ] Inspiring Support | Team Liquid vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-11T01:00:19Z",
+   "duration": null,
+   "heroes": [
+    "brig"
+   ],
+   "series": "xm-d5d7ffc3da"
+  },
+  {
+   "id": "sYtXo4AzU6k",
+   "title": "[ MAG ] Wound Warrior | Zeta Division vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-10T23:00:29Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "jq",
+    "mauga",
+    "rein"
+   ],
+   "series": "xm-71c240bf9c"
+  },
+  {
+   "id": "jHrIPxBK65Y",
+   "title": "[ Alphari ] Sticky Bomb Stuperstar | Zeta Division vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-10T21:00:01Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "echo",
+    "reaper",
+    "genji",
+    "sym"
+   ],
+   "series": "xm-71c240bf9c"
+  },
+  {
+   "id": "kgMO4O9QxS0",
+   "title": "[ CH0R0NG ] Armor Pack Provider | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T19:00:16Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "lucio",
+    "lw",
+    "mercy",
+    "juno"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "xE6z4bq8nsA",
+   "title": "[ Vigilante ] Torpedo Takedown | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T17:00:22Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "03xnaW_HBwI",
+   "title": "[ MAX ] Carnage Creator | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T15:00:12Z",
+   "duration": null,
+   "heroes": [
+    "jq"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "zRWOrFKx32c",
+   "title": "[ Junbin ] Monkey Business | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T13:00:09Z",
+   "duration": null,
+   "heroes": [
+    "rein",
+    "winston",
+    "jq",
+    "hazard"
+   ],
+   "series": "xm-3d1017ae93"
+  },
+  {
+   "id": "QxxsO4qpIRg",
+   "title": "[ Stalk3r ] Dragonblade Destroyer | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-10T11:00:25Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "sojourn",
+    "ashe",
+    "sym",
+    "echo",
+    "hanzo"
+   ],
+   "series": "xm-3d1017ae93"
+  },
   {
    "id": "dbHMree2J8U",
    "title": "[ HeeSang ] Wraith Ringer | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
