@@ -7,8 +7,97 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-11T23:42:36Z",
+ "updated": "2026-12-12T14:54:32Z",
  "videos": [
+  {
+   "id": "eiCK2IHWCSg",
+   "title": "[ Leave ] Shotgun Savior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T13:00:28Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "sym",
+    "shion"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "syf995R2ejE",
+   "title": "[ Simple ] Kunai Sniper | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T11:00:09Z",
+   "duration": null,
+   "heroes": [
+    "ana",
+    "kiriko",
+    "doctrine",
+    "wuyang",
+    "juno"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "AlOJs_Ctt5o",
+   "title": "[ FunnyAstro ] The Doc is In | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T09:00:08Z",
+   "duration": null,
+   "heroes": [
+    "jetcat",
+    "doctrine",
+    "juno",
+    "lucio"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "jWCzoYSzoaM",
+   "title": "[ TVNT ] Gravity Defying Performance | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T07:00:38Z",
+   "duration": null,
+   "heroes": [
+    "zarya",
+    "dva",
+    "mauga",
+    "ram",
+    "ball"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "EQAegdsOCmc",
+   "title": "[ JaeWoo ] Sticking Like Glue | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T05:00:19Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "hanzo"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "1lCSv6DZmwg",
+   "title": "[ Quartz ] Power Slide Prowess | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T03:00:07Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "bastion",
+    "shion"
+   ],
+   "series": "xm-b173f0b50f"
+  },
+  {
+   "id": "W6zn0J-XjeY",
+   "title": "[ Galaa ] Speed Ring Spoiler | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-12T01:00:38Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-b173f0b50f"
+  },
   {
    "id": "F96J92axCvE",
    "title": "[ Admiral ] Brigitte Masterclass | Twisted Minds vs Spacestation | OWCS World Finals 2026",
@@ -22,7 +111,7 @@ window.OWCS_POV_VODS = {
   },
   {
    "id": "tjKJC2vPR7g",
-   "title": "[ Hawk ] Gravity Grounder | Twisted Minds vs Spacestation | OWCS World Finals 2026",
+   "title": "[ Hawk ] Taking Down the Titans | Twisted Minds vs Spacestation | OWCS World Finals 2026",
    "published": "2026-12-11T21:00:13Z",
    "duration": null,
    "heroes": [
