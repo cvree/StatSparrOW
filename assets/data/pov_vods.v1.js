@@ -7,8 +7,95 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-12T14:54:32Z",
+ "updated": "2026-12-13T06:00:21Z",
  "videos": [
+  {
+   "id": "zT1gHMhzZYk",
+   "title": "[ Rav ] Grimm Warrior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T05:00:10Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "tracer",
+    "sym"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "G_ZpzGImPOg",
+   "title": "[ Willys ] Hazards Everywhere | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T03:00:29Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "mauga"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "siTkRwwPAG0",
+   "title": "[ Xzodyal ] Rail Gun Sniper | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T01:00:13Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "sym",
+    "tracer"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "lyGk9gOQDVQ",
+   "title": "[ Maka ] Space Savior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T23:00:17Z",
+   "duration": null,
+   "heroes": [
+    "juno"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "wjfb2TrPCLI",
+   "title": "[ LeeSooMin ] Mace Master | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T21:00:29Z",
+   "duration": null,
+   "heroes": [
+    "brig"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "wK3hK99Lf7I",
+   "title": "[ Sunzo ] Spiky Protection | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T19:00:26Z",
+   "duration": null,
+   "heroes": [
+    "hazard"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "kTpLbcVG19A",
+   "title": "[ Guxue ] Magnetic Master | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T17:00:15Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "mauga"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "-V9u_7swzsE",
+   "title": "[ Shy ] Disruption Dynamo | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-12T15:00:23Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "reaper"
+   ],
+   "series": "xm-76e85b9bef"
+  },
   {
    "id": "eiCK2IHWCSg",
    "title": "[ Leave ] Shotgun Savior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
