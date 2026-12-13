@@ -7,8 +7,74 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-13T06:00:21Z",
+ "updated": "2026-12-13T21:53:55Z",
  "videos": [
+  {
+   "id": "Yu4VoyAFdrk",
+   "title": "[ zeruhh ] Copy Machine | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-13T15:00:37Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "tracer",
+    "genji",
+    "mei",
+    "reaper",
+    "sym"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "dZWB7IbZUxQ",
+   "title": "[ Tr33 ] Emre Elimnator | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-13T13:00:38Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "emre",
+    "ashe",
+    "tracer",
+    "freja",
+    "sym"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "blqfFopXOII",
+   "title": "[ Xerion ] Spatial Support | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T11:00:20Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "lucio",
+    "kiriko"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "AQo6WM9NgOM",
+   "title": "[ FDGod ] Bash Brigade | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T09:00:34Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "jetcat",
+    "lucio",
+    "mizuki"
+   ],
+   "series": "xm-76e85b9bef"
+  },
+  {
+   "id": "bOl20BXWqz8",
+   "title": "[ KroxZ ] Wound Warrior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
+   "published": "2026-12-13T07:00:45Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "doomfist"
+   ],
+   "series": "xm-76e85b9bef"
+  },
   {
    "id": "zT1gHMhzZYk",
    "title": "[ Rav ] Grimm Warrior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
