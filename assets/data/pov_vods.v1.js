@@ -7,8 +7,102 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-13T21:53:55Z",
+ "updated": "2026-12-14T14:27:28Z",
  "videos": [
+  {
+   "id": "AbUJ1thf84g",
+   "title": "[ KroxZ ] Dmon Demon | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T13:00:32Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "dmon",
+    "orisa"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "g71GyQemSHE",
+   "title": "[ Willys ] Power Lifting the Team | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T11:00:02Z",
+   "duration": null,
+   "heroes": [
+    "dva",
+    "hazard",
+    "zarya",
+    "mauga",
+    "jq"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "i8aBvdVgBtU",
+   "title": "[ Rav ] Don't Blink | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T09:00:02Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "reaper",
+    "sym",
+    "genji",
+    "mei"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "JROY3i27m3w",
+   "title": "[ Xzodyal ] Super Sojourn | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T07:00:03Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "shion",
+    "emre",
+    "cass",
+    "sym"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "ge54kqIyv1U",
+   "title": "[ Ultraviolet ] Going Batty | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T05:00:02Z",
+   "duration": null,
+   "heroes": [
+    "doctrine",
+    "juno"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "ImgzO_ZUfhM",
+   "title": "[ KIVIS ] Shield Supporter | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T03:00:03Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "brig",
+    "juno",
+    "jetcat"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "bIXPxa2sjYs",
+   "title": "[ Attack ] Leaping for the Win | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T01:00:21Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "dva",
+    "zarya",
+    "orisa",
+    "sigma",
+    "dmon",
+    "jq"
+   ],
+   "series": "xm-b03a207da7"
+  },
   {
    "id": "Yu4VoyAFdrk",
    "title": "[ zeruhh ] Copy Machine | Team Peps vs Team Liquid | OWCS World Finals 2026",
