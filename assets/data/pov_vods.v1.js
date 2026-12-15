@@ -7,8 +7,156 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-14T14:27:28Z",
+ "updated": "2026-12-15T12:04:34Z",
  "videos": [
+  {
+   "id": "jzAaqjNbF84",
+   "title": "[ Kellan ] Tesla Terror | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T11:00:01Z",
+   "duration": null,
+   "heroes": [
+    "winston",
+    "orisa",
+    "mauga",
+    "jq"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "hkp5dxhVqcQ",
+   "title": "[ Kronik ] Sojourn Soldier | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T09:00:06Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "ashe",
+    "sym",
+    "widow",
+    "freja"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "3u8UcCJJ_S8",
+   "title": "[ SeonJun ] Crazy Copies | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T07:00:17Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym",
+    "echo",
+    "pharah",
+    "genji",
+    "reaper"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "on5LWRJWK4g",
+   "title": "[ Lukemino ] Drone Driver | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T05:00:38Z",
+   "duration": null,
+   "heroes": [
+    "doctrine",
+    "juno",
+    "kiriko",
+    "brig"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "GwJBBPDEd0w",
+   "title": "[ Galaa ] Space Invader | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T03:00:25Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko",
+    "jetcat"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "pMCf7UNJBKg",
+   "title": "[ Admiral ] Master of the Mace | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T01:00:00Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "jetcat",
+    "lucio"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "n1jQtqipDH8",
+   "title": "[ Hawk ] Junker King | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-14T23:00:39Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "jq",
+    "zarya",
+    "dva",
+    "orisa",
+    "hog"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "P0Zj9vUbqzw",
+   "title": "[ Lethal ] Silver Bulet Star | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-14T21:00:14Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "reaper",
+    "shion",
+    "cass",
+    "bastion",
+    "hanzo",
+    "ashe"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "dnL1v53P4RM",
+   "title": "[ Sugarfree ] Sugarbron's Last Game as a Pro | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-14T19:00:25Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "echo",
+    "reaper",
+    "sym"
+   ],
+   "series": "xm-3757f89c78"
+  },
+  {
+   "id": "6t56659QDpo",
+   "title": "[ Xerion ] Foxy Fury | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T17:00:16Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko",
+    "doctrine"
+   ],
+   "series": "xm-b03a207da7"
+  },
+  {
+   "id": "3oQmYx7NeM8",
+   "title": "[ FDGod ] Feisty Frog | Team Peps vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-14T15:00:08Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "lucio",
+    "jetcat"
+   ],
+   "series": "xm-b03a207da7"
+  },
   {
    "id": "AbUJ1thf84g",
    "title": "[ KroxZ ] Dmon Demon | Team Peps vs Team Liquid | OWCS World Finals 2026",
@@ -1312,67 +1460,6 @@ window.OWCS_POV_VODS = {
    "published": "2026-11-20T07:00:01Z",
    "duration": 2768,
    "series": "xm-a9d8e8a6fb"
-  },
-  {
-   "id": "tPkMn2nD9BA",
-   "title": "[ Lukemino ] Flower Power | Dallas Fuel vs Spacestation Gaming | OWCS NA Stage 3",
-   "published": "2026-11-20T05:00:36Z",
-   "duration": 854,
-   "heroes": [
-    "jetcat",
-    "lw",
-    "zen",
-    "kiriko",
-    "ana"
-   ],
-   "series": "xm-6f14531310"
-  },
-  {
-   "id": "vo2hKeExfPs",
-   "title": "[ hamster ] Suzu Savior | Gatos Guappos vs Murash Gaming | OWCS Asia Stage 3 Group Stage",
-   "published": "2026-11-18T15:00:08Z",
-   "duration": 2703,
-   "heroes": [
-    "kiriko",
-    "juno"
-   ],
-   "series": "xm-c68003cc6a"
-  },
-  {
-   "id": "uYhk6mCEovg",
-   "title": "[ Colourhex ] Controlled Rampage | Gatos Guappos vs Murash Gaming | OWCS Asia Stage 3 Group Stage",
-   "published": "2026-11-18T13:00:03Z",
-   "duration": 2703,
-   "heroes": [
-    "jq",
-    "hazard",
-    "ram"
-   ],
-   "series": "xm-c68003cc6a"
-  },
-  {
-   "id": "WgRifihdLps",
-   "title": "[ Proper ] Shuriken Showdown | Zeta Division vs Crazy Raccoon | OWCS Asia Stage 3 Group Stage",
-   "published": "2026-11-18T11:00:19Z",
-   "duration": 2705,
-   "heroes": [
-    "sym",
-    "genji",
-    "echo"
-   ],
-   "series": "xm-c20c2e16bf"
-  },
-  {
-   "id": "cgTkuD9eYHk",
-   "title": "[ Hanbin ] Court of Battle | Team Falcons vs T1 | OWCS Asia Stage 3 Group Stage",
-   "published": "2026-11-18T09:00:14Z",
-   "duration": 4319,
-   "heroes": [
-    "jq",
-    "mauga",
-    "dva"
-   ],
-   "series": "xm-312bbe9d7a"
   }
  ]
 };
