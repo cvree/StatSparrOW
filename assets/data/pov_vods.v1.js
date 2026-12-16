@@ -7,8 +7,181 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-15T12:04:34Z",
+ "updated": "2026-12-16T17:23:24Z",
  "videos": [
+  {
+   "id": "MZqFUe1bvNk",
+   "title": "[ Skewed ] Superior Suzus | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T17:00:34Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "XuETJJibYgs",
+   "title": "[ Donghak ] \"Gracie\"ful Performace | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T15:00:38Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "mauga",
+    "hazard",
+    "dva"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "hv4YsBQH4AI",
+   "title": "[ Zest ] Deflector Protector | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T13:00:11Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "sym",
+    "tracer",
+    "genji"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "GqHMGR46O1U",
+   "title": "[ Proud ] Aimbot Detected | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T11:00:10Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "emre"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "fumiW7Ll5hA",
+   "title": "[ Khenail ] Tea Time Terror | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-16T09:00:03Z",
+   "duration": null,
+   "heroes": [
+    "ana"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "BZ6lWWLWMnY",
+   "title": "[ crispy ] Arial Assists | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-16T07:00:12Z",
+   "duration": null,
+   "heroes": [
+    "jetcat"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "1HPaJqrx1t8",
+   "title": "[ GoldenPants ] Spear Spinner | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-16T05:00:05Z",
+   "duration": null,
+   "heroes": [
+    "orisa",
+    "doomfist",
+    "ball"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "3uCnLBrH1F0",
+   "title": "[ Alvicate ] Dragonblade Master | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-16T03:00:10Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "tracer",
+    "sym",
+    "shion"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "Qr8j0mWp5RI",
+   "title": "[ Zorrow ] Crossbow King | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-16T01:00:25Z",
+   "duration": null,
+   "heroes": [
+    "freja",
+    "cass",
+    "ashe",
+    "reaper"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "nBqp1cwjlPE",
+   "title": "[ Lukemino ] Ofuda Fury | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-15T23:00:12Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "lucio"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "xqAWIgDVqj8",
+   "title": "[ Cjay ] Support Sniper | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-15T21:00:04Z",
+   "duration": null,
+   "heroes": [
+    "ana",
+    "kiriko"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "STeFRBaXYN8",
+   "title": "[ Kellan ] Winston WINton | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-15T19:00:03Z",
+   "duration": null,
+   "heroes": [
+    "winston"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "CQoIonjK4tU",
+   "title": "[ Seonjun ] Pulse Punch | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-15T17:00:25Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "sym"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "lV1FX-_8-wI",
+   "title": "[ Kronik ] Assassin in Flight | Dallas Fuel vs TSM | OWCS World Finals 2026",
+   "published": "2026-12-15T15:00:34Z",
+   "duration": null,
+   "heroes": [
+    "shion",
+    "freja"
+   ],
+   "series": "xm-e4900c4cdc"
+  },
+  {
+   "id": "6go14VgOySM",
+   "title": "[ Cjay ] Armor Assistant | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
+   "published": "2026-12-15T13:00:02Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "kiriko",
+    "juno",
+    "ana"
+   ],
+   "series": "xm-3757f89c78"
+  },
   {
    "id": "jzAaqjNbF84",
    "title": "[ Kellan ] Tesla Terror | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
@@ -1277,189 +1450,6 @@ window.OWCS_POV_VODS = {
     "tracer"
    ],
    "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "OBg46nDHjUE",
-   "title": "[ Vigilante ] Spatial Support | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T18:00:10Z",
-   "duration": 3901,
-   "heroes": [
-    "juno",
-    "kiriko",
-    "doctrine"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "mJI71kMu-eQ",
-   "title": "[ CH0R0NG ] Armor Pack Protection | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T16:00:04Z",
-   "duration": 3899,
-   "heroes": [
-    "lucio",
-    "brig",
-    "jetcat"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "q_ulnYJkxK0",
-   "title": "[ JunBIn ] This is a Knife | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T14:00:28Z",
-   "duration": 2800,
-   "heroes": [
-    "jq",
-    "mauga"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "vbf_lcF22LM",
-   "title": "[ MAX ] Brilliant Bubbles | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T12:00:02Z",
-   "duration": 1114,
-   "heroes": [
-    "zarya",
-    "mauga"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "YFo1wa4F5mY",
-   "title": "[ Stalk3r ] Shotgun Shower | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T10:00:00Z",
-   "duration": 3901,
-   "heroes": [
-    "reaper",
-    "ashe",
-    "tracer",
-    "sojourn",
-    "genji"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "FuQ9HKVCU74",
-   "title": "[ HeeSang ] Echo Echo | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T08:00:06Z",
-   "duration": 3900,
-   "heroes": [
-    "echo",
-    "genji",
-    "reaper",
-    "venture",
-    "tracer",
-    "hanzo",
-    "sym"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "zSlBh_RYgGY",
-   "title": "[ Skewed ] Torpedo Tracker | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T06:00:24Z",
-   "duration": 3899,
-   "heroes": [
-    "juno",
-    "lucio",
-    "kiriko"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "k_alrf9e1yM",
-   "title": "[ Bliss ] Shielded Support | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T04:00:20Z",
-   "duration": 3899,
-   "heroes": [
-    "brig",
-    "lucio",
-    "jetcat"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "Vkmb_XcMPPk",
-   "title": "[ Zest ] Wraith Warrior | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T02:00:14Z",
-   "duration": 3900,
-   "heroes": [
-    "reaper",
-    "sym",
-    "pharah",
-    "echo",
-    "genji"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "giprW7wFBSA",
-   "title": "[ Proud ] Disruptor Destroyer | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-25T00:00:08Z",
-   "duration": 3902,
-   "heroes": [
-    "emre",
-    "shion",
-    "sojourn",
-    "widow",
-    "sym",
-    "bastion"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "swI4PHu7ZVM",
-   "title": "[ Donghak ] Junker King | T1 vs Crazy Raccoon | OWCS Asia Stage 3 Grand Finals",
-   "published": "2026-11-24T22:00:01Z",
-   "duration": 3899,
-   "heroes": [
-    "mauga",
-    "jq",
-    "hazard"
-   ],
-   "series": "xm-eaf8da4635"
-  },
-  {
-   "id": "yPvA97HeZE0",
-   "title": "[ Khenail ] Tea Time | 1234 vs Risk | OWCS EMEA Stage 3",
-   "published": "2026-11-20T13:00:40Z",
-   "duration": 452,
-   "heroes": [
-    "kiriko",
-    "ana",
-    "doctrine"
-   ],
-   "series": "xm-a26f2d427b"
-  },
-  {
-   "id": "2WD3powTxCc",
-   "title": "[ Crispy ] Playing Frogger | 1234 vs Risk | OWCS EMEA Stage 3",
-   "published": "2026-11-20T11:00:04Z",
-   "duration": 796,
-   "heroes": [
-    "jetcat",
-    "lucio"
-   ],
-   "series": "xm-a26f2d427b"
-  },
-  {
-   "id": "atVfpwFZkgA",
-   "title": "[ Alvicate ] Blink Punch Pow | 1234 vs Risk | OWCS EMEA Stage 3",
-   "published": "2026-11-20T09:00:32Z",
-   "duration": 796,
-   "heroes": [
-    "tracer",
-    "vendetta",
-    "sym"
-   ],
-   "series": "xm-a26f2d427b"
-  },
-  {
-   "id": "9vPcyn6d_rA",
-   "title": "[ LIP ] The Not So Evil Doctor | Crazy Raccoon vs T1 | OWCS Korea Stage 3",
-   "published": "2026-11-20T07:00:01Z",
-   "duration": 2768,
-   "series": "xm-a9d8e8a6fb"
   }
  ]
 };
