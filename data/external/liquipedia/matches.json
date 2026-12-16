@@ -1,6 +1,6 @@
 {
  "_readme": "Written by pipeline/liquipedia_schedule.py from Liquipedia (CC BY-SA 3.0). Do not hand-edit; put corrections in config/schedule.json `matches`.",
- "fetchedAt": "2026-12-14T19:38:14+00:00",
+ "fetchedAt": "2026-12-16T14:35:22+00:00",
  "matches": [
   {
    "bestOf": 3,
@@ -16099,7 +16099,7 @@
   {
    "event": "asia/stage-1",
    "matches": 18,
-   "revid": 1152021,
+   "revid": 1159885,
    "title": "Overwatch Champions Series/2026/Asia/Stage 1"
   },
   {
@@ -16219,7 +16219,7 @@
   {
    "event": "international/champions-clash",
    "matches": 16,
-   "revid": 1157992,
+   "revid": 1159886,
    "title": "Overwatch Champions Series/2026/Champions Clash"
   },
   {
