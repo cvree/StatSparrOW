@@ -7,8 +7,109 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-17T00:18:21Z",
+ "updated": "2026-12-17T13:24:22Z",
  "videos": [
+  {
+   "id": "1j5kVvvbArg",
+   "title": "[ Vigilante ] Foxtrot Fearnot | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T13:00:33Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "moira",
+    "doctrine",
+    "juno",
+    "sombra",
+    "ana",
+    "jetcat"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "ZVNwO5dbPOA",
+   "title": "[ Junbin ] Hazard Hero | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T11:00:36Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "winston",
+    "hazard",
+    "rein"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "TOZ8ca3xeLY",
+   "title": "[ Stalk3r ] Shuriken Showdown | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T09:00:32Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "genji",
+    "shion",
+    "venture",
+    "tracer",
+    "sym",
+    "ashe",
+    "reaper",
+    "hanzo"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "JJEewXNlnsc",
+   "title": "[ HeeSang ] Shotgun Shower | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T07:00:35Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "sym",
+    "echo",
+    "genji"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "4vsCBQmgb34",
+   "title": "[ Ultraviolet ] Shrouded Support | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-17T05:00:39Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "jetcat"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "RrsiNTUJe6o",
+   "title": "[ KIVIS ] Kitsune Killer | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-17T03:00:19Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "kiriko",
+    "lucio",
+    "ana",
+    "juno"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "wnC0PnrZYGM",
+   "title": "[ Attack ] Spiky Situations | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-17T01:00:11Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "jq",
+    "zarya",
+    "doomfist",
+    "orisa",
+    "mauga"
+   ],
+   "series": "xm-d946a33b41"
+  },
   {
    "id": "Wqew3-8Fm20",
    "title": "[ zeruhh ] Sticky Business | T1 vs Team Liquid | OWCS World Finals 2026",
@@ -1347,103 +1448,6 @@ window.OWCS_POV_VODS = {
     "ashe"
    ],
    "series": "xm-7391c338c5"
-  },
-  {
-   "id": "Oi6-CXlLXMA",
-   "title": "[ Fielder ] Inspiring the Team | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T16:00:17Z",
-   "duration": 4530,
-   "heroes": [
-    "brig",
-    "doctrine",
-    "kiriko",
-    "mizuki",
-    "lucio"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "Rf-GJ_0Q0Mk",
-   "title": "[ Knife ] Shotgun Sniper | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T14:00:33Z",
-   "duration": 4531,
-   "heroes": [
-    "sojourn",
-    "ashe",
-    "reaper",
-    "tracer",
-    "bastion",
-    "sym"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "7YnQt6rWBOY",
-   "title": "[ ChiYo ] Space Invader | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T12:00:19Z",
-   "duration": 4530,
-   "heroes": [
-    "juno",
-    "lucio",
-    "jetcat"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "XMpQBbrZUz0",
-   "title": "[ Hanbin ] Super Shouter | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T10:00:03Z",
-   "duration": 4530,
-   "heroes": [
-    "jq",
-    "mauga",
-    "dva",
-    "zarya",
-    "domina"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "zTM3_bdgMME",
-   "title": "[ Sp1nt ] Sticky Star | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T08:00:27Z",
-   "duration": 4531,
-   "heroes": [
-    "echo",
-    "genji",
-    "sym",
-    "vendetta",
-    "reaper",
-    "tracer"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "6tfTVVChIl4",
-   "title": "[ Mer1t ] Teleport Terror | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T06:00:05Z",
-   "duration": 4533,
-   "heroes": [
-    "reaper",
-    "sojourn",
-    "ashe",
-    "cass"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "qGCt8PZSu-U",
-   "title": "[ Shu ] Martian Marvel | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T04:00:36Z",
-   "duration": 4531,
-   "heroes": [
-    "doctrine",
-    "kiriko",
-    "ana",
-    "bap",
-    "juno"
-   ],
-   "series": "xm-e8fe89d436"
   }
  ]
 };
