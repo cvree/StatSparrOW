@@ -7,8 +7,49 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-17T13:24:22Z",
+ "updated": "2026-12-17T19:47:22Z",
  "videos": [
+  {
+   "id": "OZXTxZSAZR8",
+   "title": "[ Zest ] Teleport Terror | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T19:00:26Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "sym",
+    "genji",
+    "widow"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "ma669iR6Jcs",
+   "title": "[ Proud ] Disruptor Shot Scout | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T17:00:32Z",
+   "duration": null,
+   "heroes": [
+    "shion",
+    "sojourn",
+    "hanzo",
+    "emre",
+    "ashe",
+    "torb"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "ZI8BO5toxLo",
+   "title": "[ CH0R0NG ] Skate Support | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T15:00:03Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "brig",
+    "jetcat",
+    "lw"
+   ],
+   "series": "xm-80425a7fd5"
+  },
   {
    "id": "1j5kVvvbArg",
    "title": "[ Vigilante ] Foxtrot Fearnot | T1 vs Crazy Raccoon | OWCS World Finals 2026",
@@ -1409,43 +1450,6 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "kiriko",
     "doctrine"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "YxwjCEeaMrM",
-   "title": "[ KSG ] Carnage Maker | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T01:00:06Z",
-   "duration": 3778,
-   "heroes": [
-    "jq",
-    "dva",
-    "orisa"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "HhYj9ndqd9s",
-   "title": "[ TOPDRAGON ] Flanking Frenzy | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-28T23:00:27Z",
-   "duration": 3778,
-   "heroes": [
-    "tracer",
-    "sym",
-    "genji",
-    "reaper"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "piaItg_XuXY",
-   "title": "[ Nico ] Charge Shot Sniper | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-28T21:00:07Z",
-   "duration": 3779,
-   "heroes": [
-    "sojourn",
-    "widow",
-    "ashe"
    ],
    "series": "xm-7391c338c5"
   }
