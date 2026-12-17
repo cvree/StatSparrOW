@@ -7,8 +7,44 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-16T17:23:24Z",
+ "updated": "2026-12-17T00:18:21Z",
  "videos": [
+  {
+   "id": "Wqew3-8Fm20",
+   "title": "[ zeruhh ] Sticky Business | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T23:00:35Z",
+   "duration": null,
+   "heroes": [
+    "tracer",
+    "genji",
+    "reaper",
+    "sym"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "XAWm175AgXQ",
+   "title": "[ Tr33 ] Cyborg Sharpshooter | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T21:00:05Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "sym",
+    "cass"
+   ],
+   "series": "xm-d946a33b41"
+  },
+  {
+   "id": "Vxqu8APqlmI",
+   "title": "[ Bliss ] Playing Frogger | T1 vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-16T19:00:12Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "lucio"
+   ],
+   "series": "xm-d946a33b41"
+  },
   {
    "id": "MZqFUe1bvNk",
    "title": "[ Skewed ] Superior Suzus | T1 vs Team Liquid | OWCS World Finals 2026",
@@ -1406,48 +1442,6 @@ window.OWCS_POV_VODS = {
     "ana",
     "bap",
     "juno"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "JBhmSnZ9Apg",
-   "title": "[ Viol2t ] Rally to Win | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T02:00:23Z",
-   "duration": 4530,
-   "heroes": [
-    "jetcat",
-    "brig",
-    "lucio",
-    "kiriko",
-    "juno"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "bGhcoYyLybY",
-   "title": "[ Bernar ] In Command | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-26T00:00:11Z",
-   "duration": 4531,
-   "heroes": [
-    "jq",
-    "zarya",
-    "mauga",
-    "dva",
-    "sigma",
-    "orisa"
-   ],
-   "series": "xm-e8fe89d436"
-  },
-  {
-   "id": "-xD2LexXlDY",
-   "title": "[ Proper ] Duplication Dynamo | Zeta Division vs Team Falcons | OWCS Asia Third Place",
-   "published": "2026-11-25T22:00:14Z",
-   "duration": 4529,
-   "heroes": [
-    "echo",
-    "sym",
-    "vendetta",
-    "tracer"
    ],
    "series": "xm-e8fe89d436"
   }
