@@ -7,8 +7,64 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-18T00:46:04Z",
+ "updated": "2026-12-18T09:49:45Z",
  "videos": [
+  {
+   "id": "C7Vb1n1cgGE",
+   "title": "[ FDGod ] Fearsome Frog | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T09:00:38Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "brig"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "P6ltnwXKEbA",
+   "title": "[ Willys ] Main Mauga | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T07:00:14Z",
+   "duration": null,
+   "heroes": [
+    "mauga"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "zx8rlFK2AC0",
+   "title": "[ Rav ] Dire Destroyer | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T05:00:16Z",
+   "duration": null,
+   "heroes": [
+    "reaper"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "3pmdeApjUA4",
+   "title": "[ Xzodyal ] Rail Gun God | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T03:00:28Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "sym",
+    "tracer"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "5_hl3wd_tB0",
+   "title": "[ Bliss ] Aura Assistant | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-18T01:00:38Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "brig",
+    "jetcat",
+    "ana"
+   ],
+   "series": "xm-80425a7fd5"
+  },
   {
    "id": "2kBnm4Veb_0",
    "title": "[ Skewed ] Crazy Kiriko | T1 vs Crazy Raccoon | OWCS World Finals 2026",
@@ -1388,69 +1444,6 @@ window.OWCS_POV_VODS = {
    "title": "[ Ryan ] Tracer Terror | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
    "published": "2026-11-29T17:00:39Z",
    "duration": 3683
-  },
-  {
-   "id": "mentisB4oOs",
-   "title": "[ hamster ] Ofuda Offering | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T15:00:06Z",
-   "duration": 3778,
-   "heroes": [
-    "kiriko",
-    "doctrine"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "1clKeDC-XKI",
-   "title": "[ Kame ] Armor Maker | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T13:00:32Z",
-   "duration": 3779,
-   "heroes": [
-    "lucio",
-    "brig",
-    "jetcat",
-    "kiriko"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "RanysfkYmYc",
-   "title": "[ Colourhex ] Knife Throwing Master | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T11:00:32Z",
-   "duration": 3778,
-   "heroes": [
-    "jq",
-    "hazard",
-    "dva",
-    "mauga"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "dw5oEU87IGM",
-   "title": "[ Regr3t ] Sliding into Battle | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T09:00:18Z",
-   "duration": 3778,
-   "heroes": [
-    "sojourn",
-    "ashe",
-    "cass",
-    "widow",
-    "shion"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "SqCCIhxOnqk",
-   "title": "[ sgy ] Blinker Breaker | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T07:00:07Z",
-   "duration": 3778,
-   "heroes": [
-    "tracer",
-    "sym",
-    "venture"
-   ],
-   "series": "xm-7391c338c5"
   }
  ]
 };
