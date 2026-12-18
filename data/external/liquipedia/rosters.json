@@ -18625,7 +18625,7 @@
    }
   ]
  },
- "fetchedAt": "2026-12-14T19:41:07+00:00",
+ "fetchedAt": "2026-12-18T19:54:02+00:00",
  "imports": {
   "Overwatch Champions Series/2026/Champions Clash": {},
   "Overwatch Champions Series/2026/EMEA/Stage 1": {},
@@ -19519,7 +19519,7 @@
    "name": "Shin Se-won",
    "page": "Bernar",
    "roles": "Tank",
-   "status": "Active"
+   "status": "Retired"
   },
   "Bertlog": {
    "country": "Australia",
@@ -21121,7 +21121,7 @@
    "name": "Kim Byung-sun",
    "page": "Fleta",
    "roles": "Coach,DPS",
-   "status": "Active"
+   "status": "Inactive"
   },
   "Flora": {
    "country": "South Korea",
