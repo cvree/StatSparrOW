@@ -7,8 +7,54 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-18T09:49:45Z",
+ "updated": "2026-12-18T17:45:34Z",
  "videos": [
+  {
+   "id": "BzeGOmgiAfk",
+   "title": "[ Mag ] Cage Fight King | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T17:00:04Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "jq",
+    "hazard"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "EynFJcR17Uk",
+   "title": "[ Ezhan ] Overclocking Skill | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T15:00:04Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "shion"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "t3sH9WUmKig",
+   "title": "[ Alphari ] A Grim Reaper | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T13:00:22Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "genji",
+    "sym"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "LhPrHwIgQG4",
+   "title": "[ Xerion ] Fearsome Fox | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T11:00:18Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
   {
    "id": "C7Vb1n1cgGE",
    "title": "[ FDGod ] Fearsome Frog | Team Peps vs All Gamers | OWCS World Finals 2026",
@@ -1420,30 +1466,6 @@ window.OWCS_POV_VODS = {
    "title": "[ KiWii ] Spatial Support | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
    "published": "2026-11-30T01:00:26Z",
    "duration": 3679
-  },
-  {
-   "id": "TBLh-vTt20g",
-   "title": "[ Grapes ] Mace Maker | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-29T23:00:35Z",
-   "duration": 3679
-  },
-  {
-   "id": "vv6VEzEsa8o",
-   "title": "[ Zeb ] Spear Sniper | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-29T21:00:26Z",
-   "duration": 3679
-  },
-  {
-   "id": "hpVpr7Nmctg",
-   "title": "[ pdk ] Sojourn in the Making | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-29T19:00:10Z",
-   "duration": 3679
-  },
-  {
-   "id": "Nk-sGC2rp8E",
-   "title": "[ Ryan ] Tracer Terror | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-29T17:00:39Z",
-   "duration": 3683
   }
  ]
 };
