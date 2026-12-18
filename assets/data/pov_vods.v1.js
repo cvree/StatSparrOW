@@ -7,8 +7,33 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-17T19:47:22Z",
+ "updated": "2026-12-18T00:46:04Z",
  "videos": [
+  {
+   "id": "2kBnm4Veb_0",
+   "title": "[ Skewed ] Crazy Kiriko | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T23:00:25Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno"
+   ],
+   "series": "xm-80425a7fd5"
+  },
+  {
+   "id": "lKFkwEYxIAQ",
+   "title": "[ Donghak ] Mauga Maniac | T1 vs Crazy Raccoon | OWCS World Finals 2026",
+   "published": "2026-12-17T21:00:09Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "jq",
+    "hazard",
+    "winston",
+    "doomfist"
+   ],
+   "series": "xm-80425a7fd5"
+  },
   {
    "id": "OZXTxZSAZR8",
    "title": "[ Zest ] Teleport Terror | T1 vs Crazy Raccoon | OWCS World Finals 2026",
@@ -1424,32 +1449,6 @@ window.OWCS_POV_VODS = {
     "tracer",
     "sym",
     "venture"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "9xLYYLbIHig",
-   "title": "[ Sley ] Mace Master | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T05:00:10Z",
-   "duration": 3779,
-   "heroes": [
-    "brig",
-    "jetcat",
-    "kiriko",
-    "wuyang",
-    "bap",
-    "doctrine"
-   ],
-   "series": "xm-7391c338c5"
-  },
-  {
-   "id": "Qwd357by5EE",
-   "title": "[ Qloud ] Teleporting Support | Varrel vs The Gatos Guappos | OWCS Asia Playoffs",
-   "published": "2026-11-29T03:00:22Z",
-   "duration": 3778,
-   "heroes": [
-    "kiriko",
-    "doctrine"
    ],
    "series": "xm-7391c338c5"
   }
