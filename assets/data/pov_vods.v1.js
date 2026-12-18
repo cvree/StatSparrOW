@@ -7,8 +7,30 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-18T17:45:34Z",
+ "updated": "2026-12-18T22:08:50Z",
  "videos": [
+  {
+   "id": "lwpm4BK8mbY",
+   "title": "[ Recall ] Kiriko King | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T21:00:26Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
+  {
+   "id": "h6xRGtYto4A",
+   "title": "[ Lengsa ] Sound off Support | Team Peps vs All Gamers | OWCS World Finals 2026",
+   "published": "2026-12-18T19:00:17Z",
+   "duration": null,
+   "heroes": [
+    "lucio",
+    "brig"
+   ],
+   "series": "xm-fb9f2ceecc"
+  },
   {
    "id": "BzeGOmgiAfk",
    "title": "[ Mag ] Cage Fight King | Team Peps vs All Gamers | OWCS World Finals 2026",
@@ -1454,18 +1476,6 @@ window.OWCS_POV_VODS = {
    "title": "[ Juvn ] Picks for Days | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
    "published": "2026-11-30T05:00:03Z",
    "duration": 3678
-  },
-  {
-   "id": "ON00Du8s5_8",
-   "title": "[ Khatch ] Reaping Souls | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T03:00:23Z",
-   "duration": 3679
-  },
-  {
-   "id": "bCLRxbCWvnw",
-   "title": "[ KiWii ] Spatial Support | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T01:00:26Z",
-   "duration": 3679
   }
  ]
 };
