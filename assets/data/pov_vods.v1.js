@@ -7,8 +7,46 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-19T12:28:20Z",
+ "updated": "2026-12-19T19:09:35Z",
  "videos": [
+  {
+   "id": "an5YU6KJiRY",
+   "title": "[ Qloud ] Mediblaster Miracle | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T17:00:19Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "XYH51dQBgz4",
+   "title": "[ Sley ] Mace Master | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T15:00:22Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "lucio",
+    "mizuki",
+    "ana",
+    "jetcat"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "ZuuQDw__-no",
+   "title": "[ KSG ] Graviton God | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T13:00:38Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "ram",
+    "sigma",
+    "winston"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
   {
    "id": "juCn3c1qlKM",
    "title": "[ TOPDRAGON ] Flyer Machine | Team Liquid vs Varrel | OWCS World Finals 2026",
@@ -1483,46 +1521,6 @@ window.OWCS_POV_VODS = {
     "kiriko",
     "juno",
     "jetcat"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "wHFALgp8Dvw",
-   "title": "[ Bliss ] The Secret MVP of the Match | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T01:13:50Z",
-   "duration": null,
-   "heroes": [
-    "lucio",
-    "jetcat",
-    "brig",
-    "doctrine"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "1bBlq8Zt-dA",
-   "title": "[ Donghak ] He is King of the Queen | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-08T22:41:33Z",
-   "duration": null,
-   "heroes": [
-    "jq",
-    "hazard",
-    "ram",
-    "mauga"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "q__fiu42SGM",
-   "title": "[ Zest ] Most Underrated Flex DPS EVER | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-08T09:27:56Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "genji",
-    "sym",
-    "tracer",
-    "pharah"
    ],
    "series": "xm-91d33204b4"
   }
