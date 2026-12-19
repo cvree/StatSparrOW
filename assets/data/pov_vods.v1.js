@@ -7,8 +7,99 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-18T22:08:50Z",
+ "updated": "2026-12-19T12:28:20Z",
  "videos": [
+  {
+   "id": "juCn3c1qlKM",
+   "title": "[ TOPDRAGON ] Flyer Machine | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T11:00:55Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "sym",
+    "mei",
+    "reaper",
+    "widow"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "krJ0sxd9UfU",
+   "title": "[ Nico ] Dynamite with Dynamite | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T09:00:13Z",
+   "duration": null,
+   "heroes": [
+    "ashe",
+    "sojourn",
+    "cass"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "PKtcTyMUu3M",
+   "title": "[ Ultraviolet ] Speed Sport | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T07:00:25Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "4ss2QB1xsA8",
+   "title": "[ KIVIS ] Inspire Power | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T05:00:38Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "kiriko",
+    "jetcat"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "s_76Q8SvVto",
+   "title": "[ Attack ] Carnage King | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T03:00:18Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "hazard",
+    "orisa",
+    "ram"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "tdjvRIuAseQ",
+   "title": "[ zeruhh ] Shimada Showdown | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-19T01:00:31Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "echo",
+    "reaper",
+    "tracer",
+    "mei"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
+  {
+   "id": "6vm039TCsmo",
+   "title": "[ Tr33 ] Sojourn Sniper | Team Liquid vs Varrel | OWCS World Finals 2026",
+   "published": "2026-12-18T23:00:01Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "emre",
+    "tracer",
+    "bastion",
+    "ashe"
+   ],
+   "series": "xm-b0f6465ec1"
+  },
   {
    "id": "lwpm4BK8mbY",
    "title": "[ Recall ] Kiriko King | Team Peps vs All Gamers | OWCS World Finals 2026",
@@ -1434,48 +1525,6 @@ window.OWCS_POV_VODS = {
     "pharah"
    ],
    "series": "xm-91d33204b4"
-  },
-  {
-   "id": "AT5YY9bKfOw",
-   "title": "[ Proud ] Grand Finals MVP and Hitscan Extraordinaire! | T1 vs ZETA DIVISION | 2026",
-   "published": "2026-12-08T06:48:32Z",
-   "duration": null
-  },
-  {
-   "id": "KvXs-9XDwbE",
-   "title": "[Co-Stream] OWCS World Finals Day 5 | Rare Stream! | Giveaways | Who Will Win It All?",
-   "published": "2026-12-06T18:24:20Z",
-   "duration": null
-  },
-  {
-   "id": "rllhBV_9444",
-   "title": "[Co-Stream] OWCS World Finals Day 5 | Rare Livestream VOD!",
-   "published": "2026-12-06T15:00:11Z",
-   "duration": null
-  },
-  {
-   "id": "LD-puijFz-A",
-   "title": "[ Wed ] Speed Ring Sprint | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T13:00:39Z",
-   "duration": 3679
-  },
-  {
-   "id": "4rdD-O2FlIk",
-   "title": "[ LCS ] Whipping into Shape | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T09:00:36Z",
-   "duration": 3679
-  },
-  {
-   "id": "G-RzUD_SlIw",
-   "title": "[ Tred ] Defying Gravity | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T07:00:34Z",
-   "duration": 3679
-  },
-  {
-   "id": "MkIvZDDrtVc",
-   "title": "[ Juvn ] Picks for Days | Fisher College vs Briar Cliff | Collegiate Grand Finals Fall 2026",
-   "published": "2026-11-30T05:00:03Z",
-   "duration": 3678
   }
  ]
 };
