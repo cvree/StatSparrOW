@@ -7,8 +7,52 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-19T19:09:35Z",
+ "updated": "2026-12-19T23:55:19Z",
  "videos": [
+  {
+   "id": "7Kf70yUXdAk",
+   "title": "[ Bernar ] Bonespur Barrier | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-19T23:00:04Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "hazard",
+    "dva"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "M-AF-83TRBo",
+   "title": "[ Knife ] Log Launcher | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-19T21:00:35Z",
+   "duration": null,
+   "heroes": [
+    "cass",
+    "freja",
+    "emre",
+    "hanzo",
+    "tracer",
+    "reaper",
+    "genji"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "WnVnNNht7qM",
+   "title": "[ Proper ] Robotic Executioner | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-19T19:00:02Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "pharah",
+    "echo",
+    "reaper",
+    "tracer",
+    "shion",
+    "sym"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "an5YU6KJiRY",
    "title": "[ Qloud ] Mediblaster Miracle | Team Liquid vs Varrel | OWCS World Finals 2026",
@@ -1482,45 +1526,6 @@ window.OWCS_POV_VODS = {
     "dva",
     "mauga",
     "doomfist"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "ieWnD96sPlk",
-   "title": "[ Knife ] Flexgod Prodigy | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T08:00:03Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "emre",
-    "hanzo",
-    "reaper"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "A3Y3BFW5tyE",
-   "title": "[ Proper ] Highest Elims in OWCS History | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T06:14:36Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "echo",
-    "sym",
-    "genji",
-    "shion"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "7SKDv4ChBa4",
-   "title": "[ Skewed ] Juno & Kiri MASTERCLASS | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T04:10:29Z",
-   "duration": null,
-   "heroes": [
-    "kiriko",
-    "juno",
-    "jetcat"
    ],
    "series": "xm-91d33204b4"
   }
