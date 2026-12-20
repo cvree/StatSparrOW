@@ -7,8 +7,47 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-19T23:55:19Z",
+ "updated": "2026-12-20T05:15:44Z",
  "videos": [
+  {
+   "id": "pOwgkAXkqAQ",
+   "title": "[ HeeSang ] Blademaster | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T05:00:37Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "reaper",
+    "sym",
+    "tracer"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "ShgyrS09h4w",
+   "title": "[ Shu ] The Doc is In | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T03:00:08Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "jwLGsc4Nrgw",
+   "title": "[ Viol2t ] Armor Pack Protection | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T01:00:28Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "juno",
+    "kiriko",
+    "moira",
+    "jetcat"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "7Kf70yUXdAk",
    "title": "[ Bernar ] Bonespur Barrier | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
@@ -1483,51 +1522,6 @@ window.OWCS_POV_VODS = {
     "reaper"
    ],
    "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "I-MfxzTFWww",
-   "title": "[ Shu ] On Another Level | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T14:00:20Z",
-   "duration": null,
-   "heroes": [
-    "kiriko",
-    "juno",
-    "doctrine",
-    "ana",
-    "moira"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "jhgNHgYwp_w",
-   "title": "[ Viol2t ] Always Limit Testing | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T12:00:13Z",
-   "duration": null,
-   "heroes": [
-    "kiriko",
-    "brig",
-    "juno",
-    "jetcat",
-    "ana",
-    "lucio"
-   ],
-   "series": "xm-91d33204b4"
-  },
-  {
-   "id": "Bsx11jfigP8",
-   "title": "[ Bernar ] Forever My Goat | T1 vs ZETA DIVISION | Grand Finals | World Finals 2026",
-   "published": "2026-12-09T10:00:18Z",
-   "duration": null,
-   "heroes": [
-    "jq",
-    "orisa",
-    "zarya",
-    "hazard",
-    "dva",
-    "mauga",
-    "doomfist"
-   ],
-   "series": "xm-91d33204b4"
   }
  ]
 };
