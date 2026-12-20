@@ -1,89 +1,89 @@
 {
  "format": "gsheet-raw.v2",
- "importedAt": "2026-12-20T12:53:00+00:00",
+ "importedAt": "2026-12-20T21:56:05+00:00",
  "package": {
-  "bytes": 56860695,
+  "bytes": 56858721,
   "largestMembers": [
    {
-    "bytes": 4048863,
+    "bytes": 4048887,
     "path": "xl/worksheets/sheet8.xml"
    },
    {
-    "bytes": 4047531,
+    "bytes": 4047526,
     "path": "xl/worksheets/sheet7.xml"
    },
    {
-    "bytes": 3995309,
+    "bytes": 3995269,
     "path": "xl/worksheets/sheet6.xml"
    },
    {
-    "bytes": 3487334,
+    "bytes": 3487000,
     "path": "xl/drawings/drawing8.xml"
    },
    {
-    "bytes": 3401480,
+    "bytes": 3401129,
     "path": "xl/drawings/drawing7.xml"
    },
    {
-    "bytes": 3229273,
+    "bytes": 3228884,
     "path": "xl/drawings/drawing6.xml"
    },
    {
-    "bytes": 2825123,
+    "bytes": 2867645,
     "path": "xl/worksheets/sheet11.xml"
    },
    {
-    "bytes": 2789950,
+    "bytes": 2789938,
     "path": "xl/worksheets/sheet9.xml"
    }
   ],
   "mediaBytes": 48989334,
   "mediaFiles": 236,
   "members": 412,
-  "uncompressedBytes": 147981523,
+  "uncompressedBytes": 148019996,
   "worksheetXml": [
    {
-    "bytes": 4048863,
+    "bytes": 4048887,
     "path": "xl/worksheets/sheet8.xml"
    },
    {
-    "bytes": 4047531,
+    "bytes": 4047526,
     "path": "xl/worksheets/sheet7.xml"
    },
    {
-    "bytes": 3995309,
+    "bytes": 3995269,
     "path": "xl/worksheets/sheet6.xml"
    },
    {
-    "bytes": 2825123,
+    "bytes": 2867645,
     "path": "xl/worksheets/sheet11.xml"
    },
    {
-    "bytes": 2789950,
+    "bytes": 2789938,
     "path": "xl/worksheets/sheet9.xml"
    },
    {
-    "bytes": 2764749,
+    "bytes": 2764527,
     "path": "xl/worksheets/sheet10.xml"
    },
    {
-    "bytes": 2509826,
+    "bytes": 2509904,
     "path": "xl/worksheets/sheet5.xml"
    },
    {
-    "bytes": 2483454,
+    "bytes": 2483514,
     "path": "xl/worksheets/sheet3.xml"
    },
    {
-    "bytes": 2471037,
+    "bytes": 2471080,
     "path": "xl/worksheets/sheet4.xml"
    },
    {
-    "bytes": 2173150,
+    "bytes": 2173152,
     "path": "xl/worksheets/sheet24.xml"
    },
    {
-    "bytes": 1706832,
+    "bytes": 1706834,
     "path": "xl/worksheets/sheet25.xml"
    },
    {
@@ -99,7 +99,7 @@
     "path": "xl/worksheets/sheet16.xml"
    },
    {
-    "bytes": 1632250,
+    "bytes": 1632238,
     "path": "xl/worksheets/sheet15.xml"
    },
    {
@@ -107,11 +107,11 @@
     "path": "xl/worksheets/sheet13.xml"
    },
    {
-    "bytes": 1626003,
+    "bytes": 1625991,
     "path": "xl/worksheets/sheet12.xml"
    },
    {
-    "bytes": 1537340,
+    "bytes": 1537384,
     "path": "xl/worksheets/sheet22.xml"
    },
    {
@@ -119,7 +119,7 @@
     "path": "xl/worksheets/sheet19.xml"
    },
    {
-    "bytes": 1477509,
+    "bytes": 1477503,
     "path": "xl/worksheets/sheet18.xml"
    },
    {
@@ -127,23 +127,23 @@
     "path": "xl/worksheets/sheet20.xml"
    },
    {
-    "bytes": 1393817,
+    "bytes": 1393821,
     "path": "xl/worksheets/sheet21.xml"
    },
    {
-    "bytes": 1077651,
+    "bytes": 1077652,
     "path": "xl/worksheets/sheet23.xml"
    },
    {
-    "bytes": 851392,
+    "bytes": 851384,
     "path": "xl/worksheets/sheet2.xml"
    },
    {
-    "bytes": 721614,
+    "bytes": 721883,
     "path": "xl/worksheets/sheet40.xml"
    },
    {
-    "bytes": 502469,
+    "bytes": 502480,
     "path": "xl/worksheets/sheet39.xml"
    },
    {
@@ -163,7 +163,7 @@
     "path": "xl/worksheets/sheet28.xml"
    },
    {
-    "bytes": 108091,
+    "bytes": 108083,
     "path": "xl/worksheets/sheet30.xml"
    },
    {
@@ -183,11 +183,11 @@
     "path": "xl/worksheets/sheet34.xml"
    },
    {
-    "bytes": 63155,
+    "bytes": 63154,
     "path": "xl/worksheets/sheet42.xml"
    },
    {
-    "bytes": 27058,
+    "bytes": 27057,
     "path": "xl/worksheets/sheet35.xml"
    },
    {
@@ -205,7 +205,7 @@
   ]
  },
  "parserVersion": "gsheet-parser-2",
- "sha256": "6d481ced84cc555f579480ef513999432e63342e3f9ea5eee2a3296e8e69b241",
+ "sha256": "3311e030599ffd06c17d337ec7227dc8833ae560b7c293482034923927523ee7",
  "sheets": [
   {
    "bytes": 1631,
