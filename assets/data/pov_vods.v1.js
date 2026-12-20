@@ -7,8 +7,52 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-20T05:15:44Z",
+ "updated": "2026-12-20T12:34:52Z",
  "videos": [
+  {
+   "id": "qWeKLIPhMOI",
+   "title": "[ Vigilante ] Spear of Doctrine | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T11:00:24Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno",
+    "doctrine",
+    "jetcat",
+    "moira"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "MyBamPgOqz8",
+   "title": "[ Junbin ] Leaps for Leverage | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T09:00:14Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "jq",
+    "doomfist",
+    "mauga"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "8lSy12DUx84",
+   "title": "[ Stalk3r ] Biker Boss | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T07:00:34Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "sojourn",
+    "pharah",
+    "hanzo",
+    "freja",
+    "shion",
+    "genji",
+    "sym"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "pOwgkAXkqAQ",
    "title": "[ HeeSang ] Blademaster | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
@@ -1476,50 +1520,6 @@ window.OWCS_POV_VODS = {
     "juno",
     "jetcat",
     "kiriko"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "orJaUxseh1o",
-   "title": "[ Kellan ] Tesla Takedown | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T03:00:04Z",
-   "duration": null,
-   "heroes": [
-    "winston",
-    "jq",
-    "mauga",
-    "orisa"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "e2i7sR1VDw0",
-   "title": "[ Kronik ] Dynamite Dynamo | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T01:00:00Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "ashe",
-    "widow",
-    "sym",
-    "shion"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "qsTJNe7z4Fg",
-   "title": "[ Seonjun ] He's the Next Proper | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-09T22:52:12Z",
-   "duration": null,
-   "heroes": [
-    "genji",
-    "sym",
-    "tracer",
-    "pharah",
-    "hanzo",
-    "echo",
-    "widow",
-    "reaper"
    ],
    "series": "xm-3d1017ae93"
   }
