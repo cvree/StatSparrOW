@@ -7,8 +7,61 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-20T12:34:52Z",
+ "updated": "2026-12-20T19:23:51Z",
  "videos": [
+  {
+   "id": "s2gW5vlcgzE",
+   "title": "[ Donghak ] Taking Command | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-20T19:00:24Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "rein",
+    "winston",
+    "mauga"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "f5fwqIhrou0",
+   "title": "[ Zest ] Dire Trigger Terror | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-20T17:00:11Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "reaper",
+    "sym",
+    "tracer",
+    "echo"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "gWc0luX3dv4",
+   "title": "[ Proud ] Sojourn Superhero | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-20T15:00:38Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "hanzo",
+    "shion"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "hS2hwBRtTFk",
+   "title": "[ CH0R0NG ] Shield Bash Buster | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-20T13:00:28Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "ana",
+    "sombra",
+    "jetcat",
+    "lucio"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "qWeKLIPhMOI",
    "title": "[ Vigilante ] Spear of Doctrine | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
@@ -1463,63 +1516,6 @@ window.OWCS_POV_VODS = {
     "winston",
     "jq",
     "hazard"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "QxxsO4qpIRg",
-   "title": "[ Stalk3r ] Dragonblade Destroyer | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T11:00:25Z",
-   "duration": null,
-   "heroes": [
-    "genji",
-    "sojourn",
-    "ashe",
-    "sym",
-    "echo",
-    "hanzo"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "dbHMree2J8U",
-   "title": "[ HeeSang ] Wraith Ringer | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T09:00:31Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "genji",
-    "venture",
-    "tracer",
-    "vendetta",
-    "echo",
-    "sym"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "d01Khw1pmPo",
-   "title": "[ Cjay ] Ofuda Fury | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T07:00:21Z",
-   "duration": null,
-   "heroes": [
-    "kiriko",
-    "brig",
-    "juno"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "pvOdhNqzDgg",
-   "title": "[ Lukemino ] Infused Performance | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T05:00:37Z",
-   "duration": null,
-   "heroes": [
-    "lucio",
-    "doctrine",
-    "juno",
-    "jetcat",
-    "kiriko"
    ],
    "series": "xm-3d1017ae93"
   }
