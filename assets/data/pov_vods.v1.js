@@ -7,8 +7,33 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-20T19:23:51Z",
+ "updated": "2026-12-21T00:29:17Z",
  "videos": [
+  {
+   "id": "lZYAKwCx66A",
+   "title": "[ Bliss ] Brigitte Bliss | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-20T23:00:37Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "lucio",
+    "kiriko",
+    "jetcat"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "OpQko5uPsEk",
+   "title": "[ Skewed ] Martian Medicine | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-20T21:00:13Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "kiriko",
+    "zen"
+   ],
+   "series": "xm-eca663c8df"
+  },
   {
    "id": "s2gW5vlcgzE",
    "title": "[ Donghak ] Taking Command | T1 vs Weibo Gaming | OWCS World Finals 2026",
@@ -1493,29 +1518,6 @@ window.OWCS_POV_VODS = {
     "juno",
     "doctrine",
     "kiriko"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "03xnaW_HBwI",
-   "title": "[ MAX ] Carnage Creator | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T15:00:12Z",
-   "duration": null,
-   "heroes": [
-    "jq"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "zRWOrFKx32c",
-   "title": "[ Junbin ] Monkey Business | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T13:00:09Z",
-   "duration": null,
-   "heroes": [
-    "rein",
-    "winston",
-    "jq",
-    "hazard"
    ],
    "series": "xm-3d1017ae93"
   }
