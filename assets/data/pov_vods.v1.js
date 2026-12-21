@@ -7,8 +7,93 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-21T10:50:25Z",
+ "updated": "2026-12-21T21:09:14Z",
  "videos": [
+  {
+   "id": "QPzXyMPlhxY",
+   "title": "[ CH0R0NG ] Brigitte Bouncer | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T21:00:32Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "ana",
+    "sombra",
+    "jetcat",
+    "lucio"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "_KzeLpFIzKk",
+   "title": "[ Vigilante ] Space Support | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T19:00:34Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno",
+    "doctrine",
+    "jetcat",
+    "moira"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "aS3vwUpWYFg",
+   "title": "[ Junbin ] Hazard Warning | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T17:00:10Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "jq",
+    "doomfist",
+    "mauga"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "IC3aW_OZYwI",
+   "title": "[ Stalk3r ] Superior Sojourn | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T15:00:04Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "sojourn",
+    "pharah",
+    "hanzo",
+    "freja",
+    "shion",
+    "genji",
+    "sym"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "aY3fSfxuJF8",
+   "title": "[ HeeSang ] Shotgun Steamroller | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T13:00:39Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "reaper",
+    "sym",
+    "tracer"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "6mOrpENnhpQ",
+   "title": "[ Maka ] Speed is the Key | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T11:00:25Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "zen",
+    "lucio",
+    "jetcat"
+   ],
+   "series": "xm-eca663c8df"
+  },
   {
    "id": "74hDJsoEckU",
    "title": "[ LeeSooMin ] Mace Master | T1 vs Weibo Gaming | OWCS World Finals 2026",
@@ -1449,74 +1534,6 @@ window.OWCS_POV_VODS = {
     "sym"
    ],
    "series": "xm-9d70776ab0"
-  },
-  {
-   "id": "PDe1Ir7t2mM",
-   "title": "[ Willys ] The Original Hazard | Spacestation vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-11T13:00:18Z",
-   "duration": null,
-   "heroes": [
-    "hazard",
-    "dva"
-   ],
-   "series": "xm-9d70776ab0"
-  },
-  {
-   "id": "fM38yJeiAxA",
-   "title": "[ Knife ] Disrupting  | Zeta Division vs All Gamers | OWCS World Finals 2026",
-   "published": "2026-12-11T11:00:04Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "genji"
-   ],
-   "series": "xm-71c240bf9c"
-  },
-  {
-   "id": "2kMdY0p4RnA",
-   "title": "[ Shu ] Spatial Support | Zeta Division vs All Gamers | OWCS World Finals 2026",
-   "published": "2026-12-11T09:00:16Z",
-   "duration": null,
-   "heroes": [
-    "juno"
-   ],
-   "series": "xm-71c240bf9c"
-  },
-  {
-   "id": "OVqMBVVXBW4",
-   "title": "[ TOPDRAGON ] Copy King | Crazy Raccoon vs Varrel | OWCS World Finals 2026",
-   "published": "2026-12-11T07:00:13Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym",
-    "echo"
-   ],
-   "series": "xm-a1e6d15fb7"
-  },
-  {
-   "id": "gG0d2xzeTBY",
-   "title": "[ HeeSang ] Flank FIghter | Crazy Raccoon vs Varrel | OWCS World Finals 2026",
-   "published": "2026-12-11T05:00:01Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym",
-    "reaper"
-   ],
-   "series": "xm-a1e6d15fb7"
-  },
-  {
-   "id": "7Lq87M37wwU",
-   "title": "[ zeruhh ] Shuriken Sniper | Team Liquid vs TSM | OWCS World Finals 2026",
-   "published": "2026-12-11T03:00:14Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym",
-    "genji"
-   ],
-   "series": "xm-d5d7ffc3da"
   }
  ]
 };
