@@ -7,8 +7,68 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-21T00:29:17Z",
+ "updated": "2026-12-21T10:50:25Z",
  "videos": [
+  {
+   "id": "74hDJsoEckU",
+   "title": "[ LeeSooMin ] Mace Master | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T09:00:35Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "ana",
+    "kiriko"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "LFjRMVsfdtk",
+   "title": "[ Sunzo ] Gravity Master | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T07:00:00Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "zarya"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "u_r3aRI9-90",
+   "title": "[ Guxue ] Junker Joyride | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T05:00:17Z",
+   "duration": null,
+   "heroes": [
+    "jq"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "IN7dvptLBrc",
+   "title": "[ Shy ] Disruption Dynamo | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T03:00:05Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "sym",
+    "reaper"
+   ],
+   "series": "xm-eca663c8df"
+  },
+  {
+   "id": "vH3uizkcIeA",
+   "title": "[ Leave ] Leave them in the Dust | T1 vs Weibo Gaming | OWCS World Finals 2026",
+   "published": "2026-12-21T01:00:02Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "sym",
+    "genji",
+    "pharah",
+    "hanzo",
+    "shion"
+   ],
+   "series": "xm-eca663c8df"
+  },
   {
    "id": "lZYAKwCx66A",
    "title": "[ Bliss ] Brigitte Bliss | T1 vs Weibo Gaming | OWCS World Finals 2026",
@@ -1457,69 +1517,6 @@ window.OWCS_POV_VODS = {
     "genji"
    ],
    "series": "xm-d5d7ffc3da"
-  },
-  {
-   "id": "5yUuGzl83_o",
-   "title": "[ KIVIS ] Inspiring Support | Team Liquid vs TSM | OWCS World Finals 2026",
-   "published": "2026-12-11T01:00:19Z",
-   "duration": null,
-   "heroes": [
-    "brig"
-   ],
-   "series": "xm-d5d7ffc3da"
-  },
-  {
-   "id": "sYtXo4AzU6k",
-   "title": "[ MAG ] Wound Warrior | Zeta Division vs All Gamers | OWCS World Finals 2026",
-   "published": "2026-12-10T23:00:29Z",
-   "duration": null,
-   "heroes": [
-    "hazard",
-    "jq",
-    "mauga",
-    "rein"
-   ],
-   "series": "xm-71c240bf9c"
-  },
-  {
-   "id": "jHrIPxBK65Y",
-   "title": "[ Alphari ] Sticky Bomb Stuperstar | Zeta Division vs All Gamers | OWCS World Finals 2026",
-   "published": "2026-12-10T21:00:01Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "echo",
-    "reaper",
-    "genji",
-    "sym"
-   ],
-   "series": "xm-71c240bf9c"
-  },
-  {
-   "id": "kgMO4O9QxS0",
-   "title": "[ CH0R0NG ] Armor Pack Provider | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T19:00:16Z",
-   "duration": null,
-   "heroes": [
-    "brig",
-    "lucio",
-    "lw",
-    "mercy",
-    "juno"
-   ],
-   "series": "xm-3d1017ae93"
-  },
-  {
-   "id": "xE6z4bq8nsA",
-   "title": "[ Vigilante ] Torpedo Takedown | Dallas Fuel vs Crazy Raccoon | OWCS World Finals 2026",
-   "published": "2026-12-10T17:00:22Z",
-   "duration": null,
-   "heroes": [
-    "juno",
-    "doctrine",
-    "kiriko"
-   ],
-   "series": "xm-3d1017ae93"
   }
  ]
 };
