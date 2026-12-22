@@ -7,8 +7,72 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-22T10:27:09Z",
+ "updated": "2026-12-22T19:26:09Z",
  "videos": [
+  {
+   "id": "cDJKOhfZ188",
+   "title": "[ Leave ] Shotgun Showdown | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T19:00:22Z",
+   "duration": null,
+   "heroes": [
+    "reaper",
+    "genji",
+    "sym",
+    "echo",
+    "tracer"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "SdrOTBIVm7M",
+   "title": "[ Lukemino ] Victory Doctrine | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T17:00:17Z",
+   "duration": null,
+   "heroes": [
+    "doctrine",
+    "lucio"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "oGApqzuE9jw",
+   "title": "[ Cjay ] Kitsune Killer | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T15:00:00Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "brig"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "MuWyXFQEE1k",
+   "title": "[ Kellan ] Electric Executor | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T13:00:14Z",
+   "duration": null,
+   "heroes": [
+    "winston",
+    "jq",
+    "mauga",
+    "ram",
+    "hazard"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "noBcxEBKZMA",
+   "title": "[ SeonJun ] Genji God | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T11:00:10Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "reaper",
+    "sym",
+    "tracer",
+    "echo"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
   {
    "id": "pzmBFzEZmMQ",
    "title": "[ Kronik ] Super Sojourn | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
@@ -1478,71 +1542,6 @@ window.OWCS_POV_VODS = {
     "shion"
    ],
    "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "syf995R2ejE",
-   "title": "[ Simple ] Kunai Sniper | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T11:00:09Z",
-   "duration": null,
-   "heroes": [
-    "ana",
-    "kiriko",
-    "doctrine",
-    "wuyang",
-    "juno"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "AlOJs_Ctt5o",
-   "title": "[ FunnyAstro ] The Doc is In | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T09:00:08Z",
-   "duration": null,
-   "heroes": [
-    "jetcat",
-    "doctrine",
-    "juno",
-    "lucio"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "jWCzoYSzoaM",
-   "title": "[ TVNT ] Gravity Defying Performance | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T07:00:38Z",
-   "duration": null,
-   "heroes": [
-    "zarya",
-    "dva",
-    "mauga",
-    "ram",
-    "ball"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "EQAegdsOCmc",
-   "title": "[ JaeWoo ] Sticking Like Glue | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T05:00:19Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym",
-    "hanzo"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "1lCSv6DZmwg",
-   "title": "[ Quartz ] Power Slide Prowess | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T03:00:07Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "bastion",
-    "shion"
-   ],
-   "series": "xm-b173f0b50f"
   }
  ]
 };
