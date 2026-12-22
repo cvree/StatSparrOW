@@ -7,8 +7,40 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-21T21:09:14Z",
+ "updated": "2026-12-22T02:44:15Z",
  "videos": [
+  {
+   "id": "uinNgvCWsic",
+   "title": "[ Knife ] Emre Elite | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-22T01:00:35Z",
+   "duration": null,
+   "heroes": [
+    "cass",
+    "freja",
+    "emre",
+    "hanzo",
+    "tracer",
+    "reaper",
+    "genji"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "pJndo-1DS-g",
+   "title": "[ Proper ] Swing King | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-21T23:00:04Z",
+   "duration": null,
+   "heroes": [
+    "genji",
+    "pharah",
+    "echo",
+    "reaper",
+    "tracer",
+    "shion",
+    "sym"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "QPzXyMPlhxY",
    "title": "[ CH0R0NG ] Brigitte Bouncer | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
@@ -1511,29 +1543,6 @@ window.OWCS_POV_VODS = {
     "widow"
    ],
    "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "pigIYNhT77Q",
-   "title": "[ Sugarfree ] 10 Years of Pro OW | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-11T17:00:38Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym",
-    "echo"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "Fh3z3f6u6Y0",
-   "title": "[ Rav ] Pulse Peppering | Spacestation vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-11T15:00:39Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "sym"
-   ],
-   "series": "xm-9d70776ab0"
   }
  ]
 };
