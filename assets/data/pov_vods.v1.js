@@ -7,8 +7,60 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-22T02:44:15Z",
+ "updated": "2026-12-22T10:27:09Z",
  "videos": [
+  {
+   "id": "pzmBFzEZmMQ",
+   "title": "[ Kronik ] Super Sojourn | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T09:00:03Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "ashe",
+    "sym",
+    "freja",
+    "widow"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "t5D8rW-IUq0",
+   "title": "[ Shu ] Kunai Killer | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-22T07:00:26Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "PYyLI2Vz2Aw",
+   "title": "[ Viol2t ] Cat King Strikes Again | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-22T05:00:12Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "juno",
+    "kiriko",
+    "moira",
+    "jetcat"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
+  {
+   "id": "pFv615Pw7Tg",
+   "title": "[ Bernar ] Junker Justice | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-22T03:00:01Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "hazard",
+    "dva"
+   ],
+   "series": "xm-ed3e21bd23"
+  },
   {
    "id": "uinNgvCWsic",
    "title": "[ Knife ] Emre Elite | Crazy Raccoon vs Zeta Division | OWCS World Finals 2026",
@@ -1489,58 +1541,6 @@ window.OWCS_POV_VODS = {
     "sojourn",
     "bastion",
     "shion"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "W6zn0J-XjeY",
-   "title": "[ Galaa ] Speed Ring Spoiler | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-12T01:00:38Z",
-   "duration": null,
-   "heroes": [
-    "juno",
-    "doctrine",
-    "kiriko"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "F96J92axCvE",
-   "title": "[ Admiral ] Brigitte Masterclass | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-11T23:00:00Z",
-   "duration": null,
-   "heroes": [
-    "brig",
-    "jetcat"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "tjKJC2vPR7g",
-   "title": "[ Hawk ] Taking Down the Titans | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-11T21:00:13Z",
-   "duration": null,
-   "heroes": [
-    "dva",
-    "hazard",
-    "zarya",
-    "orisa",
-    "mauga"
-   ],
-   "series": "xm-b173f0b50f"
-  },
-  {
-   "id": "iCHeFVD7-Gk",
-   "title": "[ Lethal ] Shotgun Showdown | Twisted Minds vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-11T19:00:20Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "ashe",
-    "bastion",
-    "cass",
-    "sojourn",
-    "widow"
    ],
    "series": "xm-b173f0b50f"
   }
