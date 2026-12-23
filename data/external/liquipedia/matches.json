@@ -1,6 +1,6 @@
 {
  "_readme": "Written by pipeline/liquipedia_schedule.py from Liquipedia (CC BY-SA 3.0). Do not hand-edit; put corrections in config/schedule.json `matches`.",
- "fetchedAt": "2026-12-16T14:35:22+00:00",
+ "fetchedAt": "2026-12-23T20:46:25+00:00",
  "matches": [
   {
    "bestOf": 3,
@@ -16153,7 +16153,7 @@
   {
    "event": "korea/stage-2",
    "matches": 15,
-   "revid": 1156287,
+   "revid": 1161567,
    "title": "Overwatch Champions Series/2026/Asia/Stage 2/Korea"
   },
   {
