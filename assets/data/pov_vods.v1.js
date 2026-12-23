@@ -7,8 +7,63 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-23T10:23:25Z",
+ "updated": "2026-12-23T19:06:28Z",
  "videos": [
+  {
+   "id": "lSmNhkrdOCA",
+   "title": "[ Tr33 ] Emre Eliminator | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T17:00:23Z",
+   "duration": null,
+   "heroes": [
+    "ashe",
+    "emre",
+    "sojourn",
+    "sym",
+    "freja"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "zaopBvlFT_U",
+   "title": "[ Shu ] Medical Marvel | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T15:00:18Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "kiriko",
+    "ana",
+    "mizuki"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "L9fnoRHLMc0",
+   "title": "[ Viol2t ] Armor Assitance | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T13:00:12Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "jetcat",
+    "kiriko",
+    "lucio"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "raQ8qC8LitE",
+   "title": "[ Bernar ] Matrix Master | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T11:00:01Z",
+   "duration": null,
+   "heroes": [
+    "mauga",
+    "zarya",
+    "jq",
+    "dva",
+    "hazard"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
   {
    "id": "pVpUbta_yPQ",
    "title": "[ Knife ] Victory Protocol | Zeta Division vs Team Liquid | OWCS World Finals 2026",
@@ -1513,53 +1568,6 @@ window.OWCS_POV_VODS = {
     "juno",
     "lucio",
     "kiriko"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "AQo6WM9NgOM",
-   "title": "[ FDGod ] Bash Brigade | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T09:00:34Z",
-   "duration": null,
-   "heroes": [
-    "brig",
-    "jetcat",
-    "lucio",
-    "mizuki"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "bOl20BXWqz8",
-   "title": "[ KroxZ ] Wound Warrior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T07:00:45Z",
-   "duration": null,
-   "heroes": [
-    "jq",
-    "doomfist"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "zT1gHMhzZYk",
-   "title": "[ Rav ] Grimm Warrior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T05:00:10Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "tracer",
-    "sym"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "G_ZpzGImPOg",
-   "title": "[ Willys ] Hazards Everywhere | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T03:00:29Z",
-   "duration": null,
-   "heroes": [
-    "hazard",
-    "mauga"
    ],
    "series": "xm-76e85b9bef"
   }
