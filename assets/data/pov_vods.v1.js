@@ -7,8 +7,65 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-23T01:28:00Z",
+ "updated": "2026-12-23T10:23:25Z",
  "videos": [
+  {
+   "id": "pVpUbta_yPQ",
+   "title": "[ Knife ] Victory Protocol | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T09:00:38Z",
+   "duration": null,
+   "heroes": [
+    "emre",
+    "ashe",
+    "sym",
+    "tracer",
+    "widow"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "0xg_5tpZa3Q",
+   "title": "[ Proper ] Reaping Victory | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T07:00:27Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "pharah",
+    "sym",
+    "reaper",
+    "tracer",
+    "genji"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "PUL-9XZuc84",
+   "title": "[ Maka ] Deliverance of Destruction | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-23T05:00:07Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine",
+    "lucio",
+    "wuyang",
+    "kiriko"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "Qgtln1AKbms",
+   "title": "[ LeeSooMin ] Brigitte Bunker | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-23T03:00:29Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "jetcat",
+    "kiriko",
+    "ana",
+    "lucio"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
   {
    "id": "7RPFXZnj-Os",
    "title": "[ Sunzo ] King of Queen | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
@@ -1503,48 +1560,6 @@ window.OWCS_POV_VODS = {
    "heroes": [
     "hazard",
     "mauga"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "siTkRwwPAG0",
-   "title": "[ Xzodyal ] Rail Gun Sniper | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T01:00:13Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "sym",
-    "tracer"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "lyGk9gOQDVQ",
-   "title": "[ Maka ] Space Savior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T23:00:17Z",
-   "duration": null,
-   "heroes": [
-    "juno"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "wjfb2TrPCLI",
-   "title": "[ LeeSooMin ] Mace Master | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T21:00:29Z",
-   "duration": null,
-   "heroes": [
-    "brig"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "wK3hK99Lf7I",
-   "title": "[ Sunzo ] Spiky Protection | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T19:00:26Z",
-   "duration": null,
-   "heroes": [
-    "hazard"
    ],
    "series": "xm-76e85b9bef"
   }
