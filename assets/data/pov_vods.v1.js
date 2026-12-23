@@ -7,8 +7,47 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-22T19:26:09Z",
+ "updated": "2026-12-23T01:28:00Z",
  "videos": [
+  {
+   "id": "7RPFXZnj-Os",
+   "title": "[ Sunzo ] King of Queen | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-23T01:00:24Z",
+   "duration": null,
+   "heroes": [
+    "orisa",
+    "hazard",
+    "mauga",
+    "jq"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "aBX9HXGYXlg",
+   "title": "[ Guxue ] Primal Blade Bunker | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T23:00:32Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "winston"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
+  {
+   "id": "2Gk-pQCIFys",
+   "title": "[ Shy ] Disruption Detector | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
+   "published": "2026-12-22T21:00:01Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "reaper",
+    "sym",
+    "ashe",
+    "cass",
+    "widow"
+   ],
+   "series": "xm-ff555ed0cd"
+  },
   {
    "id": "cDJKOhfZ188",
    "title": "[ Leave ] Shotgun Showdown | Weibo Gaming vs Dallas Fuel | OWCS World Finals 2026",
@@ -1506,40 +1545,6 @@ window.OWCS_POV_VODS = {
    "duration": null,
    "heroes": [
     "hazard"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "kTpLbcVG19A",
-   "title": "[ Guxue ] Magnetic Master | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T17:00:15Z",
-   "duration": null,
-   "heroes": [
-    "jq",
-    "mauga"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "-V9u_7swzsE",
-   "title": "[ Shy ] Disruption Dynamo | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T15:00:23Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "reaper"
-   ],
-   "series": "xm-76e85b9bef"
-  },
-  {
-   "id": "eiCK2IHWCSg",
-   "title": "[ Leave ] Shotgun Savior | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-12T13:00:28Z",
-   "duration": null,
-   "heroes": [
-    "reaper",
-    "sym",
-    "shion"
    ],
    "series": "xm-76e85b9bef"
   }
