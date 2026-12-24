@@ -93,15 +93,34 @@ def letters(_cache={}) -> dict:
     return _cache
 
 
+def colour(z) -> str | None:
+    """'blue', 'orange' or None: which team colour fills a zone."""
+    hsv = cv2.cvtColor(z, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    vivid = (hsv[:, 1] > 130) & (hsv[:, 2] > 90)
+    blue = float((vivid & (hsv[:, 0] > 90) & (hsv[:, 0] < 118)).mean())
+    orange = float((vivid & (hsv[:, 0] > 5) & (hsv[:, 0] < 22)).mean())
+    if max(blue, orange) < 0.12 or min(blue, orange) > 0.6 * max(blue, orange):
+        return None
+    return "blue" if blue > orange else "orange"
+
+
+def read_left(img) -> str | None:
+    """The colour of the left team. Broadcasts keep a team on its side of
+    the screen and swap the colours instead."""
+    seen = [colour(crop(img, (x - 33, 78, 30, 22))) for x in SLOT_X["a"]]
+    b, o = seen.count("blue"), seen.count("orange")
+    return "blue" if b > o else "orange" if o > b else None
+
+
 def read_owner(img) -> str | None:
-    """Who holds the point: 'a' (blue disc), 'b' (orange), None (white)."""
+    """The colour of the point's disc: 'blue', 'orange', None (white)."""
     hsv = cv2.cvtColor(crop(img, POINT), cv2.COLOR_BGR2HSV).reshape(-1, 3)
     vivid = hsv[(hsv[:, 1] > 150) & (hsv[:, 2] > 150)]
     if len(vivid) < 0.25 * len(hsv):
         return None
     blue = np.mean((vivid[:, 0] > 90) & (vivid[:, 0] < 115))
     orange = np.mean((vivid[:, 0] > 5) & (vivid[:, 0] < 22))
-    return "a" if blue > 0.7 else "b" if orange > 0.7 else None
+    return "blue" if blue > 0.7 else "orange" if orange > 0.7 else None
 
 
 def read_dead(img) -> dict:
@@ -120,7 +139,10 @@ def read_dead(img) -> dict:
 
 
 def read(img, text: bool = True) -> dict:
-    d = {"dead": read_dead(img), "owner": read_owner(img)}
+    left = read_left(img)
+    side = {left: "a", {"blue": "orange", "orange": "blue"}.get(left): "b"} if left else {}
+    d = {"dead": read_dead(img), "left": left, "owner": side.get(read_owner(img)),
+         "watched": side.get(read_watched(img))}
     if text:
         d.update(pct=[read_percent(img, "a"), read_percent(img, "b")],
                  rounds=[read_rounds(img, "a"), read_rounds(img, "b")], point=read_point(img))
@@ -128,15 +150,17 @@ def read(img, text: bool = True) -> dict:
 
 
 def read_watched(img) -> str | None:
-    """Which team the player on screen is on: the colour of the team bar on
-    their plate, bottom left."""
-    hsv = cv2.cvtColor(img[655:690, 112:285], cv2.COLOR_BGR2HSV)
-    vivid = (hsv[..., 1] > 130) & (hsv[..., 2] > 120)
-    blue = float((vivid & (hsv[..., 0] > 90) & (hsv[..., 0] < 118)).mean())
-    orange = float((vivid & (hsv[..., 0] > 5) & (hsv[..., 0] < 22)).mean())
-    if max(blue, orange) < 0.12 or min(blue, orange) > 0.6 * max(blue, orange):
-        return None
-    return "a" if blue > orange else "b"
+    """The colour of the team bar on the watched player's plate, bottom
+    left. None for a free camera."""
+    return colour(img[655:690, 112:285])
+
+
+def strips(items, path: str) -> None:
+    """The score bar of a few frames, full size, to check readings by eye."""
+    rows = [np.hstack([crop(cv2.imread(p), (500, 60, 280, 50)) for _, p in items[i:i + 5]])
+            for i in range(0, len(items) - 4, 5)]
+    if rows:
+        cv2.imwrite(path, np.vstack(rows))
 
 
 def main(argv=None) -> int:
@@ -155,6 +179,7 @@ def main(argv=None) -> int:
         video, s, e = win.split(":")
         kept = rec.live(rec.fetch(video, float(s), float(e), a.step, a.cache), layout)
         rec.sheet(kept[::max(1, len(kept) // 48)][:48], f"{a.out}/sheet-{k}.jpg")
+        strips(kept[::max(1, len(kept) // 40)][:40], f"{a.out}/strips-{k}.png")
         with ProcessPoolExecutor() as pool, open(f"{a.out}/hud-{k}.jsonl", "w") as f:
             for row in pool.map(_row, kept, chunksize=16):
                 f.write(json.dumps(row) + "\n")
@@ -169,7 +194,7 @@ def _row(item) -> dict:
         img = cv2.resize(img, (1280, 720), interpolation=cv2.INTER_AREA)
     d = read(img)
     d["dead"] = {s: "".join("X" if x else "." for x in v) for s, v in d["dead"].items()}
-    return {"t": t, **d, "watched": read_watched(img)}
+    return {"t": t, **d}
 
 
 if __name__ == "__main__":

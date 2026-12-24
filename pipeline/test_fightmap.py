@@ -38,9 +38,11 @@ def real_frames():
         img = cv2.imread(os.path.join(FRAMES, f"frame_{n}.jpg"))
         dead = {s: "".join("X" if x else "." for x in v) for s, v in hud.read_dead(img).items()}
         check(f"{n} dead", (dead["a"], dead["b"]), (a, b))
-        check(f"{n} owner", hud.read_owner(img), owner)
+        r = hud.read(img, text=False)
+        check(f"{n} left", r["left"], "blue")
+        check(f"{n} owner", r["owner"], owner)
         check(f"{n} point", hud.read_point(img), point)
-        check(f"{n} watched", hud.read_watched(img), "b")
+        check(f"{n} watched", r["watched"], "b")
 
 
 def timeline(seconds, dead=(), owner=lambda t: None, pct=lambda t: (0, 0), point=lambda t: "A"):
