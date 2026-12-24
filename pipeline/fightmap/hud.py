@@ -178,7 +178,7 @@ def main(argv=None) -> int:
     layout = json.load(open(a.layout, encoding="utf-8"))
     for k, win in enumerate(a.windows.split(",")):
         video, s, e = win.split(":")
-        kept = rec.live(rec.fetch(video, float(s), float(e), a.step, a.cache), layout)
+        kept = rec.live(rec.fetch(video, np.arange(float(s), float(e), a.step).round(1).tolist(), a.cache), layout)
         rec.sheet(kept[::max(1, len(kept) // 48)][:48], f"{a.out}/sheet-{k}.jpg")
         strips(kept[::max(1, len(kept) // 40)][:40], f"{a.out}/strips-{k}.png")
         with ProcessPoolExecutor() as pool, open(f"{a.out}/hud-{k}.jsonl", "w") as f:
