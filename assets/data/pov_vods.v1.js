@@ -7,8 +7,62 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-24T01:33:27Z",
+ "updated": "2026-12-24T10:37:59Z",
  "videos": [
+  {
+   "id": "WHWk8Xrmwf4",
+   "title": "[ Viol2t ] Killer Kiriko | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T09:00:06Z",
+   "duration": null,
+   "heroes": [
+    "kiriko",
+    "juno",
+    "moira",
+    "lucio"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "Ouj0i64PKBE",
+   "title": "[ Bernar ] Hyper Hazard | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T07:00:19Z",
+   "duration": null,
+   "heroes": [
+    "hazard",
+    "zarya",
+    "dva",
+    "mauga"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "STeGt6SL1cA",
+   "title": "[ Knife ] Sharp like a Knife | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T05:00:16Z",
+   "duration": null,
+   "heroes": [
+    "emre",
+    "hanzo",
+    "bastion",
+    "cass",
+    "tracer",
+    "sym"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "uFeL3HBpf9E",
+   "title": "[ Proper ] Proper Positioning | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T03:00:28Z",
+   "duration": null,
+   "heroes": [
+    "pharah",
+    "sym",
+    "reaper",
+    "shion"
+   ],
+   "series": "xm-db4ba78c52"
+  },
   {
    "id": "nFqpVBvbRxM",
    "title": "[ Ultraviolet ] Drone Doctor | Zeta Division vs Team Liquid | OWCS World Finals 2026",
@@ -1510,58 +1564,6 @@ window.OWCS_POV_VODS = {
     "zarya",
     "mauga",
     "jq"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "i8aBvdVgBtU",
-   "title": "[ Rav ] Don't Blink | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T09:00:02Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "reaper",
-    "sym",
-    "genji",
-    "mei"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "JROY3i27m3w",
-   "title": "[ Xzodyal ] Super Sojourn | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T07:00:03Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "shion",
-    "emre",
-    "cass",
-    "sym"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "ge54kqIyv1U",
-   "title": "[ Ultraviolet ] Going Batty | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T05:00:02Z",
-   "duration": null,
-   "heroes": [
-    "doctrine",
-    "juno"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "ImgzO_ZUfhM",
-   "title": "[ KIVIS ] Shield Supporter | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T03:00:03Z",
-   "duration": null,
-   "heroes": [
-    "kiriko",
-    "brig",
-    "juno",
-    "jetcat"
    ],
    "series": "xm-b03a207da7"
   }
