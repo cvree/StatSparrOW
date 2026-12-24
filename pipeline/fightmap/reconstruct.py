@@ -330,6 +330,7 @@ def main(argv=None) -> int:
             o.ignore_watermarks = True
             o.ba_refine_focal_length = a.refine
             o.ba_refine_extra_params = False
+            o.max_runtime_seconds = 4200
             o.max_num_models = 12
             o.min_model_size = 20
             models = pycolmap.incremental_mapping(db, imgs, dst, o)
