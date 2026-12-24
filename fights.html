@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparrow Fights</title>
+<meta name="description" content="Where OWCS teams fight on each map, by stage of the round: first fight, point held, 70% and overtime.">
+<meta name="application-name" content="StatSparrOW">
+<meta name="apple-mobile-web-app-title" content="StatSparrOW">
+<meta property="og:site_name" content="StatSparrOW">
+<link rel="icon" href="assets/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/saira-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/owcs.css">
+</head>
+<body class="opens-blue">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<main id="main" class="shell shell--wide">
+
+  <div class="fm-head">
+    <h1 id="fm-title">Fight maps</h1>
+    <div id="fm-points" class="fm-points" role="group" aria-label="Point"></div>
+  </div>
+
+  <section id="fm-board" class="fm-board" aria-label="Fight map">
+    <div id="fm-replay" class="fm-replay" hidden>
+      <div id="fm-video" class="fm-video"></div>
+    </div>
+    <div class="fm-plan">
+      <div id="fm-map"></div>
+      <div id="fm-over" class="fm-over" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div id="fm-now" class="fm-now" hidden></div>
+  <div id="fm-rail" class="fm-rail" role="group" aria-label="Stage of the round"></div>
+  <div id="fm-teams" class="fm-teams" role="group" aria-label="Team"></div>
+  <h2 id="fm-h" class="fm-h"></h2>
+  <div id="fm-list"></div>
+
+</main>
+
+<script src="assets/vendor/fuse.basic.min.js" defer></script>
+<script src="assets/js/app/motion.js" defer></script>
+<script src="assets/data/hero_art.v1.js"></script>
+<script src="assets/data/sheet_icons.v1.js"></script>
+<script src="assets/data/public_data.v1.js"></script>
+<script src="assets/data/discovered.lite.v1.js"></script>
+<script src="assets/data/broadcast_maps.v1.js"></script>
+<script src="assets/data/fight_maps.v1.js"></script>
+<script src="assets/js/app/core.js"></script>
+<script src="assets/js/app/games.js"></script>
+<script src="assets/js/app/mapindex.js"></script>
+<script src="assets/js/app/sources.js"></script>
+<script src="assets/js/app/shell.js"></script>
+<script src="assets/js/app/fightvideo.js"></script>
+<script src="assets/js/app/page-fights.js"></script>
+</body>
+</html>

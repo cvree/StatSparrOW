@@ -1,0 +1,75 @@
+# =====================================================================
+# Fight maps: where OWCS teams fight, read off the broadcast.
+# ---------------------------------------------------------------------
+# Runs pipeline/fightmap/ on a free runner for the map windows named in
+# config/fightmap.json and keeps the numbers it reads (camera positions,
+# point clouds, HUD readings) as an artifact. It writes nothing to the
+# repository: a run takes hours, and the workflows that commit data share
+# one queue. Copy what build.py needs into reports/fightmap/ by hand. No
+# footage is kept beyond the small contact sheets used to check it by eye.
+# =====================================================================
+name: fightmap
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fightmap
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: list
+        run: echo "list=$(python3 -c "import json;print(json.dumps(json.load(open('config/fightmap.json'))['jobs']))")" >> "$GITHUB_OUTPUT"
+
+  read:
+    needs: jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.jobs.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr
+          pip install --quiet -r requirements.txt pytesseract pycolmap onnxruntime
+          pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "lightglue @ git+https://github.com/cvg/LightGlue.git"
+          mkdir -p work
+          curl -sSfL -o work/dinov2.onnx https://huggingface.co/onnx-community/dinov2-small/resolve/main/onnx/model.onnx
+      - uses: actions/cache@v4
+        with:
+          path: work/remote_frames
+          key: fightmap-frames-${{ matrix.job.id }}-${{ hashFiles('config/fightmap.json') }}
+          restore-keys: fightmap-frames-${{ matrix.job.id }}-
+      - name: Read
+        env:
+          SCRIPT: ${{ matrix.job.script }}
+          ARGS: ${{ matrix.job.args }}
+          OUT: reports/fightmap/${{ matrix.job.id }}
+        run: |
+          set -o pipefail
+          mkdir -p "$OUT"
+          python "pipeline/fightmap/$SCRIPT.py" $ARGS --out "$OUT" 2>&1 | grep --line-buffered -vE '^[IW]2' | while IFS= read -r l; do echo "$(date -u +%T) $l"; done | tee "$OUT/run.log"
+      - name: Keep the numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fightmap-${{ matrix.job.id }}
+          path: reports/fightmap/${{ matrix.job.id }}

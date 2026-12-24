@@ -64,7 +64,7 @@
     { href: "index.html", label: "Meta", note: "What's winning right now: top heroes, bans, best comp per map",
       match: ["index.html", "", "game.html", "map.html"] },
     { href: "stats.html", label: "Comps", note: "Every map: how often it is played and what teams run on it",
-      match: ["stats.html", "meta.html"] },
+      match: ["stats.html", "meta.html", "fights.html"] },
     { href: "tiers.html", label: "Heroes", note: "Every hero's pick, win and ban rate, and the S–D tier list",
       match: ["tiers.html", "hero.html"] },
     { href: "series.html", label: "Matches", note: "Results, series by series",
@@ -380,6 +380,7 @@
       ["Tier list", "tiers.html?view=tiers", "S–D hero tiers map by map, by date"],
       ["Versus", "versus.html", "Any two teams head to head: odds, maps, form, meetings"],
       ["Meta explorer", "meta.html", "Filter time-weighted VOD usage and spreadsheet history"],
+      ["Fight maps", "fights.html", "Where pro teams fight on a map, by stage of the round"],
       ["Scout a team", "meta.html?tab=scout", "Last 5 or 10 maps: comfort, bans, heroes, comps"],
       ["Teams", "teams.html", "Every org, with its mark"],
       ["Series", "series.html", "Every series the community spreadsheet documents"],
@@ -576,6 +577,8 @@
           NAV.map((n) => '<li><a href="' + n.href + '">' + esc(n.label) + "</a></li>").join("") +
           '<li><a href="versus.html">Versus</a></li>' +
           '<li><a href="meta.html">Meta explorer</a></li>' +
+          /* Kept quiet on purpose (owner, 2026-12-24): here and in search only. */
+          '<li><a href="fights.html">Fight maps</a></li>' +
         "</ul></nav>" +
       "</div>" +
       '<div class="ftr__in ftr__meta">' +

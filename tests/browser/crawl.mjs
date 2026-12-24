@@ -25,7 +25,7 @@ const SHOTS = process.argv.indexOf("--no-shots") < 0;
 
 export const PUBLIC_PAGES = [
   "index.html", "meta.html", "stats.html", "tiers.html", "draft.html", "teams.html",
-  "versus.html", "series.html", "guide.html", "how-it-works.html",
+  "versus.html", "fights.html", "series.html", "guide.html", "how-it-works.html",
 ];
 export const ADMIN_PAGES = [
   "admin.html", "games.html", "submit.html", "review.html", "label.html",
