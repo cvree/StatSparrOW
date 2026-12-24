@@ -165,6 +165,7 @@ def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.nda
     torch.set_num_threads(os.cpu_count() or 4)
     pull = ALIKED(max_num_keypoints=points, detection_threshold=0.05).eval()
     glue = LightGlue(features="aliked", depth_confidence=0.9, width_confidence=0.95).eval()
+    pycolmap.Database.open(db).close()      # import_images wants the file to exist
     pycolmap.import_images(db, imgs, pycolmap.CameraMode.SINGLE, names, reader)
     d = pycolmap.Database.open(db)
     ids = {im.name: im.image_id for im in d.read_all_images()}
