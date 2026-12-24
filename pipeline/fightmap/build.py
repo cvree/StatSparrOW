@@ -20,6 +20,7 @@ import math
 import os
 import sys
 
+import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +34,7 @@ OUT_IMG = os.path.join(ROOT, "assets", "img", "fightmaps")
 SIZE = 1000                       # floor plan and coordinates, both square
 MIN_POINTS = 30                   # map points a frame must see to be trusted
 LEAD, TAIL = 4.0, 1.5             # seconds of play around the deaths
+FASTEST = 4.0                     # dashes and dives, against an ordinary run
 AGREE = 0.08                      # two builds agree within this share of the area's radius
 MIN_FRAMES = 3                    # placed frames a fight needs to be drawn
 
@@ -103,6 +105,18 @@ def agreed(one: dict, two: dict) -> tuple[set[float], int]:
     return best, shared
 
 
+def tracked(t: np.ndarray, cam: np.ndarray) -> np.ndarray:
+    """Frames that belong to a path a player could have run. A frame put in
+    the wrong place shows as a jump no hero can make, so it ends up alone."""
+    dt, step = np.diff(t), np.linalg.norm(np.diff(cam, axis=0), axis=1)
+    near = dt <= 1.01
+    pace = step[near] / dt[near]
+    run = np.median(pace[pace > .15 * np.median(pace)])     # an ordinary run, in map units a second
+    joined = near & (step <= FASTEST * run * dt)
+    chain = np.concatenate([[0], np.cumsum(~joined)])
+    return np.bincount(chain)[chain] >= 3
+
+
 class Plan:
     """One reconstructed point, flattened to a SIZE x SIZE page."""
 
@@ -119,7 +133,7 @@ class Plan:
         a = square_up(pts[self.seen >= 4][:, :2])
         turn = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
         self.cam, self.pts = cam @ turn.T, pts @ turn.T
-        ok = np.array([p["n"] >= MIN_POINTS for p in main])
+        ok = np.array([p["n"] >= MIN_POINTS for p in main]) & tracked(np.array([p["t"] for p in main]), self.cam)
         mid = np.median(self.cam[ok], 0)
         far = np.linalg.norm(self.cam[:, :2] - mid[:2], axis=1)
         self.reach = float(np.percentile(far[ok], 96)) * 1.25
@@ -141,25 +155,21 @@ class Plan:
         return [int(round(x)), int(round(y))]
 
     def draw(self, path: str) -> None:
-        from PIL import Image, ImageFilter
-        S = SIZE * 2
+        """Points stack up where there is a wall, so the plan is how many
+        points each spot holds, on a log scale."""
+        from PIL import Image
         keep = self.seen >= 3
-        q = self.page(self.pts[keep]) * 2
-        lum = self.colour[keep].astype(np.float32).max(1) / 255
         h = self.pts[keep][:, 2] - self.mid[2]
         band = np.exp(-(np.clip(np.abs(h) - self.reach * .12, 0, None) / (self.reach * .25)) ** 2)
-        ink = np.zeros((S, S), np.float32)
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                x, y = (q[:, 0] + dx).astype(int), (q[:, 1] + dy).astype(int)
-                ok = (x >= 0) & (x < S) & (y >= 0) & (y < S)
-                np.maximum.at(ink, (y[ok], x[ok]), (band * (.35 + .65 * lum))[ok] * (1 if dx == dy == 0 else .55))
-        img = Image.fromarray((ink * 255).clip(0, 255).astype(np.uint8))
-        glow = np.asarray(img.filter(ImageFilter.GaussianBlur(7)), np.float32)
-        a = np.clip(np.asarray(img, np.float32) + glow * 2.2, 0, 255).astype(np.uint8)
-        rgba = np.dstack([np.full_like(a, 190), np.full_like(a, 214), np.full_like(a, 240), a])
+        q = self.page(self.pts[keep])
+        ink = np.histogram2d(q[:, 1], q[:, 0], SIZE, ((0, SIZE), (0, SIZE)), weights=band)[0]
+        soft = cv2.GaussianBlur(ink.astype(np.float32), (0, 0), 1.6)
+        top = np.percentile(soft[soft > .02], 97)
+        a = np.clip(np.log1p(12 * soft / top) / math.log(13), 0, 1) ** 1.5 * 255
+        a = a.astype(np.uint8)
+        rgba = np.dstack([np.full_like(a, 150), np.full_like(a, 184), np.full_like(a, 222), a])
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        Image.fromarray(rgba, "RGBA").resize((SIZE, SIZE), Image.LANCZOS).save(path, "WEBP", quality=80)
+        Image.fromarray(rgba, "RGBA").save(path, "WEBP", quality=78, alpha_quality=70)
 
 
 def games(map_id: str) -> list[dict]:
@@ -179,7 +189,7 @@ def games(map_id: str) -> list[dict]:
 def build(map_id: str, draw: bool = True) -> dict:
     plans = {}
     for k in "ABC":
-        folder = os.path.join(REPORTS, f"{map_id}-{k}-fights")
+        folder = os.path.join(REPORTS, f"{map_id}-{k}")
         if os.path.exists(os.path.join(folder, "poses-incremental.json")):
             plans[k] = Plan(folder)
             if draw:

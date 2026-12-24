@@ -67,7 +67,7 @@
   const N = 160;                 // grid the heat is worked out on
   const SPREAD = 3.6;            // radius of one position, in grid cells
   /* navy → lead blue → mint → ice */
-  const RAMP = [[0, 7, 26, 45, 0], [.12, 20, 82, 160, 90], [.4, 33, 143, 254, 190], [.75, 46, 232, 189, 225], [1, 245, 249, 252, 245]];
+  const RAMP = [[0, 7, 26, 45, 0], [.08, 20, 82, 160, 110], [.35, 33, 143, 254, 215], [.7, 46, 232, 189, 240], [1, 245, 249, 252, 250]];
   function colour(v) {
     let i = 1;
     while (i < RAMP.length - 1 && v > RAMP[i][0]) i++;
