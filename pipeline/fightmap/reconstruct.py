@@ -204,14 +204,23 @@ def _glue(ij):
 
 
 def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.ndarray,
-            pr: list[tuple[int, int]], reader, points=1280) -> None:
+            pr: list[tuple[int, int]], reader, points=900) -> None:
     """Keypoints and matches from ALIKED + LightGlue. SIFT loses most
     first-person frames here: motion blur, effects and wide turns. One
-    process a core, each on one thread: far faster than sharing."""
+    process a core, each on one thread: far faster than sharing.
+
+    An executor, not a Pool: a Pool stops its workers with SIGTERM, which
+    torch's signal handler can hang on, and it restarts a worker whose set-up
+    failed for ever instead of saying why."""
     import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
     import pycolmap
-    pool = mp.get_context("spawn")
+    from lightglue import ALIKED, LightGlue
+    ALIKED(), LightGlue(features="aliked")      # fetch the weights once, before the workers want them
     cores = os.cpu_count() or 4
+
+    def pool(start, args):
+        return ProcessPoolExecutor(cores, mp.get_context("spawn"), start, args)
     pycolmap.Database.open(db).close()      # import_images wants the file to exist
     pycolmap.import_images(db, imgs, pycolmap.CameraMode.SINGLE, names, reader)
     d = pycolmap.Database.open(db)
@@ -220,21 +229,23 @@ def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.nda
     kp = np.memmap(store + ".k", np.float32, "w+", shape=(n, points, 2))
     de = np.memmap(store + ".d", np.float16, "w+", shape=(n, points, 128))
     count = np.zeros(n, int)
-    with pool.Pool(cores, _pull_start, (mask, points)) as p:
-        for i, (k, v) in enumerate(p.imap(_pull, paths, chunksize=4)):
+    with pool(_pull_start, (mask, points)) as p:
+        for i, (k, v) in enumerate(p.map(_pull, paths, chunksize=4)):
             count[i] = len(k)
             kp[i, :len(k)], de[i, :len(k)] = k, v
             d.write_keypoints(ids[names[i]], k + 0.5)
+            if i % 200 == 199:
+                log(f"aliked {i + 1}/{n}, {time.time() - t0:.0f}s")
     kp.flush()
     de.flush()
     log(f"aliked {time.time() - t0:.0f}s, median {np.median(count):.0f} points")
     t0, used = time.time(), []
-    with pool.Pool(cores, _glue_start, (store, count, points)) as p:
-        for c, ((i, j), m) in enumerate(p.imap_unordered(_glue, pr, chunksize=16)):
+    with pool(_glue_start, (store, count, points)) as p:
+        for c, ((i, j), m) in enumerate(p.map(_glue, pr, chunksize=16)):
             if m is not None:
                 d.write_matches(ids[names[i]], ids[names[j]], m)
                 used.append((i, j))
-            if c % 4000 == 3999:
+            if c % 2000 == 1999:
                 log(f"lightglue {c + 1}/{len(pr)} pairs, {time.time() - t0:.0f}s")
     d.close()
     with open(os.path.join(os.path.dirname(db), "pairs.txt"), "w") as f:

@@ -180,7 +180,7 @@
     state.focus = state.focus === +b.dataset.i ? -1 : +b.dataset.i;
     dots();
     /* On a phone the map is above the list, out of sight. */
-    if (state.focus >= 0 && P.media("(max-width: 900px)").matches) $("fm-map").scrollIntoView({ block: "center" });
+    if (state.focus >= 0 && P.media("(max-width: 900px)")) $("fm-map").scrollIntoView({ block: "center" });
   });
   bar();
   render();
