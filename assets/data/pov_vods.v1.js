@@ -7,8 +7,61 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-24T10:37:59Z",
+ "updated": "2026-12-24T18:54:36Z",
  "videos": [
+  {
+   "id": "N6KqJonr9zA",
+   "title": "[ Kellan ] Tesla Terror | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T17:00:38Z",
+   "duration": null,
+   "heroes": [
+    "jq",
+    "winston",
+    "mauga"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "2b0Inx8XkN0",
+   "title": "[ SeonJun ] Wraith Warrior | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T15:00:09Z",
+   "duration": null,
+   "heroes": [
+    "sym",
+    "reaper",
+    "pharah",
+    "genji",
+    "hanzo",
+    "tracer"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "V1WBF2-GpVQ",
+   "title": "[ Kronik ] Operation Overide | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T13:00:27Z",
+   "duration": null,
+   "heroes": [
+    "sojourn",
+    "sym",
+    "emre",
+    "widow",
+    "cass",
+    "shion"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "FTyY2QUnp1g",
+   "title": "[ Shu ] Biotic Doctor | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T11:00:13Z",
+   "duration": null,
+   "heroes": [
+    "doctrine",
+    "kiriko"
+   ],
+   "series": "xm-db4ba78c52"
+  },
   {
    "id": "WHWk8Xrmwf4",
    "title": "[ Viol2t ] Killer Kiriko | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
@@ -1516,56 +1569,6 @@ window.OWCS_POV_VODS = {
     "sym"
    ],
    "series": "xm-3757f89c78"
-  },
-  {
-   "id": "6t56659QDpo",
-   "title": "[ Xerion ] Foxy Fury | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T17:00:16Z",
-   "duration": null,
-   "heroes": [
-    "juno",
-    "kiriko",
-    "doctrine"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "3oQmYx7NeM8",
-   "title": "[ FDGod ] Feisty Frog | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T15:00:08Z",
-   "duration": null,
-   "heroes": [
-    "brig",
-    "lucio",
-    "jetcat"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "AbUJ1thf84g",
-   "title": "[ KroxZ ] Dmon Demon | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T13:00:32Z",
-   "duration": null,
-   "heroes": [
-    "jq",
-    "dmon",
-    "orisa"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "g71GyQemSHE",
-   "title": "[ Willys ] Power Lifting the Team | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T11:00:02Z",
-   "duration": null,
-   "heroes": [
-    "dva",
-    "hazard",
-    "zarya",
-    "mauga",
-    "jq"
-   ],
-   "series": "xm-b03a207da7"
   }
  ]
 };
