@@ -195,6 +195,28 @@ def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.nda
     log(f"lightglue {time.time() - t0:.0f}s, {len(used)} pairs matched")
 
 
+def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader) -> None:
+    """COLMAP's own features: weaker per pair, a hundred times faster, so it
+    can use every game at once."""
+    import pycolmap
+    t0 = time.time()
+    eo = pycolmap.FeatureExtractionOptions()
+    eo.sift.max_num_features = 4096
+    eo.sift.peak_threshold = 0.004
+    pycolmap.extract_features(db, imgs, names, pycolmap.CameraMode.SINGLE, reader, eo)
+    log(f"sift {time.time() - t0:.0f}s")
+    t0 = time.time()
+    path = os.path.join(os.path.dirname(db), "pairs.txt")
+    with open(path, "w") as f:
+        f.writelines(f"{names[i]} {names[j]}\n" for i, j in pr)
+    po = pycolmap.ImportedPairingOptions()
+    po.match_list_path = path
+    vo = pycolmap.TwoViewGeometryOptions()
+    vo.min_num_inliers = 20
+    pycolmap.match_image_pairs(db, pairing_options=po, verification_options=vo)
+    log(f"matching {time.time() - t0:.0f}s")
+
+
 def dump(models: dict, order: list[str], out: str, tag: str) -> None:
     poses, clouds = [], []
     for k, rec in sorted(models.items(), key=lambda kv: -kv[1].num_reg_images()):
@@ -235,6 +257,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", required=True, help="DINOv2 ONNX file")
     ap.add_argument("--cache", default="work/remote_frames")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--matcher", choices=("sift", "learned"), default="sift")
     ap.add_argument("--near", type=int, default=3)
     ap.add_argument("--similar", type=int, default=12)
     ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
@@ -281,13 +304,17 @@ def main(argv=None) -> int:
     vec = embed([p for _, p in kept], mask, a.model)
     pr = pairs(times, vec, a.near, a.similar)
     log(f"embeddings, {len(pr)} pairs, {time.time() - t0:.0f}s")
-    learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)
+    if a.matcher == "learned":
+        learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)
+    else:
+        sift(db, imgs, names, pr, ro)
 
     t0 = time.time()
-    vo = pycolmap.TwoViewGeometryOptions()
-    vo.min_num_inliers = 20
-    pycolmap.verify_matches(db, f"{work}/pairs.txt", vo)
-    log(f"verified {time.time() - t0:.0f}s")
+    if a.matcher == "learned":
+        vo = pycolmap.TwoViewGeometryOptions()
+        vo.min_num_inliers = 20
+        pycolmap.verify_matches(db, f"{work}/pairs.txt", vo)
+        log(f"verified {time.time() - t0:.0f}s")
 
     for tag in a.mappers.split(","):
         t0 = time.time()
