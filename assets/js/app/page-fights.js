@@ -38,7 +38,8 @@
     focus: -1,
   };
   const M = () => D.maps[state.map];
-  const points = () => Object.keys(M().points).sort();
+  /* A point shows once its fights are on the plan. */
+  const points = () => Object.keys(M().points).sort().filter((k) => M().fights.some((f) => f.p === k && f.at.length));
   state.point = points().indexOf(P.qs("point")) >= 0 ? P.qs("point") : points()[0];
   const plan = () => M().points[state.point];
 
@@ -182,6 +183,7 @@
   /* -------------------------------------------------------- controls */
   function pointTabs() {
     $("fm-title").textContent = P.mapInfo(state.map).name;
+    $("fm-points").hidden = points().length < 2;
     $("fm-points").innerHTML = points().map((k) => {
       const p = M().points[k];
       const n = M().fights.filter((f) => f.p === k).length;

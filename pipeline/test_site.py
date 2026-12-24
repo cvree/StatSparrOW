@@ -82,7 +82,7 @@ PRODUCT_PAGES = {
     "draft.html": "Draft Lab",
     "versus.html": "Versus",
     # Where teams fight on a map, by stage of the round
-    # (pipeline/fightmap/); linked from Comps.
+    # (pipeline/fightmap/); linked quietly, from the footer and search.
     "fights.html": "Fight maps",
 }
 #: Reachable, but not part of the product shell: the calibration wizard

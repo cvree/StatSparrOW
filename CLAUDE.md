@@ -129,6 +129,17 @@ HTML. Set titles from JS with `P.setTitle`, never `document.title`. The
 StatSparrOW metadata (application-name, og:site_name,
 apple-mobile-web-app-title) stays.
 
+## Fight maps
+
+`fights.html` (owner, 2026-12-24: "put it up", "a somewhat hidden tab"):
+linked only from the footer and search, never the main nav. Heat of where
+pro teams fight, by stage of the round, on floor plans drawn by us in
+`layouts/fightmap/<map>.json` (never someone's map picture). Data from
+`pipeline/fightmap/build.py`; the positions come from the manual
+`fightmap` workflow. A point shows only when its positions line up with
+its plan: Nepal's Village does, Shrine and Sanctum do not yet, because
+the 3D build folds their mirrored halves together.
+
 ## Other project skills
 
 Each is vendored in `.claude/skills/` with its licence and a SOURCE.txt
