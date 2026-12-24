@@ -49,6 +49,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr
           pip install --quiet -r requirements.txt pytesseract pycolmap onnxruntime
+          pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "lightglue @ git+https://github.com/cvg/LightGlue.git"
           mkdir -p work
           curl -sSfL -o work/dinov2.onnx https://huggingface.co/onnx-community/dinov2-small/resolve/main/onnx/model.onnx
       - uses: actions/cache@v4

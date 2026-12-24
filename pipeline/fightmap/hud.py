@@ -74,11 +74,12 @@ def read_rounds(img, side: str) -> int | None:
 def read_point(img) -> str | None:
     """The letter on the point. It is slanted, which OCR cannot read, so it
     is compared with one clean cut of each letter (layouts/fightmap/)."""
-    g = letter(img)
-    best = sorted(((float(cv2.matchTemplate(
-        cv2.copyMakeBorder(g, 3, 3, 3, 3, cv2.BORDER_REPLICATE), t, cv2.TM_CCOEFF_NORMED).max()), k)
-        for k, t in letters().items()), reverse=True)
-    return best[0][1] if best[0][0] > 0.6 and best[0][0] - best[1][0] > 0.12 else None
+    g = cv2.copyMakeBorder(letter(img), 3, 3, 3, 3, cv2.BORDER_REPLICATE)
+    fit = {"A": 0.0, "B": 0.0, "C": 0.0}
+    for name, t in letters().items():
+        fit[name[0]] = max(fit[name[0]], float(cv2.matchTemplate(g, t, cv2.TM_CCOEFF_NORMED).max()))
+    first, second = sorted(fit, key=fit.get, reverse=True)[:2]
+    return first if fit[first] > 0.8 and fit[first] - fit[second] > 0.025 else None
 
 
 def letter(img) -> np.ndarray:
@@ -88,7 +89,7 @@ def letter(img) -> np.ndarray:
 
 def letters(_cache={}) -> dict:
     if not _cache:
-        for k in "ABC":
+        for k in ("A", "B", "C", "A2", "B2", "C2"):        # two broadcast packages
             _cache[k] = cv2.imread(os.path.join(LETTERS, f"{k}.png"), cv2.IMREAD_GRAYSCALE)
     return _cache
 

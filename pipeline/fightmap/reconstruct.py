@@ -154,6 +154,46 @@ def pairs(times: list[float], vec: np.ndarray, near=6, similar=24) -> list[tuple
     return sorted(out)
 
 
+def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.ndarray,
+            pr: list[tuple[int, int]], reader, points=1536) -> None:
+    """Keypoints and matches from ALIKED + LightGlue. SIFT loses most
+    first-person frames here: motion blur, effects and wide turns."""
+    import pycolmap
+    import torch
+    from lightglue import ALIKED, LightGlue
+    torch.set_grad_enabled(False)
+    torch.set_num_threads(os.cpu_count() or 4)
+    pull = ALIKED(max_num_keypoints=points, detection_threshold=0.05).eval()
+    glue = LightGlue(features="aliked", depth_confidence=0.9, width_confidence=0.95).eval()
+    pycolmap.import_images(db, imgs, pycolmap.CameraMode.SINGLE, names, reader)
+    d = pycolmap.Database.open(db)
+    ids = {im.name: im.image_id for im in d.read_all_images()}
+    feats, t0 = [], time.time()
+    for n, p in zip(names, paths):
+        im = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB)
+        f = pull.extract(torch.from_numpy(im).permute(2, 0, 1).float() / 255, resize=None)
+        k = f["keypoints"][0]
+        ok = torch.from_numpy(mask[k[:, 1].long().clamp(0, H - 1).numpy(), k[:, 0].long().clamp(0, W - 1).numpy()] > 0)
+        feats.append({"keypoints": k[ok][None], "descriptors": f["descriptors"][0][ok][None],
+                      "image_size": torch.tensor([[W, H]]).float()})
+        d.write_keypoints(ids[n], k[ok].numpy().astype(np.float32) + 0.5)
+    log(f"aliked {time.time() - t0:.0f}s, median {np.median([f['keypoints'].shape[1] for f in feats]):.0f} points")
+    t0, used = time.time(), []
+    for c, (i, j) in enumerate(pr):
+        if min(feats[i]["keypoints"].shape[1], feats[j]["keypoints"].shape[1]) < 30:
+            continue
+        m = glue({"image0": feats[i], "image1": feats[j]})["matches"][0].numpy()
+        if len(m) >= 20:
+            d.write_matches(ids[names[i]], ids[names[j]], m.astype(np.uint32))
+            used.append((i, j))
+        if c % 2000 == 1999:
+            log(f"lightglue {c + 1}/{len(pr)} pairs, {time.time() - t0:.0f}s")
+    d.close()
+    with open(os.path.join(os.path.dirname(db), "pairs.txt"), "w") as f:
+        f.writelines(f"{names[i]} {names[j]}\n" for i, j in used)
+    log(f"lightglue {time.time() - t0:.0f}s, {len(used)} pairs matched")
+
+
 def dump(models: dict, order: list[str], out: str, tag: str) -> None:
     poses, clouds = [], []
     for k, rec in sorted(models.items(), key=lambda kv: -kv[1].num_reg_images()):
@@ -194,6 +234,8 @@ def main(argv=None) -> int:
     ap.add_argument("--model", required=True, help="DINOv2 ONNX file")
     ap.add_argument("--cache", default="work/remote_frames")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--near", type=int, default=3)
+    ap.add_argument("--similar", type=int, default=12)
     ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
     ap.add_argument("--mappers", default="global,incremental")
     a = ap.parse_args(argv)
@@ -235,27 +277,16 @@ def main(argv=None) -> int:
     ro.camera_model = "PINHOLE"
     ro.camera_params = f"{FOCAL},{FOCAL},{W / 2},{H / 2}"
     ro.camera_mask_path = f"{work}/mask.png"
-    eo = pycolmap.FeatureExtractionOptions()
-    eo.sift.max_num_features = 4096
-    eo.sift.peak_threshold = 0.004
-    pycolmap.extract_features(db, imgs, names, pycolmap.CameraMode.SINGLE, ro, eo)
-    log(f"features {time.time() - t0:.0f}s")
-
-    t0 = time.time()
     vec = embed([p for _, p in kept], mask, a.model)
-    pr = pairs(times, vec)
-    with open(f"{work}/pairs.txt", "w") as f:
-        f.writelines(f"{names[i]} {names[j]}\n" for i, j in pr)
+    pr = pairs(times, vec, a.near, a.similar)
     log(f"embeddings, {len(pr)} pairs, {time.time() - t0:.0f}s")
+    learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)
 
     t0 = time.time()
-    po = pycolmap.ImportedPairingOptions()
-    po.match_list_path = f"{work}/pairs.txt"
     vo = pycolmap.TwoViewGeometryOptions()
-    vo.detect_watermark = True
-    vo.min_num_inliers = 25
-    pycolmap.match_image_pairs(db, pairing_options=po, verification_options=vo)
-    log(f"matching {time.time() - t0:.0f}s")
+    vo.min_num_inliers = 20
+    pycolmap.verify_matches(db, f"{work}/pairs.txt", vo)
+    log(f"verified {time.time() - t0:.0f}s")
 
     for tag in a.mappers.split(","):
         t0 = time.time()
