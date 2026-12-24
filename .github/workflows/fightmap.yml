@@ -15,8 +15,8 @@ on:
     paths: ["config/fightmap.json", ".github/workflows/fightmap.yml"]
 
 concurrency:
-  group: fightmap-${{ github.ref }}
-  cancel-in-progress: true
+  group: fightmap-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
