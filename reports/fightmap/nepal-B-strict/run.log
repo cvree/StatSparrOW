@@ -1,0 +1,37 @@
+18:23:31 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 4, "framesRequested": 966, "framesFromCache": 0, "framesFetched": 966, "framesMissing": 0, "batches": 4, "rangeBatches": 4, "seconds": 49.49, "bytesDownloaded": 488357753, "bytesMeasured": true, "cacheDir": "work/remote_frames/u0d3afba39ea75c8a/720p", "videoKey": "u0d3afba39ea75c8a"}
+18:23:31 [ WARN:0@49.682] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+18:23:36 [fightmap] states: {'gameplay': 853, 'partial-hud': 11, 'no-hud': 102}
+18:25:17 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 8, "framesRequested": 2052, "framesFromCache": 0, "framesFetched": 2052, "framesMissing": 0, "batches": 8, "rangeBatches": 8, "seconds": 100.5, "bytesDownloaded": 1009750577, "bytesMeasured": true, "cacheDir": "work/remote_frames/u87c4e5a72de30b5a/720p", "videoKey": "u87c4e5a72de30b5a"}
+18:25:17 [ WARN:0@155.117] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+18:25:27 [fightmap] states: {'gameplay': 2000, 'partial-hud': 9, 'no-hud': 43}
+18:26:23 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 4, "framesRequested": 1026, "framesFromCache": 0, "framesFetched": 1026, "framesMissing": 0, "batches": 4, "rangeBatches": 4, "seconds": 56.17, "bytesDownloaded": 506650986, "bytesMeasured": true, "cacheDir": "work/remote_frames/u77854e502a1457df/720p", "videoKey": "u77854e502a1457df"}
+18:26:23 [ WARN:0@221.557] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+18:26:28 [fightmap] states: {'gameplay': 968, 'partial-hud': 4, 'no-hud': 54}
+18:27:30 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 4, "framesRequested": 1038, "framesFromCache": 0, "framesFetched": 1038, "framesMissing": 0, "batches": 4, "rangeBatches": 4, "seconds": 61.73, "bytesDownloaded": 525746136, "bytesMeasured": true, "cacheDir": "work/remote_frames/u8bfd9f53d30f6bd9/720p", "videoKey": "u8bfd9f53d30f6bd9"}
+18:27:30 [ WARN:0@288.483] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+18:27:36 [fightmap] states: {'gameplay': 1038}
+18:28:10 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 2, "framesRequested": 604, "framesFromCache": 0, "framesFetched": 604, "framesMissing": 0, "batches": 2, "rangeBatches": 2, "seconds": 34.89, "bytesDownloaded": 300715662, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+18:28:10 [ WARN:0@328.765] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+18:28:14 [fightmap] states: {'gameplay': 594, 'no-hud': 10}
+18:28:15 [0;93m2026-12-24 18:28:15.846421097 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+18:43:56 [fightmap] embeddings, 194199 pairs, 940s
+19:15:39 [fightmap] sift 1903s
+19:35:23 [fightmap] matching 1185s
+19:44:41 [fightmap] incremental mapping 558s, 8 models
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 0: 421 frames, 29701 points, 0.75px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 1: 260 frames, 23274 points, 0.76px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 2: 237 frames, 15673 points, 0.73px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 3: 212 frames, 19549 points, 0.80px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 4: 73 frames, 5513 points, 0.71px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 5: 32 frames, 2087 points, 0.65px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 6: 24 frames, 1377 points, 0.79px
+19:44:41 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+19:44:41 [fightmap] incremental model 7: 20 frames, 2306 points, 0.64px
+19:44:42 [fightmap] incremental: 1279/5453 frames placed
