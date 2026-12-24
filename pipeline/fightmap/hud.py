@@ -18,6 +18,9 @@ import os
 import re
 import sys
 
+# Four readers at once: each tesseract must keep to one core.
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
+
 import cv2
 import numpy as np
 
