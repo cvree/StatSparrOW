@@ -64,7 +64,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$OUT"
-          python "pipeline/fightmap/$SCRIPT.py" $ARGS --out "$OUT" 2>&1 | grep --line-buffered -v '^I2' | while IFS= read -r l; do echo "$(date -u +%T) $l"; done | tee "$OUT/run.log"
+          python "pipeline/fightmap/$SCRIPT.py" $ARGS --out "$OUT" 2>&1 | grep --line-buffered -vE '^[IW]2' | while IFS= read -r l; do echo "$(date -u +%T) $l"; done | tee "$OUT/run.log"
       - name: Keep the numbers
         if: always()
         env:

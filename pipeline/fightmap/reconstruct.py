@@ -60,6 +60,25 @@ def world_mask() -> np.ndarray:
     return m
 
 
+def overlay_mask(paths: list[str], sample: int = 160) -> np.ndarray:
+    """world_mask(), plus whatever else this broadcast paints on the screen.
+    Sponsor boxes and frames keep the same edges while the world moves, and
+    a matcher that sees them believes the camera never moved."""
+    pick = paths[::max(1, len(paths) // sample)]
+    edges, total = np.zeros((H, W), np.float32), 0
+    for p in pick:
+        g = cv2.GaussianBlur(cv2.imread(p, cv2.IMREAD_GRAYSCALE), (3, 3), 0)
+        gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)
+        edges += (cv2.magnitude(gx, gy) > 60)
+        total += 1
+    fixed = (edges / total > 0.35).astype(np.uint8)
+    fixed = cv2.dilate(cv2.morphologyEx(fixed, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)),
+                       np.ones((13, 13), np.uint8))
+    m = world_mask()
+    m[fixed > 0] = 0
+    return m
+
+
 def fetch(video: str, start: float, end: float, step: float, cache: str) -> dict:
     src = remote_frames.RemoteFrameSource(
         f"https://www.twitch.tv/videos/{video}", height=H, cache_root=cache, quality=2)
@@ -139,6 +158,8 @@ def dump(models: dict, order: list[str], out: str, tag: str) -> None:
     poses, clouds = [], []
     for k, rec in sorted(models.items(), key=lambda kv: -kv[1].num_reg_images()):
         idx = len(clouds)
+        for cam in rec.cameras.values():
+            log(f"{tag} focal {[round(float(v), 1) for v in cam.params]} (fixed guess {FOCAL:.1f})")
         for im in rec.images.values():
             if not im.has_pose:
                 continue
@@ -173,6 +194,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", required=True, help="DINOv2 ONNX file")
     ap.add_argument("--cache", default="work/remote_frames")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
     ap.add_argument("--mappers", default="global,incremental")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
@@ -201,8 +223,11 @@ def main(argv=None) -> int:
         if not os.path.exists(f"{imgs}/{n}"):
             os.symlink(os.path.abspath(p), f"{imgs}/{n}")
         names.append(n)
-    mask = world_mask()
+    mask = overlay_mask([p for _, p in kept])
     cv2.imwrite(f"{work}/mask.png", mask)
+    look = cv2.imread(kept[len(kept) // 2][1])
+    look[mask == 0] = look[mask == 0] // 4
+    cv2.imwrite(f"{a.out}/mask.jpg", look, [cv2.IMWRITE_JPEG_QUALITY, 70])
 
     t0 = time.time()
     db = f"{work}/db.db"
@@ -226,7 +251,10 @@ def main(argv=None) -> int:
     t0 = time.time()
     po = pycolmap.ImportedPairingOptions()
     po.match_list_path = f"{work}/pairs.txt"
-    pycolmap.match_image_pairs(db, pairing_options=po)
+    vo = pycolmap.TwoViewGeometryOptions()
+    vo.detect_watermark = True
+    vo.min_num_inliers = 25
+    pycolmap.match_image_pairs(db, pairing_options=po, verification_options=vo)
     log(f"matching {time.time() - t0:.0f}s")
 
     for tag in a.mappers.split(","):
@@ -235,11 +263,13 @@ def main(argv=None) -> int:
         os.makedirs(dst, exist_ok=True)
         if tag == "global":
             o = pycolmap.GlobalPipelineOptions()
-            o.mapper.bundle_adjustment.refine_focal_length = False
+            o.ignore_watermarks = True
+            o.mapper.bundle_adjustment.refine_focal_length = a.refine
             models = pycolmap.global_mapping(db, imgs, dst, o)
         else:
             o = pycolmap.IncrementalPipelineOptions()
-            o.ba_refine_focal_length = False
+            o.ignore_watermarks = True
+            o.ba_refine_focal_length = a.refine
             o.ba_refine_extra_params = False
             o.max_num_models = 12
             o.min_model_size = 20
