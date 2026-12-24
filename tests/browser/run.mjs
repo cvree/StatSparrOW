@@ -47,7 +47,7 @@ const TRACE_ALL = flag("--trace");
   ensureDir(path.join(OUT, d));
 });
 
-const PUBLIC_PAGES = ["index.html", "stats.html", "tiers.html", "draft.html", "teams.html",
+const PUBLIC_PAGES = ["index.html", "stats.html", "tiers.html", "draft.html", "fights.html", "teams.html",
   "versus.html", "series.html", "meta.html", "how-it-works.html", "404.html"];
 /* The sweep also opens one of each detail page; the ids are read from the
    site's own data at start-up so they cannot go stale. */
