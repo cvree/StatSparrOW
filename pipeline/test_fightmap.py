@@ -67,11 +67,14 @@ def rules():
           [("first", 20.0, [2, 0], "b"), ("seventy", 120.0, [1, 2], "a")])
     rows[41]["dead"]["a"] = "....."                               # one bad frame
     check("a flicker is not a second death", len(stages.deaths(rows)), 6)
+    ot = timeline(200, dead=[('a', 0, 20, 30), ('a', 1, 24, 34), ('b', 0, 170, 180), ('b', 1, 172, 182)],
+                  pct=lambda t: (0, max(0, min(99, int(t - 30)))))
+    check("overtime hides the disc, still the last fight", [f["stage"] for f in stages.fights(ot)], ["first", "last"])
     noisy = timeline(60, pct=lambda t: (0, int(t)))
     noisy[40]["pct"][1] = 92
     noisy[50]["pct"][1] = None
     check("a misread % is dropped", stages.percent(noisy, 1)[38:52:2], [19, 19, 21, 22, 23, 24, 24])
-    two = timeline(100, point=lambda t: "A" if t < 50 else "C")
+    two = timeline(120, point=lambda t: "A" if t < 50 else "C")
     check("a new point letter is a new round", len(stages.rounds(two)), 2)
 
 

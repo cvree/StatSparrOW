@@ -44,11 +44,24 @@ def rounds(rows: list[dict], gap: float = 25.0) -> list[list[dict]]:
             new = before > 40 and after < 10
         if new:
             out.append(cur)
-            cur = []
+            cur, letter = [], None        # the next letter names this round
         if now is not None:
             letter = now
         cur.append(r)
-    return out + ([cur] if cur else [])
+    # what is left under 40 s is a replay or the winner's screen
+    return [r for r in out + ([cur] if cur else []) if r[-1]["t"] - r[0]["t"] >= 40]
+
+
+def holder(rnd: list[dict], i: int, pa: list, pb: list, reach: float = 5.0) -> str | None:
+    """Who holds the point at row i: the disc's colour, or, where overtime
+    or an effect hides the disc, the side whose percentage is rising."""
+    seen = _vote(rnd, i, lambda x: x.get("owner"), 3)
+    if seen:
+        return seen
+    near = [k for k in range(len(rnd)) if abs(rnd[k]["t"] - rnd[i]["t"]) <= reach]
+    up = {"a": pa[near[-1]] - pa[near[0]], "b": pb[near[-1]] - pb[near[0]]}
+    side = max(up, key=up.get)
+    return side if up[side] >= 2 else None
 
 
 def percent(rows: list[dict], side: int) -> list[int | None]:
@@ -112,11 +125,11 @@ def fights(rows: list[dict], gap: float = GAP) -> list[dict]:
         groups = [g for g in groups if len(g) >= MIN_DEATHS]
         for k, g in enumerate(groups):
             i = at[g[0]["t"]]
-            owner = _vote(rnd, i, lambda x: x.get("owner"), 3)
-            top = {"a": pa[i], "b": pb[i]}.get(owner, 0) or 0
+            owner = holder(rnd, i, pa, pb)
+            top = {"a": pa[i], "b": pb[i]}.get(owner, max(pa[i], pb[i]))
             lost = {s: sum(d["side"] == s for d in g) for s in "ab"}
-            stage = ("first" if k == 0 else "neutral" if owner is None else
-                     "last" if top >= 99 else "seventy" if top >= 70 else "held")
+            stage = ("first" if k == 0 else "last" if top >= 99 else
+                     "neutral" if owner is None else "seventy" if top >= 70 else "held")
             out.append({"round": n + 1, "point": letter, "start": g[0]["t"], "end": g[-1]["t"],
                         "stage": stage, "owner": owner, "pct": [pa[i], pb[i]], "deaths": g,
                         "lost": [lost["a"], lost["b"]],
