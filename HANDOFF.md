@@ -1,5 +1,30 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
+## UPDATE (2026-12-24, latest): Auto time window, held vs swapped comps, likely ranges
+
+- **Auto is the default window** (owner: "fix the hours when matches
+  aren't available from 24-48-72 hours - 30 days ... the scaling to auto
+  change to what will fit best"). `timerange.js` picks the shortest of
+  24 h, 48 h, 72 h, 7, 14 and 30 days with 60+ maps in view (region rule
+  included), else 30 days. The Auto button is first on the bar and names
+  its pick ("Auto · 7d"); every old `?t=` link still opens its own window,
+  and a remembered choice still wins over Auto. On the Dec 23 data: all
+  regions 7 days (74 maps, the same as the old default); NA, EMEA, Korea,
+  China, Japan and Pacific 30 days. `weights.autoMinMaps` overrides 60.
+- **Held vs swapped** (audit item 1): compbook rows and tierstats comp
+  rows carry `held` / `swapped` ({n, w, l}) and `avgSwaps` (heroes listed
+  beyond five per map). Comps detail shows "Held all map"; comp hover
+  cards say "Held the whole map on N". Season-wide, held line-ups went
+  234–105 and swapped ones 2,105–2,237. The public label is still "comp":
+  renaming it "opening comp" waits on the owner.
+- **Likely ranges** (audit item 2): `tierStats.wilson(w, n)` (95%) on
+  every finished row (`winRange`) and compbook row; `tierUI.range()` draws
+  a small 0–100% bar with a 50% tick (green above, red below, plain when
+  it straddles), numbers only in its title and label. Shown on the Comps
+  rows and detail and the Heroes table's Win column. Comps gains a "Most
+  reliable win" sort (bottom of the range). The Meta page's cards are
+  unchanged.
+
 ## UPDATE (2026-12-07, latest): Comps map dialog, nav order
 
 - **A map on Comps opens in a dialog** (owner: "pop up view, fun to

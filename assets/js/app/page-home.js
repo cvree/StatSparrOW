@@ -48,7 +48,7 @@
   let cur = null, prev = null, label = "", link = "";
 
   /* ----------------------------------------------------------- window
-     The site-wide time range (app/timerange.js), 7 days unless the
+     The site-wide time range (app/timerange.js), Auto unless the
      visitor picks another. Relative windows count back from the chosen
      region's own newest map. The arrows compare with the window of the
      same length just before — when that window is inside the season. */
@@ -77,7 +77,7 @@
     const B = cur.bucket("*");
     const n = B ? B.maps : 0;
     /* A thin window offers the wider one in one tap, in the bar. */
-    TR.note("hm-range", "<b>" + n + "</b> map" + (n === 1 ? "" : "s") + (n < 20 ? TR.widenHtml(true) : ""));
+    TR.note("hm-range", "<b>" + n + "</b> map" + (n === 1 ? "" : "s") + (n < 20 ? TR.widenHtml(true, { region: state.region || null }) : ""));
   }
 
   /* ---------------------------------------------------------- S tier */

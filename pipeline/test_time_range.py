@@ -5,11 +5,13 @@ test_time_range.py — the site-wide time range (assets/js/app/timerange.js).
 The time window is the most-used control on the site, so its rules are
 held here:
 
-  * four buttons: 24 hours, 7 days, 30 days and Custom; Custom suggests
-    the current patch, 48 and 72 hours and 14, 60 and 90 days, then dates
-    (owner, 2026-12-05). The default is the last 7 days, counted back from
-    the newest map — and, with a region chosen, from that region's own
-    newest map;
+  * five buttons: Auto, 24 hours, 7 days, 30 days and Custom; Custom
+    suggests the current patch, 48 and 72 hours and 14, 60 and 90 days,
+    then dates (owner, 2026-12-05). The default is Auto (owner,
+    2026-12-24): the shortest of 24 h, 48 h, 72 h, 7, 14 and 30 days that
+    holds 60+ maps, else 30 days, counted back from the newest map — and,
+    with a region chosen, from that region's own newest map. Its button
+    names the window it picked;
   * presets resolve to the dates they say, and a relative window carries
     the window of equal length before it, for the rising / falling arrows;
     every offered window opens as itself from a link, anything else opens
@@ -110,7 +112,7 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     TR.set({ t: "30" });
     return { search: url.search, stored: store["owcs.range.v1"] };
   });
-  run("setDefaultClearsUrl", "?t=30", null, (TR, ctx, url) => { TR.set({ t: "7" }); return url.search; });
+  run("setDefaultClearsUrl", "?t=30", null, (TR, ctx, url) => { TR.set({ t: "auto" }); return url.search; });
   run("buildOpts", "", null, (TR) => TR.buildOpts());
   run("widen", "", null, (TR) => (TR.widenHtml().match(/data-t-widen="([^"]+)"/g) || []).map((m) => m.split('"')[1]));
   run("patch", "?t=patch", null, (TR, ctx) => {
@@ -128,6 +130,28 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     TR.mount(el, {});
     return { t: TR.get().t, vs: TR.prevPhrase(), offered: /value="patch"|data-t="patch"/.test(el.innerHTML) };
   });
+  run("auto", "", null, (TR, ctx) => {
+    const T = ctx.OWCS_SHEET_TIERS;
+    const perMatch = T.matches.map(() => 0);
+    T.maps.forEach((mp) => { perMatch[mp.m] += 1; });
+    /* An independent count: maps of matches dated in [from, to], any region. */
+    const count = (from, to) => T.matches.reduce((n, m, i) => n + (m.d && m.d >= from && m.d <= to ? perMatch[i] : 0), 0);
+    const r = TR.resolve();
+    const steps = TR.AUTO_STEPS.map((t) => ({ t, maps: count(TR.addDays(r.to, -(Number(t) - 1)), r.to) }));
+    const el = { dataset: {}, classList: { add: () => {} }, setAttribute: () => {}, addEventListener: () => {},
+      querySelector: () => null, innerHTML: "" };
+    TR.mount(el, {});
+    const regions = ["na", "emea", "korea", "china", "japan", "pacific"].map((reg) => {
+      const rr = TR.resolve({ region: reg });
+      return { reg, auto: rr.auto, maps: rr.maps, days: rr.days, counted: TR.mapsIn(rr.from, rr.to, reg),
+        shorter: TR.AUTO_STEPS.slice(0, TR.AUTO_STEPS.indexOf(rr.auto)).map((t) => TR.mapsIn(TR.addDays(rr.to, -(Number(t) - 1)), rr.to, reg)) };
+    });
+    return { r: Object.assign(pick(r), { auto: r.auto, maps: r.maps, short: r.short }), steps, min: TR.autoMin(),
+      html: el.innerHTML, phrase: TR.phrase(), regions };
+  });
+  run("autoMin", "", null, (TR, ctx) => { ctx.OWCS_SHEET_TIERS.weights.autoMinMaps = 1; return TR.resolve().auto; });
+  run("autoLink", "?t=auto", { t: "30" }, (TR) => TR.get().t);
+  run("autoPickClearsUrl", "?t=30", null, (TR, ctx, url) => { TR.set({ t: "auto" }); return url.search; });
   run("listeners", "", null, (TR) => { let seen = null; TR.onChange((r) => { seen = r.key; }); TR.set({ t: "30" }); return seen; });
   console.log(JSON.stringify(out));
 });
@@ -149,13 +173,44 @@ class TimeRange(unittest.TestCase):
             raise AssertionError(out.stderr)
         cls.o = json.loads(out.stdout)
 
-    def test_default_is_the_last_7_days(self):
+    def test_default_is_auto(self):
         d = self.o["default"]
-        self.assertEqual(d["def"], "7")
-        self.assertEqual(d["r"]["key"], "7")
+        self.assertEqual(d["def"], "auto")
+        self.assertEqual(d["r"]["key"], "auto")
         self.assertEqual(d["r"]["to"], d["max"])
-        self.assertEqual(d["r"]["from"], add_days(d["max"], -6))
-        self.assertEqual(d["r"]["prev"], {"from": add_days(d["max"], -13), "to": add_days(d["max"], -7), "days": 7})
+        n = d["r"]["days"]
+        self.assertIn(n, (1, 2, 3, 7, 14, 30))
+        self.assertEqual(d["r"]["from"], add_days(d["max"], -(n - 1)))
+        self.assertEqual(d["r"]["prev"], {"from": add_days(d["max"], -(2 * n - 1)), "to": add_days(d["max"], -n), "days": n})
+
+    def test_auto_takes_the_shortest_step_with_enough_maps(self):
+        a = self.o["auto"]
+        self.assertEqual(a["min"], 60)
+        self.assertEqual([s["t"] for s in a["steps"]], ["1", "2", "3", "7", "14", "30"])
+        enough = [s for s in a["steps"] if s["maps"] >= a["min"]]
+        want = enough[0] if enough else a["steps"][-1]
+        self.assertEqual(a["r"]["auto"], want["t"])
+        self.assertEqual(a["r"]["maps"], want["maps"])
+        self.assertEqual(a["r"]["days"], int(want["t"]))
+        # the bar's Auto button names the window it picked, and is pressed
+        label = {"1": "24h", "2": "48h", "3": "72h"}.get(want["t"], want["t"] + "d")
+        self.assertEqual(a["r"]["short"], "Auto · " + label)
+        self.assertRegex(a["html"], r'<button type="button" data-t="auto" aria-pressed="true"[^>]*>Auto · ' + label + "</button>")
+        self.assertIn(a["phrase"], ("the last 24 hours", "the last 48 hours", "the last 72 hours", "the last 7 days",
+                                    "the last 14 days", "the last 30 days"))
+        # a lower bar picks a shorter window: the rule reads weights.autoMinMaps
+        self.assertEqual(self.o["autoMin"], "1")
+
+    def test_auto_follows_the_region(self):
+        for row in self.o["auto"]["regions"]:
+            self.assertEqual(row["maps"], row["counted"], row["reg"])
+            # every shorter step had too few maps; the pick has enough or is the last step
+            self.assertTrue(all(n < 60 for n in row["shorter"]), row)
+            self.assertTrue(row["maps"] >= 60 or row["auto"] == "30", row)
+
+    def test_auto_links(self):
+        self.assertEqual(self.o["autoLink"], "auto")
+        self.assertEqual(self.o["autoPickClearsUrl"], "")
 
     def test_a_region_counts_back_from_its_own_newest_map(self):
         for row in self.o["region"]:
@@ -172,31 +227,31 @@ class TimeRange(unittest.TestCase):
         self.assertEqual(self.o["url1"], "1")
         self.assertEqual(self.o["url14"], "14")
         self.assertEqual(self.o["url90"], "90")
-        # A window the control never offers opens the last 7 days instead
-        # of breaking.
+        # A window the control never offers opens the default (Auto)
+        # instead of breaking.
         for k in ("unknownUrl5", "unknownUrlYear"):
-            self.assertEqual(self.o[k], "7", k)
+            self.assertEqual(self.o[k], "auto", k)
 
     def test_no_season_or_stage_range(self):
-        self.assertEqual(self.o["noSeason"], "7")
-        self.assertEqual(self.o["noStage"], "7")
+        self.assertEqual(self.o["noSeason"], "auto")
+        self.assertEqual(self.o["noStage"], "auto")
         html = self.o["control"]
         self.assertNotIn("season", html.lower())
         self.assertNotIn("stage", html.lower())
 
-    def test_four_buttons_and_custom_suggests_the_rest(self):
+    def test_five_buttons_and_custom_suggests_the_rest(self):
         html = self.o["control"]
         quick = re.findall(r'<button type="button" data-t="([^"]+)"', html)
-        self.assertEqual(quick, ["1", "7", "30"])
+        self.assertEqual(quick, ["auto", "1", "7", "30"])
         self.assertRegex(html, r'<button type="button" data-t-more[^>]*>Custom')
         sugg = re.search(r'<div class="trange__sugg">(.*?)</div>', html, re.S).group(1)
         self.assertEqual(re.findall(r'data-t="([^"]+)"', sugg), ["patch", "2", "3", "14", "60", "90"])
         self.assertIn('class="trange__pick"', html)
-        # On a phone it is one menu: the three quick windows, then the
-        # suggestions and "Pick dates…" under More.
+        # On a phone it is one menu: Auto and the three quick windows, then
+        # the suggestions and "Pick dates…" under More.
         menu = re.search(r'<select class="input" data-t-select>.*?</select>', html, re.S).group(0)
         self.assertEqual(re.findall(r'<option value="([^"]+)"', menu),
-                         ["1", "7", "30", "patch", "2", "3", "14", "60", "90", "custom"])
+                         ["auto", "1", "7", "30", "patch", "2", "3", "14", "60", "90", "custom"])
         self.assertIn('<optgroup label="More">', menu)
 
     def test_a_page_can_put_a_region_menu_in_the_bar(self):
@@ -213,17 +268,17 @@ class TimeRange(unittest.TestCase):
     def test_url_then_memory_then_default(self):
         self.assertEqual(self.o["urlBeatsStore"], "7")
         self.assertEqual(self.o["storeBeatsDefault"], "30")
-        self.assertEqual(self.o["badUrl"], "7")
-        self.assertEqual(self.o["badCustom"], "7")
+        self.assertEqual(self.o["badUrl"], "auto")
+        self.assertEqual(self.o["badCustom"], "auto")
 
     def test_older_links_still_open_their_window(self):
         self.assertEqual(self.o["legacyRange"], "30")
         # season and stage links no longer have a window of their own
-        self.assertEqual(self.o["legacySeason"], "7")
-        self.assertEqual(self.o["legacyStage"], "7")
+        self.assertEqual(self.o["legacySeason"], "auto")
+        self.assertEqual(self.o["legacyStage"], "auto")
         a = self.o["legacyAsof"]
         self.assertEqual((a["key"], a["from"], a["to"]), ("custom", "2026-06-01", "2026-06-30"))
-        self.assertEqual(self.o["legacyHome"], "7")
+        self.assertEqual(self.o["legacyHome"], "auto")
         self.assertEqual(self.o["legacyComps"], "30")
 
     def test_a_change_is_written_to_the_url_and_remembered(self):
@@ -235,8 +290,9 @@ class TimeRange(unittest.TestCase):
 
     def test_options_and_widening(self):
         b = self.o["buildOpts"]
-        self.assertEqual(b["asOf"], self.o["default"]["max"])
-        self.assertEqual(b["from"], add_days(self.o["default"]["max"], -6))
+        d = self.o["default"]
+        self.assertEqual(b["asOf"], d["max"])
+        self.assertEqual(b["from"], add_days(d["max"], -(d["r"]["days"] - 1)))
         self.assertEqual(self.o["widen"], ["30", "patch"])
 
 
@@ -262,7 +318,7 @@ class TimeRange(unittest.TestCase):
 
     def test_no_patch_on_record_means_no_patch_option(self):
         o = self.o["noPatchFile"]
-        self.assertEqual(o["t"], "7")
+        self.assertEqual(o["t"], "auto")
         self.assertEqual(o["vs"], "the previous window")
         self.assertFalse(o["offered"])
 

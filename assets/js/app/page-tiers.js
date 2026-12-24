@@ -424,7 +424,7 @@
       '<td class="tr-hero">' + P.heroTile(r.id, { size: "sm", link: true }) + "</td>" +
       '<td class="small">' + esc(P.roleLine(r.id, r.role) || "—") + "</td>" +
       '<td class="num">' + pct(r.pickShare) + "</td>" +
-      '<td class="num">' + pct(r.rawWin) + "</td>" +
+      '<td class="num">' + pct(r.rawWin) + (P.tierUI ? P.tierUI.range(r.winRange, r.decided) : "") + "</td>" +
       '<td class="num"><strong>' + pct(r.adjWin, 1) + "</strong></td>" +
       '<td class="num">' + signed(r.value) + "</td>" +
       '<td class="num"><span class="' + sampleClass(r.decided) + '">' + r.decided.toFixed(1) + "</span></td>" +

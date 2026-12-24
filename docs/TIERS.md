@@ -54,11 +54,14 @@ a separate nav slot.
 | Power ranking | Every team's power as of the viewing date: Elo + standings, movement since the range start. |
 | How it's scored | The formulas and every weight, read live from the data file. |
 
-Controls (all kept in the URL): the site-wide time range (`t`: 7 / 14 / 30 / 90 days,
-or under "Custom…" the last 24 / 48 / 72 hours, 60 days or your own dates), region
+Controls (all kept in the URL): the site-wide time range (`t`: Auto, the default; 24 hours,
+7 / 30 days; or under "Custom…" the patch, 48 / 72 hours, 14 / 60 / 90 days or your own
+dates). Auto (owner, 2026-12-24) is the shortest of 24 / 48 / 72 hours and 7 / 14 / 30 days
+holding at least 60 maps (`weights.autoMinMaps` overrides it), else 30 days; its button names
+the window it picked ("Auto · 72h"). Region
 (in the pinned range bar, beside the dates), role, map, tab. There is no whole-season
 or per-stage range; old `?t=season`, `?t=stage:…` and `?range=season` links open the
-default 14 days. Old `?range=` / `?asof=` / `?from=` links still open the window they
+default (Auto). Old `?range=` / `?asof=` / `?from=` links still open the window they
 meant. The dates are per day, so "24 hours" is the newest match day in view.
 
 ## Dates are estimates

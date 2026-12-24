@@ -232,5 +232,81 @@ class CompsPageWiring(unittest.TestCase):
         self.assertNotIn("not seconds played", page)
 
 
+HELD_DRIVER = r"""
+const fs = require("fs"), vm = require("vm");
+const CB = require(process.argv[1]);
+const S = require(process.argv[2]);
+const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(process.argv[3], "utf8"), ctx);
+const T = ctx.OWCS_SHEET_TIERS;
+const all = CB.build(T, {});
+let held = 0, sides = 0;
+for (const mp of T.maps) for (const s of ["a", "b"]) {
+  const sd = mp[s];
+  if (sd && sd.c && sd.c.length === 5 && (sd.h || []).length) { sides += 1; if (sd.h.length === 5) held += 1; }
+}
+const rows = all.all.map((c) => ({ n: c.n, wins: c.wins, losses: c.losses, held: c.held, swapped: c.swapped,
+  avg: c.avgSwaps, raw: c.rawWin, range: c.winRange }));
+const sure = CB.build(T, { sort: "sure", minMaps: 3 }).comps.slice(0, 40).map((c) => c.winRange ? c.winRange.lo : null);
+console.log(JSON.stringify({
+  rows, held, sides, sure,
+  w68: S.wilson(6, 8), w60: S.wilson(60, 100), w0: S.wilson(0, 0), w00: S.wilson(0, 5),
+  load8: S.swapLoad({ h: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 0.5], [7, 0.5], [8, 0.5]] }),
+  load5: S.swapLoad({ h: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1]] }),
+}));
+"""
+
+
+@unittest.skipUnless(NODE, "node is not installed")
+class HeldSwappedAndRanges(unittest.TestCase):
+    """Owner, 2026-12-24: credit each comp honestly. A comp's record is
+    split into maps where its five were all the team was listed with
+    (held) and maps where the team was listed with more (swapped), and
+    every win rate carries a Wilson 95% range."""
+
+    @classmethod
+    def setUpClass(cls):
+        tier = os.path.join(ROOT, "assets", "js", "app", "tierstats.js")
+        out = subprocess.run([NODE, "-e", HELD_DRIVER, MODULE, tier, EXPORT], capture_output=True,
+                             text=True, encoding="utf-8", timeout=180)
+        if out.returncode != 0:
+            raise AssertionError(out.stderr)
+        cls.o = json.loads(out.stdout)
+
+    def test_wilson_matches_known_values(self):
+        o = self.o
+        self.assertAlmostEqual(o["w68"]["lo"], 0.409, places=3)
+        self.assertAlmostEqual(o["w68"]["hi"], 0.929, places=3)
+        self.assertAlmostEqual(o["w60"]["lo"], 0.502, places=3)
+        self.assertAlmostEqual(o["w60"]["hi"], 0.691, places=3)
+        self.assertIsNone(o["w0"])
+        self.assertEqual(o["w00"]["lo"], 0)
+
+    def test_swap_load_counts_heroes_beyond_five(self):
+        self.assertEqual(self.o["load8"], 3)
+        self.assertEqual(self.o["load5"], 0)
+
+    def test_held_and_swapped_add_up(self):
+        for r in self.o["rows"]:
+            self.assertEqual(r["held"]["n"] + r["swapped"]["n"], r["n"], r)
+            self.assertEqual(r["held"]["w"] + r["swapped"]["w"], r["wins"], r)
+            self.assertEqual(r["held"]["l"] + r["swapped"]["l"], r["losses"], r)
+            self.assertGreaterEqual(r["avg"], 0)
+        self.assertEqual(sum(r["held"]["n"] for r in self.o["rows"]), self.o["held"])
+        self.assertEqual(sum(r["n"] for r in self.o["rows"]), self.o["sides"])
+
+    def test_every_decided_rate_has_a_range_around_it(self):
+        for r in self.o["rows"]:
+            if r["wins"] + r["losses"] == 0:
+                self.assertIsNone(r["range"])
+                continue
+            self.assertLessEqual(r["range"]["lo"], r["raw"] + 1e-9)
+            self.assertGreaterEqual(r["range"]["hi"], r["raw"] - 1e-9)
+
+    def test_most_reliable_sorts_by_the_bottom_of_the_range(self):
+        lo = [x for x in self.o["sure"] if x is not None]
+        self.assertEqual(lo, sorted(lo, reverse=True))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

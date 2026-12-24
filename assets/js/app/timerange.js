@@ -7,10 +7,20 @@
    bar that sticks under the header, so the range is never more than a
    glance and a tap away however far down a page someone has scrolled.
 
-   Default: the last 7 days. People open this site for what is winning
-   now; a season average buries this week's meta under February's.
+   Default: Auto (owner, 2026-12-24: "fix the hours when matches aren't
+   available from 24-48-72 hours - 30 days ... the scaling to auto change
+   to what will fit best"). Auto takes the shortest of 24 h, 48 h, 72 h,
+   7, 14 and 30 days that holds at least 60 maps (weights.autoMinMaps
+   overrides it), counted back from the newest map in view, and 30 days
+   when none does. 60 is about where the hero tiers stop jumping from one
+   window to the next on the 2026 data (40 left S tier swinging between
+   three and five heroes on adjacent windows). So a
+   busy weekend shows that weekend, and a quiet week or a region that
+   has not played lately widens by itself instead of showing a handful
+   of maps. The Auto button names the window it picked ("Auto · 72h").
 
-   On the bar: 24 hours · 7 days · 30 days · Custom (owner, 2026-12-05).
+   On the bar: Auto · 24 hours · 7 days · 30 days · Custom (owner,
+   2026-12-05; Auto added 2026-12-24).
    Custom opens a short menu of the other windows that matter, so dates
    are rarely needed, with the date fields last:
      1 · 2 · 3               the last 24 / 48 / 72 hours (whole match days)
@@ -29,7 +39,7 @@
    Region: a page can put a region menu in the bar (opt.regions), so the
    region sits beside the dates however far down the page someone is.
 
-   State: ?t=1 … ?t=90 | ?t=patch | ?t=prevpatch | ?t=custom&tf=…&tt=…
+   State: ?t=auto (or nothing) | ?t=1 … ?t=90 | ?t=patch | ?t=prevpatch | ?t=custom&tf=…&tt=…
    The URL wins, so a shared link shows what its sender saw; otherwise the
    last range this browser chose is remembered (localStorage, a per-viewer
    convenience — a missing or blocked store simply means the default).
@@ -50,11 +60,14 @@
 
   /* On the bar: 24 hours, 7 days, 30 days, Custom. Custom's menu
      suggests the rest. */
-  const DEFAULT = "7";
+  const AUTO = "auto";
+  const DEFAULT = AUTO;
+  const AUTO_STEPS = ["1", "2", "3", "7", "14", "30"];
+  const autoMin = () => Number(((T && T.weights) || {}).autoMinMaps) || 60;
   const HOURS = ["1", "2", "3"];
   const DAYS = ["1", "2", "3", "7", "14", "30", "60", "90"];
   const QUICK = [["1", "24 hours"], ["7", "7 days"], ["30", "30 days"]];
-  const quickList = () => QUICK.concat([["custom", "Custom"]]);
+  const quickList = () => [[AUTO, "Auto"]].concat(QUICK, [["custom", "Custom"]]);
   const PREV = "prevpatch";
   /* Custom's suggestions, most useful first. */
   /* One patch entry only, "Patch": the newest patch (owner, 2026-12-05).
@@ -69,6 +82,8 @@
   const longLabel = (t) => (t === PATCH ? "Patch" : t === PREV ? "Last patch" :
     isHours(t) ? "Last " + Number(t) * 24 + " hours" : "Last " + t + " days");
   const shortLabel = (t) => (t === PATCH ? "Patch" : t === PREV ? "Last patch" : isHours(t) ? Number(t) * 24 + " hours" : t + " days");
+  /* "72h", "7d": the window Auto picked, on its button. */
+  const tinyLabel = (t) => (isHours(t) ? Number(t) * 24 + "h" : t + "d");
 
   const DAY = 86400000;
   const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
@@ -104,6 +119,36 @@
     return d || maxDate();
   }
 
+  /* Maps in a window, by the same region rule. Counted from the maps
+     list (one entry per map), so it matches tierStats' "N maps". */
+  let perMatch = null;
+  function mapsIn(from, to, region) {
+    const matches = (T && T.matches) || [];
+    if (!perMatch) {
+      perMatch = matches.map(() => 0);
+      ((T && T.maps) || []).forEach((mp) => { if (perMatch[mp.m] != null) perMatch[mp.m] += 1; });
+    }
+    let n = 0;
+    matches.forEach((m, i) => { if (m.d && m.d >= from && m.d <= to && inRegion(m, region)) n += perMatch[i]; });
+    return n;
+  }
+
+  /* Auto: the shortest step holding at least autoMin() maps, else the
+     longest step. Cached per region (the dataset never changes). */
+  const autoCache = new Map();
+  function autoStep(region, max) {
+    const k = (region || "") + "|" + max;
+    if (autoCache.has(k)) return autoCache.get(k);
+    let pick = null;
+    for (const t of AUTO_STEPS) {
+      const n = max ? mapsIn(addDays(max, -(Number(t) - 1)), max, region || null) : 0;
+      pick = { t: t, maps: n };
+      if (n >= autoMin()) break;
+    }
+    autoCache.set(k, pick);
+    return pick;
+  }
+
   /* Balance patches, newest first, each with `from`: the first day its
      window counts (owcsFrom when the tournament lagged the live game). */
   function patchList() {
@@ -135,6 +180,7 @@
 
   function clean(v) {
     if (!v || !v.t) return null;
+    if (v.t === AUTO) return { t: AUTO };
     if (DAYS.indexOf(String(v.t)) >= 0) return { t: String(v.t) };
     if (v.t === PATCH && latestPatch()) return { t: PATCH };
     if (v.t === PREV && latestPatch()) return { t: PATCH };
@@ -154,6 +200,14 @@
     opt = opt || {};
     const max = latest(opt.region) || maxDate();
     const t = state.t;
+    if (t === AUTO) {
+      const step = autoStep(opt.region || null, max);
+      const n = Number(step.t);
+      const from = addDays(max, -(n - 1));
+      return { key: AUTO, auto: step.t, maps: step.maps, from: from, to: max, days: n,
+        label: "Auto · " + longLabel(step.t), short: "Auto · " + tinyLabel(step.t),
+        prev: { from: addDays(from, -n), to: addDays(from, -1), days: n } };
+    }
     if (DAYS.indexOf(t) >= 0) {
       const n = Number(t);
       const from = addDays(max, -(n - 1));
@@ -192,6 +246,7 @@
      "the last 24 hours", "Oct 1 – Oct 14". */
   const phrase = (opt) => {
     const r = resolve(opt);
+    if (r.key === AUTO) return longLabel(r.auto).replace(/^Last/, "the last");
     if (DAYS.indexOf(r.key) >= 0) return longLabel(r.key).replace(/^Last/, "the last");
     if (r.key === PATCH) return "since the " + fmt(r.from) + " patch";
     if (r.key === PREV) return "the " + fmt(r.from) + " patch";
@@ -224,6 +279,12 @@
     const extra = state.t === "custom" || inMore(state.t);
     const open = !!(host && host._open);
     const quick = '<div class="seg trange__seg" role="group" aria-label="Time range">' + quickList().map((q) => {
+      if (q[0] === AUTO) {
+        /* Auto names the window it picked, so the bar always says what is in use. */
+        const on = state.t === AUTO;
+        return '<button type="button" data-t="' + AUTO + '" aria-pressed="' + on + '"' +
+          (on ? ' aria-label="' + esc(r.label) + '"' : "") + ">" + esc(on ? r.short : "Auto") + "</button>";
+      }
       if (q[0] !== "custom") {
         return '<button type="button" data-t="' + q[0] + '" aria-pressed="' + (state.t === q[0]) + '">' + esc(q[1]) + "</button>";
       }
@@ -245,6 +306,7 @@
        row high: every window, then dates. */
     const all = '<label class="trange__all"><span class="visually-hidden">Time range</span>' +
       '<select class="input" data-t-select>' +
+      '<option value="' + AUTO + '"' + sel(AUTO) + ">" + esc(state.t === AUTO ? r.short : "Auto") + "</option>" +
       QUICK.map((q) => '<option value="' + q[0] + '"' + sel(q[0]) + ">" + esc(q[1]) + "</option>").join("") +
       '<optgroup label="More">' + more().map((x) => '<option value="' + x[0] + '"' + sel(x[0]) + ">" + esc(x[1]) + "</option>").join("") +
       '<option value="custom"' + sel("custom") + ">Pick dates…</option></optgroup>" +
@@ -421,8 +483,10 @@
   }
 
   /* For an empty or thin result: one tap to a wider window. */
-  function widenHtml(inBar) {
-    const next = (["30", "60", "90"].indexOf(state.t) >= 0 ? (state.t === "90" ? [] : ["90"]) : ["30"]).concat(latestPatch() && state.t !== PATCH ? [PATCH] : []);
+  function widenHtml(inBar, opt) {
+    /* Auto widens from the window it picked. */
+    const cur = state.t === AUTO ? resolve(opt).auto : state.t;
+    const next = (["30", "60", "90"].indexOf(cur) >= 0 ? (cur === "90" ? [] : ["90"]) : ["30"]).concat(latestPatch() && state.t !== PATCH ? [PATCH] : []);
     if (!next.length) return "";
     if (inBar) {
       return '<span class="trange__widen trange__widen--bar">' + next.map((t) => '<button type="button" class="trange__wbtn" data-t-widen="' +
@@ -436,7 +500,7 @@
     if (b) set({ t: b.dataset.tWiden });
   });
 
-  P.timeRange = { DEFAULT: DEFAULT, get: () => Object.assign({}, state), resolve: resolve, phrase: phrase, prevPhrase: prevPhrase,
+  P.timeRange = { DEFAULT: DEFAULT, AUTO: AUTO, AUTO_STEPS: AUTO_STEPS, autoMin: autoMin, mapsIn: mapsIn, get: () => Object.assign({}, state), resolve: resolve, phrase: phrase, prevPhrase: prevPhrase,
     patches: patchList, latestPatch: latestPatch, buildOpts: buildOpts, set: set,
     onChange: onChange, mount: mount, note: note, setRegion: setRegion, widenHtml: widenHtml, addDays: addDays, longLabel: longLabel };
 })();
