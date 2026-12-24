@@ -7061,6 +7061,127 @@ html.admin-locked main { display: none !important; }
 .admin-gate__msg { margin: 0; color: var(--red); font-size: 13.5px; }
 .admin-gate__back { margin: 0; font-size: 13.5px; }
 
+/* Fight maps (fights.html): a drawn floor plan with the heat laid on it,
+   the round as a rail under it, and the fights it is made of. */
+.fm-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-5); padding: var(--s-5) 0 var(--s-4); }
+.fm-head h1 { font-size: clamp(52px, 7vw, 92px); line-height: .82; color: var(--ice); }
+.fm-points { display: flex; gap: var(--s-2); }
+.fm-point { display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3); text-align: left;
+  color: var(--tx); background: var(--navy); border: 2px solid transparent; border-radius: var(--r-2); cursor: pointer; }
+.fm-point svg { width: 78px; height: 42px; flex: none; }
+.fm-point path { fill: var(--line-3); }
+.fm-point b { display: block; font: 700 21px/1 var(--f-display); text-transform: uppercase; }
+.fm-point small { font-size: 12.5px; color: var(--tx-2); }
+.fm-point:hover { background: var(--s2); }
+.fm-point[aria-pressed="true"] { border-color: var(--mint); }
+.fm-point[aria-pressed="true"] path { fill: var(--mint); }
+
+.fm-board { position: relative; overflow: hidden; background: var(--bg-deep); border-radius: var(--r-3) var(--r-3) 0 0; scroll-margin-top: calc(var(--header-h) + 8px); }
+.fm-plan { position: relative; min-width: 0; }
+.fm-svg { display: block; width: 100%; height: auto; max-height: max(420px, calc(100vh - 330px)); }
+.fm-base { fill: #020B15; stroke: #020B15; stroke-width: 10; stroke-linejoin: round; }
+.fm-floor { fill: #143052; }
+.fm-room { fill: #0C2240; }
+.fm-heat { mix-blend-mode: screen; }
+.fm-edge, .fm-wall, .fm-ledge, .fm-stair, .fm-door, .fm-obj, .fm-pack, .fm-spawn, .fm-run { fill: none; stroke-linejoin: round; }
+.fm-edge { stroke: #D5E4F3; stroke-width: 3.4; }
+.fm-wall { stroke: #9DB9D6; stroke-width: 3; }
+.fm-door { stroke: #0F2747; stroke-width: 6; }
+.fm-ledge { stroke: #5E82A8; stroke-width: 1.6; }
+.fm-stair { stroke: #3F638A; stroke-width: 1.6; }
+.fm-prop { fill: #2A4B73; stroke: #7F9FC0; stroke-width: 1.6; }
+.fm-pack { stroke: #7DB9FF; stroke-width: 4; }
+.fm-spawn { stroke: var(--ice); stroke-width: 9; }
+.fm-obj { stroke: var(--ice); stroke-width: 5; }
+.fm-over { position: absolute; inset: var(--s-4) var(--s-5) auto; display: flex; justify-content: space-between; align-items: start; pointer-events: none; }
+.fm-over h2 { font-size: 40px; line-height: 1; color: var(--ice); }
+.fm-key { display: flex; align-items: center; gap: var(--s-2); margin: 6px 0 0; font-size: 12.5px; color: var(--tx-2); }
+.fm-key i { width: 96px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #14529F, #218FFE 35%, #2EE8BD 70%, #F5F9FC); }
+
+/* A fight open: its VOD and the map, side by side. */
+.fm-board.is-replay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.fm-board.is-bare { grid-template-columns: minmax(0, 1fr); }
+.fm-board.is-bare .fm-plan { display: none; }
+.fm-video { aspect-ratio: 16 / 9; width: 100%; max-height: 74vh; background: #000; }
+.fm-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.fm-video:has(> .fight-video__link) { display: grid; place-items: center; }
+.fight-video__link { color: var(--ice); font-weight: 700; }
+.fm-run { stroke-width: 4; stroke-linecap: round; opacity: .75; }
+.fm-run--a { stroke: var(--ice); }
+.fm-run--b { stroke: var(--live); }
+.fm-you circle:first-child { fill: none; stroke-width: 3; }
+.fm-you circle { stroke: currentColor; fill: currentColor; }
+.fm-you.is-past { opacity: .35; }
+.fm-you--a { color: var(--ice); }
+.fm-you--b { color: var(--live); }
+.fm-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) var(--s-5); background: var(--s1); }
+.fm-now__t { display: grid; gap: 6px var(--s-6); grid-template-columns: auto minmax(230px, 1fr) minmax(230px, 1fr); align-items: center; }
+.fm-now__b { display: flex; gap: var(--s-2); }
+
+/* The round, left to right: first fight, then the holder's percent. */
+.fm-rail { display: flex; gap: 2px; background: var(--bg-deep); border-radius: 0 0 var(--r-3) var(--r-3); overflow: hidden; }
+.fm-leg, .fm-all { position: relative; flex: 1 1 0; min-width: 0; display: grid; align-content: end; gap: 3px; padding: 48px var(--s-4) var(--s-3); text-align: left;
+  color: var(--tx); background: var(--navy); border: 0; cursor: pointer; }
+.fm-all { flex: 0 0 116px; }
+.fm-leg b, .fm-all b { font: 700 21px/1 var(--f-display); text-transform: uppercase; white-space: nowrap; }
+.fm-leg small, .fm-all small { display: flex; justify-content: space-between; gap: var(--s-2); font-size: 12.5px; color: var(--tx-2); white-space: nowrap; }
+.fm-leg em { font-style: normal; }
+.fm-leg:hover, .fm-all:hover { background: var(--s2); }
+.fm-leg[disabled] { cursor: default; opacity: .5; }
+.fm-ticks { position: absolute; left: var(--s-4); right: var(--s-4); top: 14px; height: 22px; border-bottom: 3px solid var(--line-2); }
+.fm-ticks i { position: absolute; bottom: 0; width: 3px; height: 18px; margin-left: -1px; background: var(--blue); }
+.fm-leg[aria-pressed="true"], .fm-all[aria-pressed="true"] { background: var(--mint); color: var(--navy); }
+.fm-leg[aria-pressed="true"] small, .fm-all[aria-pressed="true"] small { color: var(--navy); }
+.fm-leg[aria-pressed="true"] .fm-ticks { border-color: var(--navy); }
+.fm-leg[aria-pressed="true"] .fm-ticks i { background: var(--navy); }
+
+.fm-teams { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 var(--s-6); }
+.fm-chip { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-3); font-weight: 600; font-size: 14px;
+  color: var(--tx); background: var(--navy); border: 2px solid transparent; border-radius: var(--r-pill); cursor: pointer; }
+.fm-chip span { white-space: nowrap; }
+.fm-chip:hover { background: var(--s2); }
+.fm-chip[aria-pressed="true"] { border-color: var(--mint); }
+.fm-h { margin-bottom: var(--s-3); font-size: 34px; color: var(--ice); }
+.fm-h:empty { display: none; }
+.fm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.fm-fight { width: 100%; display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-4); text-align: left; color: inherit; background: var(--navy);
+  border: 2px solid transparent; border-radius: var(--r-2); cursor: pointer; }
+.fm-fight:hover { background: var(--s1); }
+.fm-fight[aria-pressed="true"] { border-color: var(--mint); }
+.fm-fight__s { font-size: 13px; color: var(--tx-2); }
+.fm-team { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 3px var(--s-2); align-items: center; color: var(--tx-2); font-size: 14.5px; }
+.fm-mark { width: 24px; height: 24px; display: grid; place-items: center; overflow: hidden; }
+.fm-mark > * { max-width: 24px; max-height: 24px; }
+.fm-team > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-team em { font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fm-team em b { font: 700 20px/1 var(--f-display); }
+.fm-team u { grid-column: 1 / -1; height: 4px; background: var(--line); text-decoration: none; }
+.fm-team s { display: block; height: 100%; background: var(--line-3); }
+.fm-team.is-win { color: var(--tx); font-weight: 700; }
+.fm-team.is-win s { background: var(--blue); }
+@media (max-width: 900px) {
+  .fm-board.is-replay { grid-template-columns: minmax(0, 1fr); }
+  .fm-now__t { grid-template-columns: minmax(0, 1fr); flex: 1 1 100%; }
+}
+@media (max-width: 700px) {
+  .fm-head { padding-top: var(--s-4); }
+  .fm-points { width: 100%; }
+  .fm-point { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--s-2); }
+  .fm-point svg { width: 100%; height: 38px; }
+  .fm-point b { font-size: 18px; }
+  .fm-svg { max-height: none; }
+  .fm-over { position: static; justify-content: flex-end; padding: 0 var(--s-3) var(--s-3); }
+  .fm-over h2, .fm-leg em { display: none; }
+  .fm-teams { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(var(--s-4) * -1); padding: 2px var(--s-4) 2px 0; scrollbar-width: none; }
+  .fm-chip { flex: none; }
+  .fm-rail { flex-wrap: wrap; }
+  .fm-all { flex: 1 1 100%; grid-auto-flow: column; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-4); }
+  .fm-leg { flex: 1 1 calc(50% - 2px); }
+  .fm-now { padding: var(--s-4); }
+  .fm-now__b { width: 100%; flex-wrap: wrap; }
+  .fm-now__b .btn { flex: 1 1 auto; }
+}
+
 /* Likely win range (tierUI.range, owner's ask 2026-12-24): a 0-100%
    track, the 95% range filled, a tick at 50%. Green when the whole
    range is above 50%, red below, plain when it straddles 50%. Static:

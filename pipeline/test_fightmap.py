@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Fight maps: the HUD reader against real broadcast frames, and the fight
+and stage rules against made-up timelines. No network."""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FRAMES = os.path.join(ROOT, "reports", "ingest", "qad-twis-nepal", "frames")
+
+from fightmap import stages  # noqa: E402
+
+fails = 0
+
+
+def check(name, got, want):
+    global fails
+    ok = got == want
+    fails += not ok
+    print(("ok   " if ok else "FAIL ") + name + ("" if ok else f": got {got!r}, want {want!r}"))
+
+
+# (frame, dead a, dead b, owner, point): read by eye off each frame.
+SEEN = [
+    (1940, "...XX", ".....", "a", "B"), (2175, "X..X.", ".....", None, "C"),
+    (2394, "X....", ".X...", "b", "C"), (2395, "X....", ".....", "b", "C"),
+    (2535, ".....", ".....", "b", "A"), (2574, "XX.XX", ".....", None, "A"),
+    (2575, "X....", ".....", "b", "A"),
+]
+
+
+def real_frames():
+    import cv2
+    from fightmap import hud
+    for n, a, b, owner, point in SEEN:
+        img = cv2.imread(os.path.join(FRAMES, f"frame_{n}.jpg"))
+        dead = {s: "".join("X" if x else "." for x in v) for s, v in hud.read_dead(img).items()}
+        check(f"{n} dead", (dead["a"], dead["b"]), (a, b))
+        r = hud.read(img, text=False)
+        check(f"{n} left", r["left"], "blue")
+        check(f"{n} owner", r["owner"], owner)
+        check(f"{n} point", hud.read_point(img), point)
+        check(f"{n} watched", r["watched"], "b")
+
+
+def timeline(seconds, dead=(), owner=lambda t: None, pct=lambda t: (0, 0), point=lambda t: "A"):
+    """dead: (side, slot, from, to)."""
+    rows = []
+    for i in range(int(seconds * 2)):
+        t = i / 2
+        d = {s: "".join("X" if any(x[0] == s and x[1] == k and x[2] <= t < x[3] for x in dead) else "."
+                        for k in range(5)) for s in "ab"}
+        rows.append({"t": t, "dead": d, "owner": owner(t), "pct": list(pct(t)), "point": point(t)})
+    return rows
+
+
+def rules():
+    rows = timeline(200, dead=[
+        ("a", 0, 20, 30), ("a", 1, 24, 34),                       # first fight
+        ("b", 2, 80, 90),                                         # one pick: no fight
+        ("b", 0, 120, 130), ("b", 1, 125, 135), ("a", 4, 132, 142),  # 70%+
+    ], owner=lambda t: "b" if t > 30 else None, pct=lambda t: (0, max(0, min(99, int((t - 30) * .85)))))
+    got = stages.fights(rows)
+    check("fights", [(f["stage"], f["start"], f["lost"], f["won"]) for f in got],
+          [("first", 20.0, [2, 0], "b"), ("seventy", 120.0, [1, 2], "a")])
+    rows[41]["dead"]["a"] = "....."                               # one bad frame
+    check("a flicker is not a second death", len(stages.deaths(rows)), 6)
+    ot = timeline(200, dead=[('a', 0, 20, 30), ('a', 1, 24, 34), ('b', 0, 170, 180), ('b', 1, 172, 182)],
+                  pct=lambda t: (0, max(0, min(99, int(t - 30)))))
+    check("overtime hides the disc, still the last fight", [f["stage"] for f in stages.fights(ot)], ["first", "last"])
+    noisy = timeline(60, pct=lambda t: (0, int(t)))
+    noisy[40]["pct"][1] = 92
+    noisy[50]["pct"][1] = None
+    check("a misread % is dropped", stages.percent(noisy, 1)[38:52:2], [19, 19, 21, 22, 23, 24, 24])
+    two = timeline(120, point=lambda t: "A" if t < 50 else "C")
+    check("a new point letter is a new round", len(stages.rounds(two)), 2)
+
+
+rules()
+try:
+    real_frames()
+except ImportError as exc:
+    print(f"skip real frames: {exc}")
+print("fightmap:", "FAILED" if fails else "ok")
+sys.exit(1 if fails else 0)
