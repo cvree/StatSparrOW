@@ -253,7 +253,7 @@ def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.nda
     log(f"lightglue {time.time() - t0:.0f}s, {len(used)} pairs matched")
 
 
-def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader) -> None:
+def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader, inliers=20) -> None:
     """COLMAP's own features: weaker per pair, a hundred times faster, so it
     can use every game at once."""
     import pycolmap
@@ -270,7 +270,7 @@ def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader
     po = pycolmap.ImportedPairingOptions()
     po.match_list_path = path
     vo = pycolmap.TwoViewGeometryOptions()
-    vo.min_num_inliers = 20
+    vo.min_num_inliers = inliers
     pycolmap.match_image_pairs(db, pairing_options=po, verification_options=vo)
     log(f"matching {time.time() - t0:.0f}s")
 
@@ -318,6 +318,8 @@ def main(argv=None) -> int:
     ap.add_argument("--matcher", choices=("sift", "learned"), default="sift")
     ap.add_argument("--near", type=int, default=3)
     ap.add_argument("--similar", type=int, default=12)
+    ap.add_argument("--inliers", type=int, default=20,
+                    help="matches two frames must share: more keeps a map's twin halves apart")
     ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
     ap.add_argument("--mappers", default="incremental")
     a = ap.parse_args(argv)
@@ -366,12 +368,12 @@ def main(argv=None) -> int:
     if a.matcher == "learned":
         learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)
     else:
-        sift(db, imgs, names, pr, ro)
+        sift(db, imgs, names, pr, ro, a.inliers)
 
     t0 = time.time()
     if a.matcher == "learned":
         vo = pycolmap.TwoViewGeometryOptions()
-        vo.min_num_inliers = 20
+        vo.min_num_inliers = a.inliers
         pycolmap.verify_matches(db, f"{work}/pairs.txt", vo)
         log(f"verified {time.time() - t0:.0f}s")
 
@@ -389,7 +391,7 @@ def main(argv=None) -> int:
             o.ignore_watermarks = True
             o.ba_refine_focal_length = a.refine
             o.ba_refine_extra_params = False
-            o.max_runtime_seconds = 7200
+            o.max_runtime_seconds = 9000
             o.max_num_models = 12
             o.min_model_size = 20
             models = pycolmap.incremental_mapping(db, imgs, dst, o)
