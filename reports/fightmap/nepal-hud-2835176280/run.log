@@ -1,0 +1,8 @@
+11:28:17 [fightmap] frames: {"ytdlpCalls": 0, "ffmpegCalls": 0, "framesRequested": 1920, "framesFromCache": 1920, "framesFetched": 0, "framesMissing": 0, "batches": 0, "rangeBatches": 0, "seconds": 0.0, "bytesDownloaded": null, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+11:28:17 [ WARN:0@0.190] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+11:28:26 [fightmap] states: {'no-hud': 298, 'gameplay': 1598, 'partial-hud': 24}
+11:32:25 [fightmap] 2835176280:7860:8820: 1598 live frames read
+11:32:25 [fightmap] frames: {"ytdlpCalls": 0, "ffmpegCalls": 0, "framesRequested": 1380, "framesFromCache": 1380, "framesFetched": 0, "framesMissing": 0, "batches": 0, "rangeBatches": 0, "seconds": 0.0, "bytesDownloaded": null, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+11:32:25 [ WARN:0@248.509] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+11:32:32 [fightmap] states: {'no-hud': 222, 'gameplay': 1147, 'partial-hud': 11}
+11:35:25 [fightmap] 2835176280:16200:16890: 1147 live frames read
