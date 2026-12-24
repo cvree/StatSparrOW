@@ -33,7 +33,6 @@ STIFF = 9000.0                    # how gently the plan bends between pins
 MIN_POINTS = 30                   # map points a frame must see to be trusted
 LEAD, TAIL = 6.0, 2.0             # seconds of play around the deaths
 FASTEST = 4.0                     # dashes and dives, against an ordinary run
-AGREE = 0.08                      # two builds agree within this share of the area's radius
 MIN_FRAMES = 3                    # placed frames a fight needs to be drawn
 
 
@@ -65,42 +64,6 @@ def square_up(xy: np.ndarray) -> float:
             ent -= float((h[h > 0] * np.log(h[h > 0])).sum())
         best = min(best, (ent, a))
     return best[1]
-
-
-def fit(a: np.ndarray, b: np.ndarray):
-    """The scale, turn and shift that lay a on b (Umeyama)."""
-    x, y = a.mean(0), b.mean(0)
-    U, S, V = np.linalg.svd((b - y).T @ (a - x))
-    D = np.diag([1, 1, np.sign(np.linalg.det(U @ V))])
-    R = U @ D @ V
-    s = np.trace(np.diag(S) @ D) / max(((a - x) ** 2).sum(), 1e-12)
-    return s, R, y - s * R @ x
-
-
-def agreed(one: dict, two: dict) -> tuple[set[float], int]:
-    """Frames that two separate builds of a point put in the same place, and
-    how many both placed. A build can bolt a stretch of play on in the wrong
-    spot and still look tidy; two builds rarely make the same mistake."""
-    rng, best, shared = np.random.default_rng(0), set(), 0
-    a = {round(p["t"], 1): p["c"] for p in one["poses"] if p["m"] == 0}
-    for m in {p["m"] for p in two["poses"]}:
-        b = {round(p["t"], 1): p["c"] for p in two["poses"] if p["m"] == m}
-        T = sorted(set(a) & set(b))
-        if len(T) < 20:
-            continue
-        shared += len(T)
-        X, Y = np.array([a[t] for t in T]), np.array([b[t] for t in T])
-        tol = AGREE * np.percentile(np.linalg.norm(Y - np.median(Y, 0), axis=1), 80)
-
-        def near(idx):
-            s, R, t = fit(X[idx], Y[idx])
-            return np.linalg.norm(s * X @ R.T + t - Y, axis=1) < tol
-        ok = max((near(rng.choice(len(T), 4, False)) for _ in range(3000)), key=np.sum)
-        for _ in range(5):
-            ok = near(ok) if ok.sum() >= 4 else ok
-        if ok.sum() > len(best):
-            best = {T[i] for i in np.flatnonzero(ok)}
-    return best, shared
 
 
 def tracked(t: np.ndarray, cam: np.ndarray) -> np.ndarray:
