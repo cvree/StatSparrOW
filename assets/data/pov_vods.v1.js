@@ -7,8 +7,60 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-23T19:06:28Z",
+ "updated": "2026-12-24T01:33:27Z",
  "videos": [
+  {
+   "id": "nFqpVBvbRxM",
+   "title": "[ Ultraviolet ] Drone Doctor | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-24T01:00:32Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "doctrine"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "vW-Md7GeYDs",
+   "title": "[ KIVIS ] Whip Shot Warrior | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T23:00:04Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "kiriko"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "12-Z23C27T0",
+   "title": "[ Attack ] Dva Destroyer | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T21:00:00Z",
+   "duration": null,
+   "heroes": [
+    "zarya",
+    "mauga",
+    "ball",
+    "jq",
+    "doomfist",
+    "dva",
+    "hazard"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
+  {
+   "id": "TeQMHamkxo4",
+   "title": "[ zeruhh ] Tracer Tracker | Zeta Division vs Team Liquid | OWCS World Finals 2026",
+   "published": "2026-12-23T19:00:23Z",
+   "duration": null,
+   "heroes": [
+    "echo",
+    "sym",
+    "reaper",
+    "tracer",
+    "vendetta"
+   ],
+   "series": "xm-a353ca1e8e"
+  },
   {
    "id": "lSmNhkrdOCA",
    "title": "[ Tr33 ] Emre Eliminator | Zeta Division vs Team Liquid | OWCS World Finals 2026",
@@ -1512,64 +1564,6 @@ window.OWCS_POV_VODS = {
     "jetcat"
    ],
    "series": "xm-b03a207da7"
-  },
-  {
-   "id": "bIXPxa2sjYs",
-   "title": "[ Attack ] Leaping for the Win | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-14T01:00:21Z",
-   "duration": null,
-   "heroes": [
-    "hazard",
-    "dva",
-    "zarya",
-    "orisa",
-    "sigma",
-    "dmon",
-    "jq"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "Yu4VoyAFdrk",
-   "title": "[ zeruhh ] Copy Machine | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-13T15:00:37Z",
-   "duration": null,
-   "heroes": [
-    "echo",
-    "tracer",
-    "genji",
-    "mei",
-    "reaper",
-    "sym"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "dZWB7IbZUxQ",
-   "title": "[ Tr33 ] Emre Elimnator | Team Peps vs Team Liquid | OWCS World Finals 2026",
-   "published": "2026-12-13T13:00:38Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "emre",
-    "ashe",
-    "tracer",
-    "freja",
-    "sym"
-   ],
-   "series": "xm-b03a207da7"
-  },
-  {
-   "id": "blqfFopXOII",
-   "title": "[ Xerion ] Spatial Support | Weibo Gaming vs Team Peps | OWCS World Finals 2026",
-   "published": "2026-12-13T11:00:20Z",
-   "duration": null,
-   "heroes": [
-    "juno",
-    "lucio",
-    "kiriko"
-   ],
-   "series": "xm-76e85b9bef"
   }
  ]
 };
