@@ -253,11 +253,12 @@ scenario("home: the time range changes the numbers and survives a reload", async
   check(await t.page.locator("#hm-stier .tc, #hm-stier a, #hm-stier article").first().isVisible(), "the S tier is drawn");
 });
 
-scenario("home: Custom suggests windows, so dates are rarely needed", async (t) => {
+scenario("home: Auto names its window, Custom suggests windows, so dates are rarely needed", async (t) => {
   await t.go("index.html");
   const labels = await t.page.locator(".trange__seg button").first().locator("xpath=..").locator("button").allInnerTexts();
-  check(/24 hours/.test(labels[0]) && /7 days/.test(labels[1]) && /30 days/.test(labels[2]) && /Custom/.test(labels[3]),
-    "the bar reads 24 hours · 7 days · 30 days · Custom: " + labels.join(" · "));
+  /* Auto first, naming the window it picked (owner, 2026-12-24), then the fixed windows. */
+  check(/^Auto · \d+[hd]$/.test(labels[0]) && /24 hours/.test(labels[1]) && /7 days/.test(labels[2]) && /30 days/.test(labels[3]) &&
+    /Custom/.test(labels[4]), "the bar reads Auto · 24 hours · 7 days · 30 days · Custom: " + labels.join(" · "));
   const more = t.page.locator("[data-t-more]").first();
   await more.click();
   eq(await more.getAttribute("aria-expanded"), "true", "Custom opens its menu");
