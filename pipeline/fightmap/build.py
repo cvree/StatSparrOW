@@ -70,7 +70,7 @@ class Plan:
     """One reconstructed point, flattened to a SIZE x SIZE page."""
 
     def __init__(self, folder: str):
-        d = json.load(open(os.path.join(folder, "poses-incremental.json")))
+        d = json.load(open(os.path.join(folder, "poses-incremental.json"), encoding="utf-8"))
         z = np.load(os.path.join(folder, "points-incremental.npz"))
         self.videos = d["videos"]
         main = [p for p in d["poses"] if p["m"] == 0]
@@ -130,8 +130,8 @@ def games(map_id: str) -> list[dict]:
     out = []
     for f in sorted(glob.glob(os.path.join(REPORTS, f"{map_id}-hud-*", "hud-*.jsonl"))):
         video = os.path.basename(os.path.dirname(f)).split("-hud-")[1]
-        rows = [json.loads(ln) for ln in open(f)]
-        idx = json.load(open(os.path.join(ROOT, "data", "broadcast_maps", f"{video}.json")))
+        rows = [json.loads(ln) for ln in open(f, encoding="utf-8")]
+        idx = json.load(open(os.path.join(ROOT, "data", "broadcast_maps", f"{video}.json"), encoding="utf-8"))
         mid = rows[len(rows) // 2]["t"]
         m = next(m for m in idx["maps"] if m["map"] == map_id and m["start"] - 60 <= mid <= m["end"] + 60)
         out.append({"video": video, "rows": rows, "teams": [(m.get(k) or {}).get("id") for k in ("team_a", "team_b")],

@@ -181,7 +181,7 @@ def main(argv=None) -> int:
         kept = rec.live(rec.fetch(video, np.arange(float(s), float(e), a.step).round(1).tolist(), a.cache), layout)
         rec.sheet(kept[::max(1, len(kept) // 48)][:48], f"{a.out}/sheet-{k}.jpg")
         strips(kept[::max(1, len(kept) // 40)][:40], f"{a.out}/strips-{k}.png")
-        with ProcessPoolExecutor() as pool, open(f"{a.out}/hud-{k}.jsonl", "w") as f:
+        with ProcessPoolExecutor() as pool, open(f"{a.out}/hud-{k}.jsonl", "w", encoding="utf-8") as f:
             for row in pool.map(_row, kept, chunksize=16):
                 f.write(json.dumps(row) + "\n")
         print(f"[fightmap] {win}: {len(kept)} live frames read", flush=True)

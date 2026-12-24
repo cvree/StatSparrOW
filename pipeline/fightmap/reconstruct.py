@@ -248,7 +248,7 @@ def learned(db: str, imgs: str, names: list[str], paths: list[str], mask: np.nda
             if c % 2000 == 1999:
                 log(f"lightglue {c + 1}/{len(pr)} pairs, {time.time() - t0:.0f}s")
     d.close()
-    with open(os.path.join(os.path.dirname(db), "pairs.txt"), "w") as f:
+    with open(os.path.join(os.path.dirname(db), "pairs.txt"), "w", encoding="utf-8") as f:
         f.writelines(f"{names[i]} {names[j]}\n" for i, j in used)
     log(f"lightglue {time.time() - t0:.0f}s, {len(used)} pairs matched")
 
@@ -265,7 +265,7 @@ def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader
     log(f"sift {time.time() - t0:.0f}s")
     t0 = time.time()
     path = os.path.join(os.path.dirname(db), "pairs.txt")
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.writelines(f"{names[i]} {names[j]}\n" for i, j in pr)
     po = pycolmap.ImportedPairingOptions()
     po.match_list_path = path
@@ -303,7 +303,7 @@ def dump(models: dict, order: list[str], out: str, tag: str, videos: list[str]) 
             ("rgb", np.array([p[1] for p in pts], np.uint8)),
             ("len", np.array([p[2] for p in pts], np.uint16)))})
     json.dump({"frames": len(order), "videos": videos, "poses": sorted(poses, key=lambda p: p["t"])},
-              open(f"{out}/poses-{tag}.json", "w"))
+              open(f"{out}/poses-{tag}.json", "w", encoding="utf-8"))
     log(f"{tag}: {len(poses)}/{len(order)} frames placed")
 
 
