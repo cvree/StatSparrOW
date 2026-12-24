@@ -21,15 +21,26 @@
 
 <main id="main" class="shell shell--wide">
 
-  <div class="page-head page-head--tight">
-    <h1>Fight maps</h1>
+  <div class="fm-head">
+    <h1 id="fm-title">Fight maps</h1>
+    <div id="fm-points" class="fm-points" role="group" aria-label="Point"></div>
   </div>
 
-  <div id="fm-bar" class="fm-bar"></div>
-  <div class="fm u-mt-4">
-    <section class="card fm-map" aria-label="Fight map"><div id="fm-map"></div></section>
-    <section class="card fm-side" aria-label="Fights"><div id="fm-stats" aria-live="polite"></div><div id="fm-list"></div></section>
-  </div>
+  <section id="fm-board" class="fm-board" aria-label="Fight map">
+    <div id="fm-replay" class="fm-replay" hidden>
+      <div id="fm-video" class="fm-video"></div>
+    </div>
+    <div class="fm-plan">
+      <div id="fm-map"></div>
+      <div id="fm-over" class="fm-over" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div id="fm-now" class="fm-now" hidden></div>
+  <div id="fm-rail" class="fm-rail" role="group" aria-label="Stage of the round"></div>
+  <div id="fm-teams" class="fm-teams" role="group" aria-label="Team"></div>
+  <h2 id="fm-h" class="fm-h"></h2>
+  <div id="fm-list"></div>
 
 </main>
 
@@ -46,6 +57,7 @@
 <script src="assets/js/app/mapindex.js"></script>
 <script src="assets/js/app/sources.js"></script>
 <script src="assets/js/app/shell.js"></script>
+<script src="assets/js/app/fightvideo.js"></script>
 <script src="assets/js/app/page-fights.js"></script>
 </body>
 </html>
