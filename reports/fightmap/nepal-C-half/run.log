@@ -1,0 +1,78 @@
+12:52:14 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 10, "framesRequested": 364, "framesFromCache": 0, "framesFetched": 364, "framesMissing": 0, "batches": 10, "rangeBatches": 10, "seconds": 25.7, "bytesDownloaded": 291235876, "bytesMeasured": true, "cacheDir": "work/remote_frames/u0d3afba39ea75c8a/720p", "videoKey": "u0d3afba39ea75c8a"}
+12:52:14 [ WARN:0@25.830] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+12:52:15 [fightmap] states: {'gameplay': 362, 'partial-hud': 1, 'no-hud': 1}
+12:53:10 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 22, "framesRequested": 1022, "framesFromCache": 0, "framesFetched": 1022, "framesMissing": 0, "batches": 22, "rangeBatches": 22, "seconds": 55.16, "bytesDownloaded": 818697990, "bytesMeasured": true, "cacheDir": "work/remote_frames/u87c4e5a72de30b5a/720p", "videoKey": "u87c4e5a72de30b5a"}
+12:53:10 [ WARN:0@81.936] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+12:53:13 [fightmap] states: {'gameplay': 1012, 'partial-hud': 1, 'no-hud': 9}
+12:53:41 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 9, "framesRequested": 482, "framesFromCache": 0, "framesFetched": 482, "framesMissing": 0, "batches": 9, "rangeBatches": 9, "seconds": 28.01, "bytesDownloaded": 339159644, "bytesMeasured": true, "cacheDir": "work/remote_frames/u77854e502a1457df/720p", "videoKey": "u77854e502a1457df"}
+12:53:41 [ WARN:0@112.634] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+12:53:42 [fightmap] states: {'gameplay': 477, 'no-hud': 5}
+12:54:21 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 19, "framesRequested": 906, "framesFromCache": 0, "framesFetched": 906, "framesMissing": 0, "batches": 19, "rangeBatches": 19, "seconds": 38.51, "bytesDownloaded": 730514812, "bytesMeasured": true, "cacheDir": "work/remote_frames/u8bfd9f53d30f6bd9/720p", "videoKey": "u8bfd9f53d30f6bd9"}
+12:54:21 [ WARN:0@152.386] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+12:54:23 [fightmap] states: {'gameplay': 888, 'partial-hud': 8, 'no-hud': 10}
+12:54:49 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 7, "framesRequested": 460, "framesFromCache": 0, "framesFetched": 460, "framesMissing": 0, "batches": 7, "rangeBatches": 7, "seconds": 25.78, "bytesDownloaded": 311490924, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+12:54:49 [ WARN:0@180.523] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+12:54:50 [fightmap] states: {'gameplay': 460}
+12:54:51 [0;93m2026-12-24 12:54:51.574800688 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+12:59:33 [fightmap] embeddings, 55908 pairs, 282s
+12:59:35 4.8%9.6%14.4%19.1%23.9%28.7%33.5%38.3%43.1%47.9%52.7%57.4%62.2%67.0%71.8%76.6%81.4%86.2%91.0%95.7%100.0%
+12:59:36 0.3%0.6%0.8%1.1%1.4%1.7%1.9%2.2%2.5%2.8%3.0%3.3%3.6%3.9%4.1%4.4%4.7%5.0%5.2%5.5%5.8%6.1%6.3%6.6%6.9%7.2%7.4%7.7%8.0%8.3%8.5%8.8%9.1%9.4%9.6%9.9%10.2%10.5%10.7%11.0%11.3%11.6%11.8%12.1%12.4%12.7%12.9%13.2%13.5%13.8%14.0%14.3%14.6%14.9%15.1%15.4%15.7%16.0%16.2%16.5%16.8%17.1%17.3%17.6%17.9%18.2%18.4%18.7%19.0%19.3%19.5%19.8%20.1%20.4%20.6%20.9%21.2%21.5%21.7%22.0%22.3%22.6%22.8%23.1%23.4%23.7%23.9%24.2%24.5%24.8%25.0%25.3%25.6%25.9%26.1%26.4%26.7%27.0%27.2%27.5%27.8%28.1%28.3%28.6%28.9%29.2%29.4%29.7%30.0%30.3%30.5%30.8%31.1%31.4%31.6%31.9%32.2%32.5%32.7%33.0%33.3%33.6%33.8%34.1%34.4%34.7%34.9%35.2%35.5%35.8%36.0%36.3%36.6%36.9%37.1%37.4%37.7%38.0%38.2%38.5%38.8%39.1%39.3%39.6%39.9%40.2%40.5%40.7%41.0%41.3%41.6%41.8%42.1%42.4%42.7%42.9%43.2%43.5%43.8%44.0%44.3%44.6%44.9%45.1%45.4%45.7%46.0%46.2%46.5%46.8%47.1%47.3%47.6%47.9%48.2%48.4%48.7%49.0%49.3%49.5%49.8%50.1%50.4%50.6%50.9%51.2%51.5%51.7%52.0%52.3%52.6%52.8%53.1%53.4%53.7%53.9%54.2%54.5%54.8%55.0%55.3%55.6%55.9%56.1%56.4%56.7%57.0%57.2%57.5%57.8%58.1%58.3%58.6%58.9%59.2%59.4%59.7%60.0%60.3%60.5%60.8%61.1%61.4%61.6%61.9%62.2%62.5%62.7%63.0%63.3%63.6%63.8%64.1%64.4%64.7%64.9%65.2%65.5%65.8%66.0%66.3%66.6%66.9%67.1%67.4%67.7%68.0%68.2%68.5%68.8%69.1%69.3%69.6%69.9%70.2%70.4%70.7%71.0%71.3%71.5%71.8%72.1%72.4%72.6%72.9%73.2%73.5%73.7%74.0%74.3%74.6%74.8%75.1%75.4%75.7%75.9%76.2%76.5%76.8%77.0%77.3%77.6%77.9%78.1%78.4%78.7%79.0%79.2%79.5%79.8%80.1%80.4%80.6%80.9%81.2%81.5%81.7%82.0%82.3%82.6%82.8%83.1%83.4%83.7%83.9%84.2%84.5%84.8%85.0%85.3%85.6%85.9%86.1%86.4%86.7%87.0%87.2%87.5%87.8%88.1%88.3%88.6%88.9%89.2%89.4%89.7%90.0%90.3%90.5%90.8%91.1%91.4%91.6%91.9%92.2%92.5%92.7%93.0%93.3%93.6%93.8%94.1%94.4%94.7%94.9%95.2%95.5%95.8%96.0%96.3%96.6%96.9%97.1%97.4%97.7%98.0%98.2%98.5%98.8%99.1%99.3%99.6%99.9%100.0%
+12:59:52 Downloading: "https://github.com/Shiaoming/ALIKED/raw/main/models/aliked-n16.pth" to /home/runner/.cache/torch/hub/checkpoints/aliked-n16.pth
+12:59:52 Downloading: "https://github.com/cvg/LightGlue/releases/download/v0.1_arxiv/aliked_lightglue.pth" to /home/runner/.cache/torch/hub/checkpoints/aliked_lightglue_v0-1_arxiv.pth
+13:01:54 [fightmap] aliked 200/3199, 123s
+13:03:48 [fightmap] aliked 400/3199, 236s
+13:05:50 [fightmap] aliked 600/3199, 358s
+13:07:50 [fightmap] aliked 800/3199, 479s
+13:09:46 [fightmap] aliked 1000/3199, 594s
+13:11:46 [fightmap] aliked 1200/3199, 715s
+13:13:44 [fightmap] aliked 1400/3199, 832s
+13:15:45 [fightmap] aliked 1600/3199, 953s
+13:17:37 [fightmap] aliked 1800/3199, 1065s
+13:19:37 [fightmap] aliked 2000/3199, 1186s
+13:21:33 [fightmap] aliked 2200/3199, 1302s
+13:23:36 [fightmap] aliked 2400/3199, 1424s
+13:25:35 [fightmap] aliked 2600/3199, 1543s
+13:27:38 [fightmap] aliked 2800/3199, 1667s
+13:29:31 [fightmap] aliked 3000/3199, 1780s
+13:31:29 [fightmap] aliked 1898s, median 178 points
+13:32:21 [fightmap] lightglue 2000/55908 pairs, 52s
+13:33:16 [fightmap] lightglue 4000/55908 pairs, 107s
+13:34:17 [fightmap] lightglue 6000/55908 pairs, 168s
+13:35:15 [fightmap] lightglue 8000/55908 pairs, 226s
+13:36:03 [fightmap] lightglue 10000/55908 pairs, 274s
+13:36:45 [fightmap] lightglue 12000/55908 pairs, 316s
+13:37:39 [fightmap] lightglue 14000/55908 pairs, 370s
+13:38:24 [fightmap] lightglue 16000/55908 pairs, 415s
+13:39:18 [fightmap] lightglue 18000/55908 pairs, 469s
+13:40:15 [fightmap] lightglue 20000/55908 pairs, 526s
+13:41:07 [fightmap] lightglue 22000/55908 pairs, 578s
+13:41:58 [fightmap] lightglue 24000/55908 pairs, 629s
+13:42:54 [fightmap] lightglue 26000/55908 pairs, 685s
+13:43:40 [fightmap] lightglue 28000/55908 pairs, 731s
+13:44:31 [fightmap] lightglue 30000/55908 pairs, 782s
+13:45:32 [fightmap] lightglue 32000/55908 pairs, 843s
+13:46:36 [fightmap] lightglue 34000/55908 pairs, 907s
+13:47:30 [fightmap] lightglue 36000/55908 pairs, 961s
+13:48:15 [fightmap] lightglue 38000/55908 pairs, 1006s
+13:49:00 [fightmap] lightglue 40000/55908 pairs, 1051s
+13:49:45 [fightmap] lightglue 42000/55908 pairs, 1096s
+13:50:43 [fightmap] lightglue 44000/55908 pairs, 1154s
+13:51:36 [fightmap] lightglue 46000/55908 pairs, 1207s
+13:52:22 [fightmap] lightglue 48000/55908 pairs, 1253s
+13:53:10 [fightmap] lightglue 50000/55908 pairs, 1301s
+13:54:18 [fightmap] lightglue 52000/55908 pairs, 1369s
+13:55:14 [fightmap] lightglue 54000/55908 pairs, 1425s
+13:56:04 [fightmap] lightglue 1475s, 28022 pairs matched
+13:56:52 [fightmap] verified 48s
+14:14:27 [fightmap] incremental mapping 1055s, 5 models
+14:14:27 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+14:14:27 [fightmap] incremental model 0: 1417 frames, 20560 points, 1.12px
+14:14:27 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+14:14:27 [fightmap] incremental model 1: 156 frames, 4048 points, 0.96px
+14:14:27 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+14:14:27 [fightmap] incremental model 2: 32 frames, 338 points, 1.17px
+14:14:27 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+14:14:27 [fightmap] incremental model 3: 30 frames, 449 points, 1.09px
+14:14:27 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+14:14:27 [fightmap] incremental model 4: 24 frames, 18 points, 0.20px
+14:14:27 [fightmap] incremental: 1659/3199 frames placed
