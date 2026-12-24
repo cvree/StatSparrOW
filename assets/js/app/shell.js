@@ -64,7 +64,7 @@
     { href: "index.html", label: "Meta", note: "What's winning right now: top heroes, bans, best comp per map",
       match: ["index.html", "", "game.html", "map.html"] },
     { href: "stats.html", label: "Comps", note: "Every map: how often it is played and what teams run on it",
-      match: ["stats.html", "meta.html"] },
+      match: ["stats.html", "meta.html", "fights.html"] },
     { href: "tiers.html", label: "Heroes", note: "Every hero's pick, win and ban rate, and the S–D tier list",
       match: ["tiers.html", "hero.html"] },
     { href: "series.html", label: "Matches", note: "Results, series by series",

@@ -81,6 +81,9 @@ PRODUCT_PAGES = {
     # by URL, linked from nowhere) until it is ready.
     "draft.html": "Draft Lab",
     "versus.html": "Versus",
+    # Where teams fight on a map, by stage of the round
+    # (pipeline/fightmap/); linked from Comps.
+    "fights.html": "Fight maps",
 }
 #: Reachable, but not part of the product shell: the calibration wizard
 #: (its own self-contained tool), the packaged desktop app's two screens,
