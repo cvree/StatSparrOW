@@ -1,0 +1,6 @@
+{
+ "jobs": [
+  {"id": "nepal-a", "script": "reconstruct", "args": "--model work/dinov2.onnx --windows 2835176280:7890:8790"},
+  {"id": "nepal-b", "script": "reconstruct", "args": "--model work/dinov2.onnx --windows 2832630268:22260:23280"}
+ ]
+}

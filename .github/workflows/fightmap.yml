@@ -1,0 +1,80 @@
+# =====================================================================
+# Fight maps: where OWCS teams fight, read off the broadcast.
+# ---------------------------------------------------------------------
+# Runs pipeline/fightmap/ on a free runner for the map windows named in
+# config/fightmap.json and commits the numbers it reads (camera positions,
+# point clouds, HUD readings) to the branch. No footage is kept beyond the
+# small contact sheets used to check it by eye.
+# =====================================================================
+name: fightmap
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-y0a3t3]
+    paths: ["config/fightmap.json", ".github/workflows/fightmap.yml"]
+
+concurrency:
+  group: fightmap-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  jobs:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: list
+        run: echo "list=$(python3 -c "import json;print(json.dumps(json.load(open('config/fightmap.json'))['jobs']))")" >> "$GITHUB_OUTPUT"
+
+  read:
+    needs: jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.jobs.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr
+          pip install --quiet -r requirements.txt pytesseract pycolmap onnxruntime
+          mkdir -p work
+          curl -sSfL -o work/dinov2.onnx https://huggingface.co/onnx-community/dinov2-small/resolve/main/onnx/model.onnx
+      - uses: actions/cache@v4
+        with:
+          path: work/remote_frames
+          key: fightmap-frames-${{ matrix.job.id }}-${{ hashFiles('config/fightmap.json') }}
+          restore-keys: fightmap-frames-${{ matrix.job.id }}-
+      - name: Read
+        env:
+          SCRIPT: ${{ matrix.job.script }}
+          ARGS: ${{ matrix.job.args }}
+          OUT: reports/fightmap/${{ matrix.job.id }}
+        run: |
+          set -o pipefail
+          mkdir -p "$OUT"
+          python "pipeline/fightmap/$SCRIPT.py" $ARGS --out "$OUT" 2>&1 | grep -v '^I2' | tee "$OUT/run.log"
+      - name: Keep the numbers
+        if: always()
+        env:
+          OUT: reports/fightmap/${{ matrix.job.id }}
+        run: |
+          git config user.name  "owcs-fightmap[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f "$OUT" && git commit -qm "fightmap: ${{ matrix.job.id }}" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

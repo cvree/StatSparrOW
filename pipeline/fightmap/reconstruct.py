@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""
+reconstruct.py: where was the camera? Positions from first-person footage.
+
+An OWCS broadcast shows one player's view at a time and no minimap. This
+rebuilds the map from the footage itself (structure from motion, COLMAP):
+the walls and floors seen from many frames become a 3D point cloud, and
+every frame that locks onto them gets a camera position in it. The camera
+is the player being watched, so a kill seen on screen has a place.
+
+    python3 pipeline/fightmap/reconstruct.py --windows 2835176280:7890:8790 \\
+        --model dinov2.onnx --out work/fightmap/nepal-1
+
+Writes numbers only (poses.json, points.npz) plus small contact sheets for
+checking by eye. Runs on a GitHub runner, like live-probe.yml: Twitch
+serves it, and nothing but the wanted seconds is read.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import capture  # noqa: E402
+import gameplay_state as gs  # noqa: E402
+import remote_frames  # noqa: E402
+
+W, H = 1280, 720
+#: Overwatch's widest field of view, which the broadcast client uses.
+FOV_X = 103.0
+FOCAL = W / 2 / math.tan(math.radians(FOV_X / 2))
+
+#: What is painted on the screen and not part of the world, as fractions
+#: (x0, y0, x1, y1): the team bars, the score, the kill feed, the weapon,
+#: the player's plate and the middle of the reticle.
+OVERLAYS = [
+    (0.00, 0.00, 0.31, 0.19), (0.38, 0.00, 0.62, 0.16), (0.69, 0.00, 1.00, 0.29),
+    (0.46, 0.44, 0.54, 0.56), (0.48, 0.50, 1.00, 1.00), (0.00, 0.77, 0.27, 1.00),
+    (0.38, 0.72, 0.62, 1.00), (0.00, 0.97, 1.00, 1.00),
+]
+
+
+def log(msg: str) -> None:
+    print(f"[fightmap] {msg}", flush=True)
+
+
+def world_mask() -> np.ndarray:
+    m = np.full((H, W), 255, np.uint8)
+    for x0, y0, x1, y1 in OVERLAYS:
+        m[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 0
+    return m
+
+
+def fetch(video: str, start: float, end: float, step: float, cache: str) -> dict:
+    src = remote_frames.RemoteFrameSource(
+        f"https://www.twitch.tv/videos/{video}", height=H, cache_root=cache, quality=2)
+    n = int((end - start) / step)
+    got = src.grab([round(start + i * step, 1) for i in range(n)])
+    log(f"frames: {json.dumps(src.report())}")
+    return {t: p for t, p in got.items() if p}
+
+
+def live(frames: dict, layout: dict) -> list[tuple[float, str]]:
+    out, states = [], {}
+    lay = None
+    for t in sorted(frames):
+        img = cv2.imread(frames[t])
+        if img is None:
+            continue
+        if lay is None:
+            lay, _ = capture.scale_layout_to_frame(layout, img.shape[1], img.shape[0])
+        state, _ = gs.classify_frame(img, lay)
+        states[state] = states.get(state, 0) + 1
+        if state == "gameplay":
+            out.append((t, frames[t]))
+    log(f"states: {states}")
+    return out
+
+
+def sheet(items: list[tuple[float, str]], path: str, cols=8, w=240) -> None:
+    h = w * 9 // 16
+    rows = math.ceil(len(items) / cols)
+    page = np.zeros((rows * h, cols * w, 3), np.uint8)
+    for i, (t, p) in enumerate(items):
+        im = cv2.resize(cv2.imread(p), (w, h), interpolation=cv2.INTER_AREA)
+        cv2.putText(im, f"{t:.1f}", (4, h - 6), 0, 0.45, (0, 0, 0), 3)
+        cv2.putText(im, f"{t:.1f}", (4, h - 6), 0, 0.45, (0, 255, 255), 1)
+        y, x = divmod(i, cols)
+        page[y * h:(y + 1) * h, x * w:(x + 1) * w] = im
+    cv2.imwrite(path, page, [cv2.IMWRITE_JPEG_QUALITY, 72])
+
+
+def embed(paths: list[str], mask: np.ndarray, model: str) -> np.ndarray:
+    """One DINOv2 vector per frame: which frames look at the same place."""
+    import onnxruntime as ort
+    s = ort.InferenceSession(model, providers=["CPUExecutionProvider"])
+    name = s.get_inputs()[0].name
+    mean, std = np.array([.485, .456, .406]), np.array([.229, .224, .225])
+    out = []
+    for i in range(0, len(paths), 16):
+        batch = []
+        for p in paths[i:i + 16]:
+            im = cv2.imread(p)
+            im[mask == 0] = 114
+            im = cv2.cvtColor(cv2.resize(im, (392, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+            batch.append(((im / 255.0 - mean) / std).transpose(2, 0, 1))
+        y = s.run(None, {name: np.asarray(batch, np.float32)})[0]
+        v = np.concatenate([y[:, 0], y[:, 1:].mean(1)], 1)
+        out.append(v / np.linalg.norm(v, axis=1, keepdims=True))
+    v = np.concatenate(out)
+    v -= v.mean(0)
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def pairs(times: list[float], vec: np.ndarray, near=6, similar=24) -> list[tuple[int, int]]:
+    out = set()
+    n = len(times)
+    for i in range(n):
+        for j in range(i + 1, min(n, i + 1 + near)):
+            if times[j] - times[i] <= 4:
+                out.add((i, j))
+    sim = vec @ vec.T
+    for i in range(n):
+        far = [j for j in np.argsort(-sim[i])[:similar * 4] if abs(times[j] - times[i]) > 4]
+        out.update((min(i, j), max(i, j)) for j in map(int, far[:similar]))
+    return sorted(out)
+
+
+def dump(models: dict, order: list[str], out: str, tag: str) -> None:
+    poses, clouds = [], []
+    for k, rec in sorted(models.items(), key=lambda kv: -kv[1].num_reg_images()):
+        idx = len(clouds)
+        for im in rec.images.values():
+            if not im.has_pose:
+                continue
+            cw = im.cam_from_world() if callable(im.cam_from_world) else im.cam_from_world
+            R = cw.rotation.matrix()
+            poses.append({"t": float(im.name[1:-4]), "m": idx,
+                          "c": [round(float(v), 4) for v in im.projection_center()],
+                          "f": [round(float(v), 4) for v in R[2]],
+                          "u": [round(float(-v), 4) for v in R[1]],
+                          "n": int(im.num_points3D)})
+        pts = [(p.xyz, p.color, p.track.length()) for p in rec.points3D.values()]
+        clouds.append(pts)
+        log(f"{tag} model {idx}: {rec.num_reg_images()} frames, {len(pts)} points, "
+            f"{rec.compute_mean_reprojection_error():.2f}px")
+        if idx >= 7:
+            break
+    np.savez_compressed(f"{out}/points-{tag}.npz", **{
+        f"{k}{i}": v for i, pts in enumerate(clouds) if pts for k, v in (
+            ("xyz", np.array([p[0] for p in pts], np.float32)),
+            ("rgb", np.array([p[1] for p in pts], np.uint8)),
+            ("len", np.array([p[2] for p in pts], np.uint16)))})
+    json.dump({"frames": len(order), "poses": sorted(poses, key=lambda p: p["t"])},
+              open(f"{out}/poses-{tag}.json", "w"))
+    log(f"{tag}: {len(poses)}/{len(order)} frames placed")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--windows", required=True, help="video:start:end[,video:start:end]")
+    ap.add_argument("--layout", default="layouts/owcs_8c105lnzlam.json")
+    ap.add_argument("--step", type=float, default=0.5)
+    ap.add_argument("--model", required=True, help="DINOv2 ONNX file")
+    ap.add_argument("--cache", default="work/remote_frames")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--mappers", default="global,incremental")
+    a = ap.parse_args(argv)
+    os.makedirs(a.out, exist_ok=True)
+    import pycolmap
+
+    layout = json.load(open(a.layout, encoding="utf-8"))
+    kept = []
+    for k, win in enumerate(a.windows.split(",")):
+        video, s, e = win.split(":")
+        got = live(fetch(video, float(s), float(e), a.step, a.cache), layout)
+        # windows share one timeline: window k is offset by k * 1e6 seconds
+        kept += [(round(k * 1e6 + t, 1), p) for t, p in got]
+    if not kept:
+        log("no live play read")
+        return 1
+    times = [t for t, _ in kept]
+    every = max(1, len(kept) // 120)
+    sheet(kept[::every][:120], f"{a.out}/sheet.jpg")
+
+    work = os.path.abspath(f"{a.out}/../_colmap-{os.path.basename(a.out)}")
+    imgs = f"{work}/images"
+    os.makedirs(imgs, exist_ok=True)
+    names = []
+    for t, p in kept:
+        n = f"t{t:09.1f}.jpg"
+        if not os.path.exists(f"{imgs}/{n}"):
+            os.symlink(os.path.abspath(p), f"{imgs}/{n}")
+        names.append(n)
+    mask = world_mask()
+    cv2.imwrite(f"{work}/mask.png", mask)
+
+    t0 = time.time()
+    db = f"{work}/db.db"
+    ro = pycolmap.ImageReaderOptions()
+    ro.camera_model = "PINHOLE"
+    ro.camera_params = f"{FOCAL},{FOCAL},{W / 2},{H / 2}"
+    ro.camera_mask_path = f"{work}/mask.png"
+    eo = pycolmap.FeatureExtractionOptions()
+    eo.sift.max_num_features = 4096
+    eo.sift.peak_threshold = 0.004
+    pycolmap.extract_features(db, imgs, names, pycolmap.CameraMode.SINGLE, ro, eo)
+    log(f"features {time.time() - t0:.0f}s")
+
+    t0 = time.time()
+    vec = embed([p for _, p in kept], mask, a.model)
+    pr = pairs(times, vec)
+    with open(f"{work}/pairs.txt", "w") as f:
+        f.writelines(f"{names[i]} {names[j]}\n" for i, j in pr)
+    log(f"embeddings, {len(pr)} pairs, {time.time() - t0:.0f}s")
+
+    t0 = time.time()
+    po = pycolmap.ImportedPairingOptions()
+    po.match_list_path = f"{work}/pairs.txt"
+    pycolmap.match_image_pairs(db, pairing_options=po)
+    log(f"matching {time.time() - t0:.0f}s")
+
+    for tag in a.mappers.split(","):
+        t0 = time.time()
+        dst = f"{work}/{tag}"
+        os.makedirs(dst, exist_ok=True)
+        if tag == "global":
+            o = pycolmap.GlobalPipelineOptions()
+            o.mapper.bundle_adjustment.refine_focal_length = False
+            models = pycolmap.global_mapping(db, imgs, dst, o)
+        else:
+            o = pycolmap.IncrementalPipelineOptions()
+            o.ba_refine_focal_length = False
+            o.ba_refine_extra_params = False
+            o.max_num_models = 12
+            o.min_model_size = 20
+            models = pycolmap.incremental_mapping(db, imgs, dst, o)
+        log(f"{tag} mapping {time.time() - t0:.0f}s, {len(models)} models")
+        dump(models, names, a.out, tag)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
