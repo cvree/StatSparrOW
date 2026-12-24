@@ -275,6 +275,45 @@ def sift(db: str, imgs: str, names: list[str], pr: list[tuple[int, int]], reader
     log(f"matching {time.time() - t0:.0f}s")
 
 
+def drop_lookalikes(db: str, paths: list[str], names: list[str], times: list[float]) -> None:
+    """Forget pairs whose matched spots are not the same colour. A map's two
+    halves share the same pillars and doors, and the features are grey, so
+    they match; but the sun, the paint and the lamps differ side to side.
+    What counts as the same is read off frames a moment apart."""
+    import pycolmap
+    d = pycolmap.Database.open(db)
+    ids = {im.name: im.image_id for im in d.read_all_images()}
+    at, spots = {ids[n]: k for k, n in enumerate(names)}, {}
+
+    def spot(i):
+        if i not in spots:
+            im = cv2.GaussianBlur(cv2.imread(paths[at[i]]), (0, 0), 4)
+            lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
+            k = d.read_keypoints(i)[:, :2]
+            spots[i] = lab[k[:, 1].astype(int).clip(0, H - 1), k[:, 0].astype(int).clip(0, W - 1)]
+        return spots[i]
+    pids, geos = d.read_two_view_geometries()
+    seen = []
+    for pid, g in zip(pids, geos):
+        m = g.inlier_matches
+        if len(m) == 0:
+            continue
+        i, j = pycolmap.pair_id_to_image_pair(pid)
+        a, b = spot(i)[m[:, 0]], spot(j)[m[:, 1]]
+        diff = (a - b) * [.4, 1, 1]             # brightness moves with exposure; paint does not
+        seen.append((i, j, abs(times[at[i]] - times[at[j]]), float(np.median(np.linalg.norm(diff, axis=1)))))
+    near = [v for *_, dt, v in seen if .9 <= dt <= 3]
+    limit = float(np.percentile(near, 85))
+    gone = [(i, j) for i, j, dt, v in seen if dt > 3 and v > limit]
+    for i, j in gone:
+        d.delete_inlier_matches(i, j)
+        d.delete_two_view_geometry(i, j) if d.exists_two_view_geometry(i, j) else None
+    d.close()
+    far = [v for *_, dt, v in seen if dt > 3]
+    log(f"colour: near pairs {np.percentile(near, [50, 85]).round(1)}, far pairs "
+        f"{np.percentile(far, [25, 50, 75]).round(1)}, dropped {len(gone)} of {len(far)}")
+
+
 def dump(models: dict, order: list[str], out: str, tag: str, videos: list[str]) -> None:
     poses, clouds = [], []
     for k, rec in sorted(models.items(), key=lambda kv: -kv[1].num_reg_images()):
@@ -320,6 +359,8 @@ def main(argv=None) -> int:
     ap.add_argument("--similar", type=int, default=12)
     ap.add_argument("--inliers", type=int, default=20,
                     help="matches two frames must share: more keeps a map's twin halves apart")
+    ap.add_argument("--colour", action="store_true", help="drop matches that differ in colour")
+    ap.add_argument("--place", type=int, default=30, help="matches a frame needs to be placed")
     ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
     ap.add_argument("--mappers", default="incremental")
     a = ap.parse_args(argv)
@@ -369,6 +410,8 @@ def main(argv=None) -> int:
         learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)
     else:
         sift(db, imgs, names, pr, ro, a.inliers)
+    if a.colour:
+        drop_lookalikes(db, [p for _, p in kept], names, times)
 
     t0 = time.time()
     if a.matcher == "learned":
@@ -391,6 +434,7 @@ def main(argv=None) -> int:
             o.ignore_watermarks = True
             o.ba_refine_focal_length = a.refine
             o.ba_refine_extra_params = False
+            o.mapper.abs_pose_min_num_inliers = a.place
             o.max_runtime_seconds = 9000
             o.max_num_models = 12
             o.min_model_size = 20
