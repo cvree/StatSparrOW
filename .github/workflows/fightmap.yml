@@ -74,9 +74,14 @@ jobs:
         run: |
           git config user.name  "owcs-fightmap[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add -f "$OUT" && git commit -qm "fightmap: ${{ matrix.job.id }}" || exit 0
+          # Lay the results on top of whatever the branch is now. A rebase
+          # would stop on any file an earlier run also wrote.
+          cp -r "$OUT" /tmp/out
           for i in 1 2 3 4 5; do
-            git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            mkdir -p "$(dirname "$OUT")" && rm -rf "$OUT" && cp -r /tmp/out "$OUT"
+            git add -A -f "$OUT" && git commit -qm "fightmap: ${{ matrix.job.id }}" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep $((i * 5))
           done
           exit 1
