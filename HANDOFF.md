@@ -1,6 +1,17 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-07, latest): Comps map dialog, nav order
+## UPDATE (2026-12-24, latest): the time range adjusts itself
+
+- Owner: "no matches 24 hours, 48, 72, scale that stuff to be the most
+  useful and understandable for the user". The rules are in docs/TIERS.md,
+  "The time range": Auto is the default, windows count back from today (not
+  from the newest map), empty windows are not offered, and the bar gives the
+  match days shown and how long ago the last match was.
+- The idea of Auto and its 60-map minimum come from PR #129, which was never
+  merged. That PR also holds two unrelated Comps features (held vs swapped,
+  likely win ranges) that are not in this change.
+
+## UPDATE (2026-12-07): Comps map dialog, nav order
 
 - **A map on Comps opens in a dialog** (owner: "pop up view, fun to
   interact with, easy to understand the highest level most recent comps,

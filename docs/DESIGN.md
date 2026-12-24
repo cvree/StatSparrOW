@@ -332,10 +332,11 @@ and much less useful question. So:
 
 - **Every count of comps or heroes has a time range**, and it is the same
   range on every page: one bar, pinned under the header, never more than a
-  tap away. The default is the **last 14 days**.
-- **The range is always visible and always editable**: buttons for 7, 14,
-  30 and 90 days, and a "Custom…" menu with the last 24, 48 and 72 hours,
-  60 days and your own dates. There is no whole-season or per-stage range:
+  tap away. The default is **Auto**: the
+  shortest recent window with 60+ maps (docs/TIERS.md).
+- **The range is always visible and always editable**: Auto, then
+  up to three windows that have maps, and a "Custom" menu with the rest and
+  your own dates. There is no whole-season or per-stage range:
   nobody opens the site for February's meta. On a phone it is one row, so
   pinning it costs one row of the screen.
 - **Region sits beside the dates** where a page filters by region (Hero

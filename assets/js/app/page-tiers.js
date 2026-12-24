@@ -277,10 +277,10 @@
     const n = B ? B.maps : 0;
     /* The range bar already says how many maps; only an empty or thin
        window needs a line here. */
-    P.mount("summary", (n ? "" : '<p class="small u-mt-4">No maps in this time range.</p>') + (n < 20 ? TR.widenHtml() : "") +
+    P.mount("summary", (n ? "" : '<p class="small u-mt-4">No maps in this time range.</p>') + (n < 20 ? TR.widenHtml(false, { region: state.region || null }) : "") +
       (missingMap ? '<p class="small u-mt-2" role="status">' + esc(mapName(missingMap)) +
         (missingMap.indexOf(",") < 0 ? " wasn't" : " weren't") + " played in this range" +
-        (state.map ? "." : ", so all maps are shown.") + "</p>" + TR.widenHtml() : ""));
+        (state.map ? "." : ", so all maps are shown.") + "</p>" + TR.widenHtml(false, { region: state.region || null }) : ""));
     TR.note("tr-range", "<b>" + n + "</b> map" + (n === 1 ? "" : "s"));
   }
 
