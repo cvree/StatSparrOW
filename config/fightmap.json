@@ -1,1 +1,1 @@
-{"note":"Which map windows the fightmap workflow reads next.","jobs":[{"id":"route66-pairs","script":"pairs","args":"--pairs layouts/fightmap/pairs.json"}]}
+{"note":"Which map windows the fightmap workflow reads next.","jobs":[{"id":"nepal-A-ortho","script":"ortho","args":"--map nepal-A"}]}
