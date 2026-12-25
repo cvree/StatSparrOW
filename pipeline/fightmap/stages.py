@@ -198,23 +198,57 @@ def left_on_clock(rnd: list[dict]) -> list[float | None]:
     return out
 
 
+def track(rnd: list[dict]) -> list[float]:
+    """How far the payload has come at each row, 0 to 1. It rolls forward by
+    at most 2.5% a second and back by 1%, so readings that break that are
+    dropped, and a row without a reading keeps the last one."""
+    good = [(r["t"], r["track"]) for r in rnd if r.get("track") is not None]
+    best, prev = [1] * len(good), [-1] * len(good)
+    for i, (t, v) in enumerate(good):
+        for j in range(max(0, i - 80), i):
+            dt, dv = t - good[j][0], v - good[j][1]
+            if -.01 * dt - .01 <= dv <= .025 * dt + .01 and best[j] + 1 > best[i]:
+                best[i], prev[i] = best[j] + 1, j
+    keep, i = {}, max(range(len(good)), key=best.__getitem__) if good else -1
+    while i >= 0:
+        keep[good[i][0]] = good[i][1]
+        i = prev[i]
+    held, last = [], 0.0
+    for r in rnd:
+        last = keep.get(r["t"], last)
+        held.append({"track": last})
+    return [_mid(held, i, "track", 2) for i in range(len(held))]
+
+
+def escort(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list[dict]:
+    """Each round of an Escort map, second by second: who pushes, its rows, and
+    for each row the payload's percent and the stage."""
+    # a broadcast can open on a replay of the map before: play has a clock
+    start = next((r["t"] for r in rows if (r.get("clock") or 0) > 60), 0) - 60
+    out = []
+    for rnd in runs([r for r in rows if r["t"] >= start]):
+        # highlights shown after the round put the payload back: play ends there
+        far = track(rnd)
+        end = next((i for i in range(4, len(far)) if far[i] < far[i - 4] - .12), len(rnd))
+        rnd = rnd[:end]
+        clock, far, gs = left_on_clock(rnd), track(rnd), groups(rnd, gap)
+        opened = gs[0][-1]["t"] if gs else rnd[-1]["t"]
+        out.append({"point": "A", "attack": _vote(rnd, len(rnd) // 2, lambda x: x.get("attack"), len(rnd)), "rows": rnd, "groups": gs,
+                    "at": [(round(x * 100, 1), "first" if r["t"] <= opened else "over" if c is not None and c <= 0
+                            else f"leg{1 + sum(x >= k for k in checkpoints)}") for r, x, c in zip(rnd, far, clock)]})
+    return out
+
+
 def pushes(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list[dict]:
     """The fights of an Escort map. `owner` is the side pushing, `pct` how far
     the payload had come."""
     out = []
-    # a broadcast can open on a replay of the map before: play has a clock
-    start = next((r["t"] for r in rows if (r.get("clock") or 0) > 60), 0) - 60
-    for n, rnd in enumerate(runs([r for r in rows if r["t"] >= start])):
-        side = _vote(rnd, len(rnd) // 2, lambda x: x.get("attack"), len(rnd))
-        clock, at = left_on_clock(rnd), {r["t"]: i for i, r in enumerate(rnd)}
-        for k, g in enumerate(groups(rnd, gap)):
-            i = at[g[0]["t"]]
-            track = next((v for v in (_mid(rnd, i - 12 * back, "track") for back in range(1 + i // 12)) if v is not None), 0.0)
-            leg = 1 + sum(track >= c for c in checkpoints)
-            over = clock[i] is not None and clock[i] <= 0
-            out.append({"round": n + 1, "point": "A", "owner": side,
-                        "pct": [round(track * 100) if side == x else None for x in "ab"],
-                        "stage": "first" if k == 0 else "over" if over else f"leg{leg}", **tally(g)})
+    for n, rnd in enumerate(escort(rows, checkpoints, gap)):
+        at = {r["t"]: now for r, now in zip(rnd["rows"], rnd["at"])}
+        for g in rnd["groups"]:
+            far, stage = at[g[0]["t"]]
+            out.append({"round": n + 1, "point": "A", "owner": rnd["attack"],
+                        "pct": [round(far) if rnd["attack"] == x else None for x in "ab"], "stage": stage, **tally(g)})
     return out
 
 

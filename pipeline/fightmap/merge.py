@@ -76,7 +76,7 @@ def upright(main: dict) -> np.ndarray:
     return level([{"f": v[1], "u": v[2]} for v in main.values()])
 
 
-def merge(name: str, main_name: str, metre: float, least: float = 0.6) -> dict:
+def merge(name: str, main_name: str, metre: float, least: float = 0.85) -> dict:
     models, z = load(f"{REPORTS}/{main_name}")
     main = models[0]
     up = upright(main) * metre

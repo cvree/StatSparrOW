@@ -155,7 +155,11 @@ Village does, Shrine and Sanctum do not yet, because the 3D build folds
 their mirrored halves together. Route 66 folded too: it has the same stone
 gate twice, so its frames are matched only with frames at a similar payload
 progress (`reconstruct.py --payload`). Before trusting a build, look at
-frame pairs it puts on one spot. Scale: ordinary heroes run 5.5 m/s and
+frame pairs it puts on one spot, and trace the payload: its path must not
+cross itself and must meet the gates at the checkpoints. An Escort plan
+(`route66.json`) holds that path as `route` (the payload's place at every
+1/40 of its track); distances are from the payload where it was then, and
+playback and each stretch close in on it. Scale: ordinary heroes run 5.5 m/s and
 their eyes are 1.6 m up; both must agree.
 
 ## Other project skills
