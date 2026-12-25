@@ -1,0 +1,23 @@
+01:38:44 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 12, "framesRequested": 4140, "framesFromCache": 0, "framesFetched": 4140, "framesMissing": 0, "batches": 12, "rangeBatches": 12, "seconds": 207.16, "bytesDownloaded": 1977733923, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+01:38:44 [ WARN:0@207.347] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+01:39:05 [fightmap] states: {'gameplay': 3726, 'no-hud': 384, 'partial-hud': 30}
+01:39:06 [0;93m2026-12-25 01:39:06.759603845 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+01:49:43 [fightmap] embeddings, 134532 pairs, 637s
+02:11:10 [fightmap] sift 1287s
+02:23:45 [fightmap] matching 755s
+03:03:53 [fightmap] incremental mapping 2408s, 7 models
+03:03:53 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 0: 1646 frames, 98344 points, 0.81px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 1: 147 frames, 7924 points, 0.77px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 2: 46 frames, 2860 points, 0.87px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 3: 45 frames, 1626 points, 0.86px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 4: 33 frames, 4285 points, 0.74px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 5: 22 frames, 2099 points, 0.72px
+03:03:54 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+03:03:54 [fightmap] incremental model 6: 21 frames, 641 points, 0.83px
+03:03:54 [fightmap] incremental: 1960/3726 frames placed
