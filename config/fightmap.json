@@ -4,47 +4,22 @@
   {
    "id": "route66-hud-2831815423",
    "script": "hud",
-   "args": "--windows 2831815423:18810:19950,2831815423:25950:27060"
+   "args": "--escort --windows 2831815423:18810:19950,2831815423:25950:27060"
   },
   {
    "id": "route66-hud-2833447337",
    "script": "hud",
-   "args": "--windows 2833447337:8850:9600,2833447337:22770:23670"
+   "args": "--escort --windows 2833447337:8850:9600,2833447337:22770:23670"
   },
   {
    "id": "route66-hud-2834312836",
    "script": "hud",
-   "args": "--windows 2834312836:22650:24060"
+   "args": "--escort --windows 2834312836:22650:24060"
   },
   {
    "id": "route66-hud-2835176280",
    "script": "hud",
-   "args": "--windows 2835176280:9390:10260,2835176280:27960:29160"
-  },
-  {
-   "id": "route66-2831815423",
-   "script": "reconstruct",
-   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --windows 2831815423:18810:19950,2831815423:25950:27060"
-  },
-  {
-   "id": "route66-2833447337",
-   "script": "reconstruct",
-   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --windows 2833447337:8850:9600,2833447337:22770:23670"
-  },
-  {
-   "id": "route66-2834312836",
-   "script": "reconstruct",
-   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --windows 2834312836:22650:24060"
-  },
-  {
-   "id": "route66-2835176280",
-   "script": "reconstruct",
-   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --windows 2835176280:9390:10260,2835176280:27960:29160"
-  },
-  {
-   "id": "route66-all",
-   "script": "reconstruct",
-   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 1.0 --windows 2831815423:18810:19950,2831815423:25950:27060,2833447337:8850:9600,2833447337:22770:23670,2834312836:22650:24060,2835176280:9390:10260,2835176280:27960:29160"
+   "args": "--escort --windows 2835176280:9390:10260,2835176280:27960:29160"
   }
  ]
 }
