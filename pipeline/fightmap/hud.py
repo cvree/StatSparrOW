@@ -158,8 +158,8 @@ def read_watched(img) -> str | None:
 
 def strips(items, path: str) -> None:
     """The score bar of a few frames, full size, to check readings by eye."""
-    rows = [np.hstack([crop(cv2.imread(p), (500, 60, 280, 50)) for _, p in items[i:i + 5]])
-            for i in range(0, len(items) - 4, 5)]
+    rows = [np.hstack([crop(cv2.imread(p), (440, 30, 400, 110)) for _, p in items[i:i + 4]])
+            for i in range(0, len(items) - 3, 4)]
     if rows:
         cv2.imwrite(path, np.vstack(rows))
 
