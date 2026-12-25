@@ -139,7 +139,30 @@ def embed(paths: list[str], mask: np.ndarray, model: str) -> np.ndarray:
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 
-def pairs(times: list[float], vec: np.ndarray, near=6, similar=24) -> list[tuple[int, int]]:
+def payload(name: str) -> dict:
+    """{(video, second): how far along its route the payload is, 0 to 1}, from
+    the HUD readings of a map (hud.py --escort)."""
+    import glob
+
+    from fightmap import stages
+    out = {}
+    root = os.path.join(os.path.dirname(os.path.dirname(HERE)), "reports", "fightmap")
+    for f in sorted(glob.glob(f"{root}/{name}-hud-*/hud-*.jsonl")):
+        video = os.path.basename(os.path.dirname(f)).split("hud-")[1]
+        with open(f, encoding="utf-8") as fh:
+            for run in stages.runs([json.loads(line) for line in fh]):
+                for i, r in enumerate(run):
+                    x = stages._mid(run, i, "track", 4)
+                    if x is not None:
+                        out[(video, r["t"])] = x
+    return out
+
+
+def pairs(times: list[float], vec: np.ndarray, near=6, similar=24, track=None, reach=0.12) -> list[tuple[int, int]]:
+    """Frames worth matching: neighbours in time, and those that look alike.
+    With `track` (payload progress per frame), look-alikes must also be from
+    the same stretch of the route: Route 66 has the same stone gate twice, and
+    a build that matches the two lays the barn on top of the diner."""
     out = set()
     n = len(times)
     for i in range(n):
@@ -147,8 +170,11 @@ def pairs(times: list[float], vec: np.ndarray, near=6, similar=24) -> list[tuple
             if times[j] - times[i] <= 4:
                 out.add((i, j))
     sim = vec @ vec.T
+    if track is not None:
+        at = np.array(track)
+        sim[np.abs(at[:, None] - at[None]) > reach] = -9
     for i in range(n):
-        far = [j for j in np.argsort(-sim[i])[:similar * 4] if abs(times[j] - times[i]) > 4]
+        far = [j for j in np.argsort(-sim[i])[:similar * 4] if abs(times[j] - times[i]) > 4 and sim[i, j] > -9]
         out.update((min(i, j), max(i, j)) for j in map(int, far[:similar]))
     return sorted(out)
 
@@ -359,6 +385,7 @@ def main(argv=None) -> int:
     ap.add_argument("--similar", type=int, default=12)
     ap.add_argument("--inliers", type=int, default=20,
                     help="matches two frames must share: more keeps a map's twin halves apart")
+    ap.add_argument("--payload", help="map whose payload readings keep look-alike places apart, name[:from:to]")
     ap.add_argument("--colour", action="store_true", help="drop matches that differ in colour")
     ap.add_argument("--place", type=int, default=30, help="matches a frame needs to be placed")
     ap.add_argument("--refine", action="store_true", help="solve the focal length too, to check FOV_X")
@@ -375,6 +402,15 @@ def main(argv=None) -> int:
     # videos share one timeline: the k-th video's seconds are offset by k * 1e6
     kept = [(round(k * 1e6 + t, 1), p) for k, (video, ts) in enumerate(spans.items())
             for t, p in live(fetch(video, ts, a.cache), layout)]
+    track = None
+    if a.payload:
+        name, *leg = a.payload.split(":")
+        lo, hi = map(float, leg or (0, 1))
+        at, vids = payload(name), list(spans)
+        known = [(k, at.get((vids[int(k[0] // 1e6)], round(k[0] % 1e6, 1)))) for k in kept]
+        known = [(k, x) for k, x in known if x is not None and lo <= x <= hi]
+        log(f"payload: {len(known)} of {len(kept)} frames are from {lo:.0%} to {hi:.0%} of the route")
+        kept, track = [k for k, _ in known], [x for _, x in known]
     if not kept:
         log("no live play read")
         return 1
@@ -404,7 +440,7 @@ def main(argv=None) -> int:
     ro.camera_params = f"{FOCAL},{FOCAL},{W / 2},{H / 2}"
     ro.camera_mask_path = f"{work}/mask.png"
     vec = embed([p for _, p in kept], mask, a.model)
-    pr = pairs(times, vec, a.near, a.similar)
+    pr = pairs(times, vec, a.near, a.similar, track)
     log(f"embeddings, {len(pr)} pairs, {time.time() - t0:.0f}s")
     if a.matcher == "learned":
         learned(db, imgs, names, [p for _, p in kept], mask, pr, ro)

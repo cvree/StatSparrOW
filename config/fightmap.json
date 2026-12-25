@@ -1,1 +1,25 @@
-{"note":"Which map windows the fightmap workflow reads next.","jobs":[{"id":"nepal-A-ortho","script":"ortho","args":"--map nepal-A"}]}
+{
+ "note": "Which map windows the fightmap workflow reads next.",
+ "jobs": [
+  {
+   "id": "route66-leg1",
+   "script": "reconstruct",
+   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 1.0 --payload route66:0:0.42 --windows 2831815423:18810:19950,2831815423:25950:27060,2833447337:8850:9600,2833447337:22770:23670,2834312836:22650:24060,2835176280:9390:10260,2835176280:27960:29160"
+  },
+  {
+   "id": "route66-leg2",
+   "script": "reconstruct",
+   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --payload route66:0.3:0.76 --windows 2831815423:18810:19950,2831815423:25950:27060,2833447337:8850:9600,2833447337:22770:23670,2834312836:22650:24060,2835176280:9390:10260,2835176280:27960:29160"
+  },
+  {
+   "id": "route66-leg3",
+   "script": "reconstruct",
+   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 0.5 --payload route66:0.64:1 --windows 2831815423:18810:19950,2831815423:25950:27060,2833447337:8850:9600,2833447337:22770:23670,2834312836:22650:24060,2835176280:9390:10260,2835176280:27960:29160"
+  },
+  {
+   "id": "route66-whole",
+   "script": "reconstruct",
+   "args": "--model work/dinov2.onnx --near 6 --similar 40 --step 1.0 --payload route66:0:1 --windows 2831815423:18810:19950,2831815423:25950:27060,2833447337:8850:9600,2833447337:22770:23670,2834312836:22650:24060,2835176280:9390:10260,2835176280:27960:29160"
+  }
+ ]
+}
