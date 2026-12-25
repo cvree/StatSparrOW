@@ -45,7 +45,7 @@ colours, each with one job:
 | --- | --- | --- |
 | Lead blue `#218FFE` | `--blue`, `--accent` | Large feature sections and focal elements: the page opening, the map exploration, the brand mark, section slabs, data bars. |
 | Midnight navy `#071A2D` | `--navy`, `--bg`, `--ink`, `--on-blue` | Navigation, dark cards, buttons, and every small piece of text set on blue. |
-| Electric mint `#2EE8BD` | `--mint`, `--outline`/`--sel`, `--tier-s` | Selected states (segmented controls, tabs, the current nav item, focus), S-tier badges, key data signals ("Winning most"). |
+| Electric mint `#2EE8BD` | `--mint`, `--outline`/`--sel`, `--tier-s` | Selected states (segmented controls, tabs, focus), S-tier badges, key data signals ("Winning most"). |
 | Warm amber `#FFC47A` | `--live` | Rare: live indicators (Matches) and featured moments (the Upset tag, a champion). Kept apart from the operator's orange `--amber`, "needs a person", by 24° of hue. |
 | Ice white `#F5F9FC` | `--ice`, `--tx` | The statistics canvas, and the light text on navy. |
 
@@ -71,6 +71,16 @@ paints the full window width behind the section without changing its
 markup or width. `body.opens-blue` makes the area under the header blue
 until the first other zone. The ice zone swaps the navy tokens for a
 light set, so anything drawn with tokens turns light inside it.
+
+**The header** (owner, 2026-12-25: the old bar, Help button, VODs line and
+disclaimer looked generic). Header, Help, the Broadcast VODs line and the
+footer are set in the slanted cut of the wordmark's own face, Saira
+Condensed 700 italic (`--f-slant`), in the manner of the game's menus.
+The current page is a slanted lead-blue plate as tall as the header, so
+it runs into the blue page under it: the one place where "you are here"
+is blue instead of mint. Its label is 23px bold, so white on blue passes
+as large text. Help is a key prompt: `?` on a key, because that key opens
+it. The slant belongs to this chrome only; section titles stay upright.
 
 **Contrast, measured** (`test_design_rules`):
 
@@ -332,10 +342,11 @@ and much less useful question. So:
 
 - **Every count of comps or heroes has a time range**, and it is the same
   range on every page: one bar, pinned under the header, never more than a
-  tap away. The default is the **last 14 days**.
-- **The range is always visible and always editable**: buttons for 7, 14,
-  30 and 90 days, and a "Custom…" menu with the last 24, 48 and 72 hours,
-  60 days and your own dates. There is no whole-season or per-stage range:
+  tap away. The default is the
+  shortest recent window with 60+ maps (docs/TIERS.md).
+- **The range is always visible and always editable**: up to
+  four windows that have maps, and a "Custom" menu with the rest and
+  your own dates. There is no whole-season or per-stage range:
   nobody opens the site for February's meta. On a phone it is one row, so
   pinning it costs one row of the screen.
 - **Region sits beside the dates** where a page filters by region (Hero

@@ -597,7 +597,7 @@
               "</li>").join("") + "</ul>"
           : "<span>Data generated " + esc(gen ? P.fmtDateTime(gen) : "—") + "</span>" +
             (stale ? '<span style="color:var(--amber)">dataset older than 24h</span>' : "")) +
-        "<span>Not affiliated with Blizzard or the OWCS</span>" +
+        '<span class="ftr__legal">Not affiliated with Blizzard or the OWCS</span>' +
       "</div>";
     document.body.appendChild(f);
   }

@@ -55,6 +55,14 @@ guards them (docs/BRAND.md). The owner renamed the repository to
 https://cvree.github.io/StatSparrOW/. Do not rename data identifiers or
 the Windows app's install names (OWCSCompTracker.exe and so on).
 
+## Header, Help and footer type
+
+Owner, 2026-12-25: the old top bar, Help button, "+ Broadcast VODs" line
+and disclaimer read as AI slop. They now use the slanted Saira Condensed
+italic (`--f-slant`); the current page is a full-height slanted blue plate
+and Help is a `?` key prompt (docs/DESIGN.md, "The header"). Do not go
+back to rounded pills, outlined buttons or mono caps there.
+
 ## Motion switch and depth gradient
 
 Help → Settings → Motion graphics (owner, 2026-12-06) is OFF by default
@@ -165,7 +173,9 @@ Screenshots: `docs/screenshots/meta-page-approved.jpg` (desktop, full
 page) and `docs/screenshots/meta-page-approved-phone.jpg`.
 
 From top to bottom it is: the pinned time range (24 hours, 7 days,
-30 days, Custom; Custom opens suggestions: this patch, last patch, 48 h,
+30 days, Custom; no Auto button, owner 2026-12-25, but it opens on the
+shortest window with 60+ maps; windows with no maps
+give way to longer ones, docs/TIERS.md; Custom opens suggestions: this patch, last patch, 48 h,
 72 h, 14/60/90 days, then dates) with the region buttons and the map
 count on the same bar, nothing above them; S tier (big hero art cards by
 role, "Also strong" lists); Most banned; Best comp per

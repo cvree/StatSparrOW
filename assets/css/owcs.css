@@ -136,6 +136,7 @@
 
   /* Type */
   --f-display: "Saira Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --f-slant: italic 700 20px/1 var(--f-display);   /* chrome: nav, Help, footer */
   --f-body: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
 
@@ -335,9 +336,7 @@ img { height: auto; }
 .hdr {
   position: sticky; top: 0; z-index: 60;
   height: var(--header-h);
-  background: rgba(5, 20, 36, .94);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
+  background: var(--bg-deep);   /* opaque: page text must not show behind the nav */
   border-bottom: 1px solid var(--line);
 }
 .hdr__in {
@@ -355,8 +354,8 @@ img { height: auto; }
 .brand__mark {
   /* The sparrow (docs/BRAND.md): transparent, its own ice keyline gives
      it an edge on the navy chrome, so it sits on no tile. */
-  flex: none; width: 34px; height: 34px; display: block;
-  margin-block: -3px;
+  flex: none; width: 40px; height: 40px; display: block;
+  margin-block: -6px;
 }
 .brand__mark svg { display: block; }
 .brand__name {
@@ -367,7 +366,7 @@ img { height: auto; }
   /* The wordmark, STATSPARROW: Saira Condensed caps set as one word and
      tracked tight (owner, 2026-12-06). STAT steps back a shade, which is
      all that separates the two halves; SPARROW carries the weight. */
-  font: 700 16px/1 var(--f-display); letter-spacing: .01em; text-transform: uppercase;
+  font: 700 22px/1 var(--f-display); letter-spacing: .01em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .brand__org { color: var(--tx-2); font-weight: 600; }
@@ -380,18 +379,36 @@ img { height: auto; }
   color: var(--tx-3); text-transform: none;
 }
 @media (max-width: 1000px) { .brand__name small { display: none; } }
+@media (max-width: 400px) { .hdr .brand { gap: var(--s-2); } .hdr .brand__word { font-size: 20px; } }
+@media (max-width: 345px) { .hdr .brand__word { font-size: 17px; } }
 
 .nav { display: flex; align-items: center; gap: 2px; margin-right: auto; }
 .nav a {
   display: inline-flex; align-items: center; gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-2);
-  color: var(--tx-2); font-weight: 600; font-size: 13.5px;
+  color: var(--tx-2); font: var(--f-slant); font-size: 23px;
+  text-transform: uppercase; letter-spacing: .015em;
   text-decoration: none; white-space: nowrap;
-  transition: color var(--t-1) var(--ease), background var(--t-1) var(--ease);
+  transition: color var(--t-1) var(--ease);
 }
-.nav a:hover { color: var(--tx); background: var(--s2); }
-.nav a[aria-current="page"] { color: var(--tx); background: var(--s3); box-shadow: inset 0 -2px 0 var(--sel); }
+.nav a:hover { color: var(--tx); }
+.nav a[aria-current="page"] { color: var(--ice); }
+/* Wide screens: the page you are on is a slanted plate in lead blue, as
+   tall as the header, so it runs straight into the blue page below it.
+   Its lean is the italic's own 12 degrees. */
+@media (min-width: 881px) {
+  .nav { align-self: stretch; align-items: stretch; gap: 0; }
+  .nav a { position: relative; z-index: 0; padding: 0 20px; border-radius: 0; }
+  .nav a::before {
+    content: ""; position: absolute; inset: 0 2px -1px; z-index: -1;
+    transform: skewX(-12deg);
+  }
+  .nav a:hover::before { background: var(--s2); }
+  .nav a[aria-current="page"]::before { background: var(--blue); }
+  .nav a:focus-visible { outline-offset: -4px; }
+}
+@media (min-width: 881px) and (max-width: 1000px) { .nav a { padding: 0 15px; } }
 .nav .pip {
   min-width: 17px; height: 17px; padding: 0 5px;
   display: inline-grid; place-items: center;
@@ -410,12 +427,11 @@ img { height: auto; }
 .more > summary {
   list-style: none; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px;
-  min-height: 32px; padding: 5px var(--s-3);
-  border: 1px solid var(--line-2); border-radius: var(--r-2);
-  background: transparent; color: var(--tx-2);
-  font: 600 13px/1 var(--f-body); white-space: nowrap;
-  transition: color var(--t-1) var(--ease), background var(--t-1) var(--ease),
-              border-color var(--t-1) var(--ease);
+  min-height: 40px; padding: 0 4px;
+  color: var(--tx-2);
+  font: var(--f-slant); font-size: 21px; text-transform: uppercase;
+  letter-spacing: .015em; white-space: nowrap;
+  transition: color var(--t-1) var(--ease);
 }
 .more > summary::-webkit-details-marker { display: none; }
 .more > summary::after {
@@ -425,8 +441,7 @@ img { height: auto; }
   transition: transform var(--t-1) var(--ease);
 }
 .more[open] > summary::after { transform: rotate(-135deg); margin-top: 2px; }
-.more > summary:hover { color: var(--tx); background: var(--s2); border-color: var(--line-3); }
-.more[open] > summary { color: var(--tx); background: var(--s2); }
+.more > summary:hover, .more[open] > summary { color: var(--ice); }
 .more__panel {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 70;
   min-width: 216px; padding: var(--s-2);
@@ -464,7 +479,7 @@ img { height: auto; }
        the wrong root in Chromium, and the page text underneath shows
        straight through the menu. A menu you can read the page through is
        not a menu. */
-    background: #0d0f14;
+    background: var(--bg);
     border-bottom: 1px solid var(--line-2);
     padding: var(--s-2);
     box-shadow: var(--sh-3);
@@ -474,7 +489,8 @@ img { height: auto; }
     transition: opacity var(--t-2) var(--ease), transform var(--t-2) var(--ease), visibility var(--t-2);
   }
   .nav.open { opacity: 1; visibility: visible; transform: none; }
-  .nav a { padding: var(--s-3) var(--s-4); font-size: 15px; border-radius: var(--r-2); }
+  .nav a { padding: 14px var(--s-4); font-size: 27px; border-radius: 0; white-space: normal; }
+  .nav a[aria-current="page"] { background: var(--blue); }
   /* On a phone the overflow destinations are appended to the sheet
      rather than hidden behind a second control. */
   .nav .nav__sep {
@@ -483,7 +499,7 @@ img { height: auto; }
     font: 500 10.5px/1 var(--f-mono); letter-spacing: .14em;
     text-transform: uppercase; color: var(--tx-3);
   }
-  .nav a.nav--secondary { font-size: 14px; color: var(--tx-3); }
+  .nav a.nav--secondary { font-size: 19px; color: var(--tx-3); }
 }
 @media (min-width: 881px) { .nav .nav__sep, .nav a.nav--secondary { display: none; } }
 
@@ -2665,8 +2681,7 @@ a.mi-team:hover .mi-team__name { text-decoration: underline; }
  * Map feed (app/mapfeed.js) — the public home: every map, map by map,
  * with both teams' marks and the comp each one ran.
  * ------------------------------------------------------------------ */
-.nav a.nav--admin { color: var(--amber); font-size: 13px; border: 1px solid rgba(239, 132, 72, .35); }
-.nav a.nav--admin:hover { background: var(--wash-amber); color: var(--amber); }
+.nav a.nav--admin, .nav a.nav--admin:hover { color: var(--amber); }
 
 .mf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .mf-select { width: auto; min-width: 11rem; max-width: 100%; }
@@ -4333,17 +4348,28 @@ table.tbl.cb-tbl { width: 100%; min-width: 0; font-size: 13px; }
    ===================================================================== */
 .nav__note { display: none; }
 @media (max-width: 880px) {
-  .nav a { display: grid; gap: 2px; }
-  .nav__note { display: block; font: 400 12.5px/1.35 var(--f-body); color: var(--tx-3); }
-  .nav a[aria-current="page"] .nav__note { color: var(--tx-2); }
+  .nav a { display: grid; gap: 5px; }
+  .nav .pip { justify-self: start; }
+  .nav__note { display: block; font: 400 13px/1.35 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--tx-3); }
+  .nav a[aria-current="page"] .nav__note { color: var(--on-blue); font-weight: 500; }
 }
-.help-btn { gap: 6px; }
+/* Help is a key prompt, the way the game shows one: the key to press
+   ("?" does open it), then what it does. */
+.hdr .help-btn, .hdr .nav-toggle {
+  gap: 9px; min-height: 40px; padding: 0 4px; border: 0; background: none;
+  color: var(--tx-2); font: var(--f-slant); font-size: 21px;
+  text-transform: uppercase; letter-spacing: .015em;
+}
+.hdr .help-btn:hover, .hdr .nav-toggle:hover, .hdr .nav-toggle[aria-expanded="true"] { color: var(--ice); }
 .help-btn__q {
-  display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
-  border: 1.5px solid currentColor; font: 700 11px/1 var(--f-body);
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 5px;
+  background: var(--ice); color: var(--navy); box-shadow: 0 3px 0 #8FA9C2;
+  transform: translateY(-1px);
+  font: 700 19px/1 var(--f-display);
 }
+.help-btn:active .help-btn__q { transform: translateY(1px); box-shadow: 0 1px 0 #8FA9C2; }
 @media (max-width: 880px) {
-  .help-btn { width: 34px; padding: 0; justify-content: center; }
+  .hdr .help-btn { width: 44px; padding: 0; justify-content: center; }
   .help-btn__w { display: none; }
 }
 .help__box { width: min(94vw, 760px); max-height: 84vh; display: grid; grid-template-rows: auto 1fr; outline: none; }
@@ -6761,7 +6787,8 @@ img.tmark.is-darkmark { box-sizing: border-box; padding: 12%; border-radius: 22%
 .ftr a.ftr__brand .brand__word { font-size: 18px; }
 .ftr a.ftr__brand .brand__mark { width: 30px; height: 30px; }
 .ftr__nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
-.ftr__nav a { font-size: 14px; font-weight: 600; }
+.ftr__nav a { font: var(--f-slant); text-transform: uppercase; letter-spacing: .015em; }
+.ftr__legal { font: var(--f-slant); line-height: 1.25; color: var(--tx-2); }
 .ftr__meta { margin-top: var(--s-4); padding-top: var(--s-3); }
 @media (pointer: coarse) { .ftr__nav li a { display: inline-block; padding: 12px 0; } }
 
@@ -6889,13 +6916,17 @@ body.opens-blue main :is(.u-mt-4 > .cb-summary, .cb-list > .cb-head):not(.zone *
 .mr-card__all-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mr-card__foot a { flex: 0 0 auto; white-space: nowrap; }
 /* Meta: the broadcast VOD index, tucked into one quiet line. */
-.about-data.bvods { background: none; border: 0; box-shadow: none; opacity: .55; transition: opacity var(--t-1) var(--ease); }
-.about-data.bvods:hover, .about-data.bvods[open], .about-data.bvods:focus-within { opacity: 1; }
-.about-data.bvods > summary { padding: 6px 0; gap: var(--s-2); align-items: center; }
-.about-data.bvods .about-data__title { font: 500 12px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tx-3); }
-.about-data.bvods > summary::before { font-size: 12px; }
-.bvods__tag { font: 600 10px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px;
-  color: var(--amber-hi, #FFB547); border: 1px solid currentColor; }
+.about-data.bvods { background: none; border: 0; box-shadow: none; }
+.about-data.bvods > summary { width: fit-content; min-height: 44px; padding: 0; gap: 12px; align-items: center; }
+.about-data.bvods .about-data__title { font: var(--f-slant); font-size: 24px; text-transform: uppercase; letter-spacing: .015em; color: var(--tx-2); }
+.about-data.bvods > summary:hover .about-data__title, .about-data.bvods[open] .about-data__title { color: var(--ice); }
+/* A play mark that turns down when the list is open. */
+.about-data.bvods > summary::before {
+  content: ""; width: 13px; height: 16px; background: var(--mint);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.about-data.bvods[open] > summary::before { transform: rotate(90deg); }
+.bvods__tag { font: 500 13.5px/1 var(--f-body); color: var(--tx-3); }
 .about-data.bvods[open] { padding: var(--s-3); background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-3); }
 .about-data.bvods .about-data__body { padding: var(--s-3) 0 0; }
 
@@ -7276,3 +7307,15 @@ html.admin-locked main { display: none !important; }
   .fm-now__b .btn { flex: 1 1 calc(50% - 8px); }
   .fm-pl small { display: none; }
 }
+
+/* Likely win range (tierUI.range, owner's ask 2026-12-24): a 0-100%
+   track, the 95% range filled, a tick at 50%. Green when the whole
+   range is above 50%, red below, plain when it straddles 50%. Static:
+   nothing here moves, so html.still needs no rule. */
+.wr { position: relative; display: inline-block; width: 40px; height: 6px; margin-left: 6px; vertical-align: middle;
+  border-radius: var(--r-pill); background: var(--line); }
+.wr::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--tx-3); }
+.wr__in { position: absolute; top: 0; bottom: 0; border-radius: var(--r-pill); background: var(--tx-2); }
+.wr[data-side="up"] .wr__in { background: var(--emerald); }
+.wr[data-side="down"] .wr__in { background: var(--red); opacity: .7; }
+.cb-stat .wr { width: 32px; margin-left: 4px; }

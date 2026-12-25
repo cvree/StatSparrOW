@@ -277,10 +277,10 @@
     const n = B ? B.maps : 0;
     /* The range bar already says how many maps; only an empty or thin
        window needs a line here. */
-    P.mount("summary", (n ? "" : '<p class="small u-mt-4">No maps in this time range.</p>') + (n < 20 ? TR.widenHtml() : "") +
+    P.mount("summary", (n ? "" : '<p class="small u-mt-4">No maps in this time range.</p>') + (n < 20 ? TR.widenHtml(false, { region: state.region || null }) : "") +
       (missingMap ? '<p class="small u-mt-2" role="status">' + esc(mapName(missingMap)) +
         (missingMap.indexOf(",") < 0 ? " wasn't" : " weren't") + " played in this range" +
-        (state.map ? "." : ", so all maps are shown.") + "</p>" + TR.widenHtml() : ""));
+        (state.map ? "." : ", so all maps are shown.") + "</p>" + TR.widenHtml(false, { region: state.region || null }) : ""));
     TR.note("tr-range", "<b>" + n + "</b> map" + (n === 1 ? "" : "s"));
   }
 
@@ -424,7 +424,7 @@
       '<td class="tr-hero">' + P.heroTile(r.id, { size: "sm", link: true }) + "</td>" +
       '<td class="small">' + esc(P.roleLine(r.id, r.role) || "—") + "</td>" +
       '<td class="num">' + pct(r.pickShare) + "</td>" +
-      '<td class="num">' + pct(r.rawWin) + "</td>" +
+      '<td class="num">' + pct(r.rawWin) + (P.tierUI ? P.tierUI.range(r.winRange, r.decided) : "") + "</td>" +
       '<td class="num"><strong>' + pct(r.adjWin, 1) + "</strong></td>" +
       '<td class="num">' + signed(r.value) + "</td>" +
       '<td class="num"><span class="' + sampleClass(r.decided) + '">' + r.decided.toFixed(1) + "</span></td>" +

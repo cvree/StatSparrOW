@@ -7,18 +7,32 @@
    bar that sticks under the header, so the range is never more than a
    glance and a tap away however far down a page someone has scrolled.
 
-   Default: the last 7 days. People open this site for what is winning
-   now; a season average buries this week's meta under February's.
+   Default: sized automatically (owner, 2026-12-24: when there are no matches in 24, 48
+   or 72 hours, scale the range to what is most useful, and make clear
+   what period it is). It takes the shortest of 24 / 48 / 72 hours and
+   7 / 14 / 30 / 60 / 90 days that holds at least AUTO_MIN maps in view,
+   else whichever holds the most. There is no Auto button (owner,
+   2026-12-25): the bar simply opens with that window's own button
+   pressed, and quickFor() makes sure it has one.
 
-   On the bar: 24 hours · 7 days · 30 days · Custom (owner, 2026-12-05).
+   Windows count back from TODAY, so "7 days" means the last seven days.
+   (Until 2026-12-24 they counted back from the newest map, which called
+   a match day three weeks old "24 hours".) So that nothing opens empty:
+     - a window with no maps is not offered. The bar shows 24 hours,
+       7 days and 30 days when they have maps, and longer windows in
+       place of the ones that do not (quickFor);
+     - a link or a remembered choice that lands on an empty window shows
+       the default window, and the bar says "No matches in the last 7 days";
+     - past 90 days without a map, the default counts back from the newest map
+       and is named by its dates.
+   The bar always gives the first and last match day in the window, and
+   how long ago the last one was once that is more than two days.
+
    Custom opens a short menu of the other windows that matter, so dates
    are rarely needed, with the date fields last:
-     1 · 2 · 3               the last 24 / 48 / 72 hours (whole match days)
+     1 · 2 · 3               the last 24 / 48 / 72 hours (match days are
+                             whole days, so 24 hours is yesterday and today)
      7 · 14 · 30 · 60 · 90   the last N days
-                             All of these count back from the newest map in
-                             view (the region's own newest map when a region
-                             is chosen, so a region that has not played this
-                             week is not simply empty).
      patch                   since the newest balance patch
                              (assets/data/patches.v1.js), up to the newest
                              map; its "previous window" is the patch before
@@ -29,9 +43,9 @@
    Region: a page can put a region menu in the bar (opt.regions), so the
    region sits beside the dates however far down the page someone is.
 
-   State: ?t=1 … ?t=90 | ?t=patch | ?t=prevpatch | ?t=custom&tf=…&tt=…
+   State: ?t=auto (or nothing) | ?t=1 … ?t=90 | ?t=patch | ?t=prevpatch | ?t=custom&tf=…&tt=…
    The URL wins, so a shared link shows what its sender saw; otherwise the
-   last range this browser chose is remembered (localStorage, a per-viewer
+   last range this browser chose is remembered (sessionStorage, a per-visit
    convenience — a missing or blocked store simply means the default).
    Older links (?range= / ?asof= / ?from= on tiers, ?w= on home, ?cw= on
    comps) are read once and translated; an old season or stage link opens
@@ -48,20 +62,12 @@
   if (!P) return;
   const esc = P.esc;
 
-  /* On the bar: 24 hours, 7 days, 30 days, Custom. Custom's menu
-     suggests the rest. */
-  const DEFAULT = "7";
+  const AUTO = "auto";
+  const DEFAULT = AUTO;
+  const AUTO_MIN = 60;
   const HOURS = ["1", "2", "3"];
   const DAYS = ["1", "2", "3", "7", "14", "30", "60", "90"];
-  const QUICK = [["1", "24 hours"], ["7", "7 days"], ["30", "30 days"]];
-  const quickList = () => QUICK.concat([["custom", "Custom"]]);
   const PREV = "prevpatch";
-  /* Custom's suggestions, most useful first. */
-  /* One patch entry only, "Patch": the newest patch (owner, 2026-12-05).
-     Old ?t=prevpatch links land on it too (see clean). */
-  const more = () => (latestPatch() ? [[PATCH, "Patch"]] : [])
-    .concat([["2", "48 hours"], ["3", "72 hours"], ["14", "14 days"], ["60", "60 days"], ["90", "90 days"]]);
-  const inMore = (t) => more().some((x) => x[0] === t);
   const STORE = "owcs.range.v1";
   /* "Last 24 hours" for 1–3 days, "Last 30 days" otherwise. */
   const isHours = (t) => HOURS.indexOf(String(t)) >= 0;
@@ -94,6 +100,14 @@
     return home(m.a) === region || home(m.b) === region;
   }
 
+  /* Today, never earlier than the newest map (a slow clock, or a match
+     dated ahead). window.OWCS_TODAY pins it for the tests. */
+  function today() {
+    const now = valid(window.OWCS_TODAY) ? window.OWCS_TODAY : new Date().toISOString().slice(0, 10);
+    const max = maxDate();
+    return max && max > now ? max : now;
+  }
+
   /* The newest map in a region (or overall). */
   function latest(region) {
     if (!T || !region) return maxDate();
@@ -102,6 +116,59 @@
       if (m.d && inRegion(m, region) && (!d || m.d > d)) d = m.d;
     });
     return d || maxDate();
+  }
+
+  /* Maps per match day in a region, oldest first: [[date, maps], …].
+     Kept per region, since the data never changes while a page is open. */
+  const dayCache = new Map();
+  function matchDays(region) {
+    const k = region || "";
+    if (!dayCache.has(k)) {
+      const matches = (T && T.matches) || [], days = new Map(), mine = matches.map((m) => !!m.d && inRegion(m, region || null));
+      ((T && T.maps) || []).forEach((mp) => {
+        if (mine[mp.m]) days.set(matches[mp.m].d, (days.get(matches[mp.m].d) || 0) + 1);
+      });
+      dayCache.set(k, Array.from(days).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    }
+    return dayCache.get(k);
+  }
+  const mapsIn = (from, to, region) => matchDays(region).reduce((n, d) => n + (d[0] >= from && d[0] <= to ? d[1] : 0), 0);
+
+  /* How many maps the last N days hold in a region. */
+  const mapsInLast = (t, region) => mapsIn(addDays(today(), -Number(t)), today(), region);
+
+  /* Auto's window: { t, maps, end } — `end` is set when the last 90 days
+     are empty and the window counts back from the newest map instead. */
+  function autoPick(region) {
+    const best = (count) => {
+      let pick = null;
+      for (const t of DAYS) {
+        const n = count(t);
+        if (!pick || n > pick.maps) pick = { t: t, maps: n };
+        if (n >= AUTO_MIN) break;
+      }
+      return pick;
+    };
+    const recent = best((t) => mapsInLast(t, region));
+    if (recent.maps) return recent;
+    const end = latest(region);
+    return end ? Object.assign(best((t) => mapsIn(addDays(end, -Number(t)), end, region)), { end: end }) : recent;
+  }
+
+  /* The windows worth offering in a region: three buttons (four when the
+     one the page opens on is not among them), and the rest for Custom's
+     menu. 24 hours, 7 days and 30 days when they have
+     maps; 48 or 72 hours stands in for an empty 24, then longer windows
+     fill the gaps, so in a break the bar reads 30, 60, 90 days. */
+  function quickFor(region) {
+    const has = DAYS.filter((t) => mapsInLast(t, region) > 0);
+    const quick = [HOURS.find((t) => has.indexOf(t) >= 0), "7", "30"].filter((t) => t && has.indexOf(t) >= 0);
+    ["14", "60", "90"].forEach((t) => { if (quick.length < 3 && has.indexOf(t) >= 0) quick.push(t); });
+    /* The window the page opens on always has a button. */
+    const open = autoPick(region);
+    if (!open.end && open.maps && quick.indexOf(open.t) < 0) quick.push(open.t);
+    quick.sort((a, b) => a - b);
+    return { quick: quick, more: (latestPatch() ? [PATCH] : []).concat(has.filter((t) => quick.indexOf(t) < 0)) };
   }
 
   /* Balance patches, newest first, each with `from`: the first day its
@@ -115,10 +182,10 @@
 
   /* ----------------------------------------------------------- state */
   function readStore() {
-    try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { return null; }
+    try { return JSON.parse(sessionStorage.getItem(STORE) || "null"); } catch (e) { return null; }
   }
   function writeStore(v) {
-    try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* a blocked store only loses the memory */ }
+    try { sessionStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* a blocked store only loses the memory */ }
   }
 
   function fromLegacy() {
@@ -135,6 +202,7 @@
 
   function clean(v) {
     if (!v || !v.t) return null;
+    if (v.t === AUTO) return { t: AUTO };
     if (DAYS.indexOf(String(v.t)) >= 0) return { t: String(v.t) };
     if (v.t === PATCH && latestPatch()) return { t: PATCH };
     if (v.t === PREV && latestPatch()) return { t: PATCH };
@@ -146,18 +214,27 @@
     { t: DEFAULT };
 
   /* -------------------------------------------------------- resolving */
-  /* opt.region: count relative windows back from that region's newest map.
-     Returns { key, from, to, days, label, short, prev } — `from` null means
-     "from the start"; `prev` is the window of equal length just before,
-     for rising / falling arrows. */
+  /* opt.region: only that region's maps count toward what a window holds.
+     Returns { key, from, to, days, label, short, prev } — `prev` is the window of equal length just before,
+     for rising / falling arrows. A relative window also has `use`, the
+     window in use (Auto's pick, or the pick standing in for an empty
+     choice, when `empty` is that choice), and `first`, its first match
+     day; `to` is its last. */
   function resolve(opt) {
     opt = opt || {};
     const max = latest(opt.region) || maxDate();
     const t = state.t;
-    if (DAYS.indexOf(t) >= 0) {
-      const n = Number(t);
-      const from = addDays(max, -(n - 1));
-      return { key: t, from: from, to: max, days: n, label: longLabel(t), short: shortLabel(t),
+    if (t === AUTO || DAYS.indexOf(t) >= 0) {
+      const region = opt.region || null;
+      const own = t !== AUTO && mapsInLast(t, region) > 0;
+      const pick = own ? { t: t } : autoPick(region);
+      const n = Number(pick.t), from = addDays(pick.end || today(), -n);
+      const first = (matchDays(region).find((d) => d[0] >= from) || [max])[0];
+      const dates = first === max ? fmt(max) : fmt(first) + " – " + fmt(max);
+      const name = pick.end ? dates : longLabel(pick.t);
+      return { key: t, use: pick.t, old: !!pick.end, empty: own || t === AUTO ? null : t, first: first, from: from, to: max, days: n,
+        label: name,
+        short: pick.end ? name : shortLabel(pick.t),
         prev: { from: addDays(from, -n), to: addDays(from, -1), days: n } };
     }
     if (t === PATCH && latestPatch()) {
@@ -192,7 +269,7 @@
      "the last 24 hours", "Oct 1 – Oct 14". */
   const phrase = (opt) => {
     const r = resolve(opt);
-    if (DAYS.indexOf(r.key) >= 0) return longLabel(r.key).replace(/^Last/, "the last");
+    if (r.use) return r.old ? r.label : longLabel(r.use).replace(/^Last/, "the last");
     if (r.key === PATCH) return "since the " + fmt(r.from) + " patch";
     if (r.key === PREV) return "the " + fmt(r.from) + " patch";
     return r.label;
@@ -220,17 +297,20 @@
   /* ---------------------------------------------------------- control */
   function controlHtml(host) {
     const r = resolve({ region: (host && host.dataset.region) || null });
-    const sel = (v) => (state.t === v ? " selected" : "");
-    const extra = state.t === "custom" || inMore(state.t);
+    /* What is pressed: the window in use. Past 90 days without a map no
+       button is: the window is a stretch of dates (AUTO), which the bar
+       writes out and the phone menu lists first. */
+    const offer = quickFor((host && host.dataset.region) || null);
+    const at = r.use ? (r.old ? AUTO : r.use) : state.t;
+    const sel = (v) => (at === v ? " selected" : "");
+    const inMore = offer.more.indexOf(at) >= 0, extra = at === "custom" || inMore;
     const open = !!(host && host._open);
-    const quick = '<div class="seg trange__seg" role="group" aria-label="Time range">' + quickList().map((q) => {
-      if (q[0] !== "custom") {
-        return '<button type="button" data-t="' + q[0] + '" aria-pressed="' + (state.t === q[0]) + '">' + esc(q[1]) + "</button>";
-      }
+    const btn = (t, text) => '<button type="button" data-t="' + t + '" aria-pressed="' + (at === t) + '">' + esc(text) + "</button>";
+    const quick = '<div class="seg trange__seg" role="group" aria-label="Time range">' +
+      offer.quick.map((t) => btn(t, shortLabel(t))).join("") +
       /* Custom carries the window chosen from its menu: "Patch ▾". */
-      return '<button type="button" data-t-more aria-haspopup="true" aria-expanded="' + open + '" aria-pressed="' + extra + '">' +
-        esc(extra && state.t !== "custom" ? shortLabel(state.t) : "Custom") + ' <span class="trange__caret" aria-hidden="true">▾</span></button>';
-    }).join("") + "</div>";
+      '<button type="button" data-t-more aria-haspopup="true" aria-expanded="' + open + '" aria-pressed="' + extra + '">' +
+        esc(inMore ? shortLabel(at) : "Custom") + ' <span class="trange__caret" aria-hidden="true">▾</span></button></div>';
     const dates = '<span class="trange__dates">' +
       '<label><span class="visually-hidden">From</span><input class="input" type="date" data-tf value="' +
         esc(state.tf || r.from || minDate() || "") + '" min="' + esc(minDate() || "") + '" max="' + esc(maxDate() || "") + '"></label>' +
@@ -238,15 +318,15 @@
       '<label><span class="visually-hidden">To</span><input class="input" type="date" data-tt value="' +
         esc(state.tt || r.to || maxDate() || "") + '" min="' + esc(minDate() || "") + '" max="' + esc(maxDate() || "") + '"></label></span>';
     const menu = '<div class="trange__pop" role="group" aria-label="More time ranges"' + (open ? "" : " hidden") + ">" +
-      '<div class="trange__sugg">' + more().map((x) => '<button type="button" class="trange__chip" data-t="' + x[0] + '" aria-pressed="' +
-        (state.t === x[0]) + '">' + esc(x[1]) + "</button>").join("") + "</div>" +
+      '<div class="trange__sugg">' + offer.more.map((t) => '<button type="button" class="trange__chip" data-t="' + t + '" aria-pressed="' +
+        (at === t) + '">' + esc(shortLabel(t)) + "</button>").join("") + "</div>" +
       '<div class="trange__pick"><span class="trange__pick-k">Dates</span>' + dates + "</div></div>";
     /* On a phone the whole choice is one menu, so the pinned bar is one
        row high: every window, then dates. */
     const all = '<label class="trange__all"><span class="visually-hidden">Time range</span>' +
       '<select class="input" data-t-select>' +
-      QUICK.map((q) => '<option value="' + q[0] + '"' + sel(q[0]) + ">" + esc(q[1]) + "</option>").join("") +
-      '<optgroup label="More">' + more().map((x) => '<option value="' + x[0] + '"' + sel(x[0]) + ">" + esc(x[1]) + "</option>").join("") +
+      (at === AUTO ? [AUTO] : []).concat(offer.quick).map((t) => '<option value="' + t + '"' + sel(t) + ">" + esc(t === AUTO ? r.short : shortLabel(t)) + "</option>").join("") +
+      '<optgroup label="More">' + offer.more.map((t) => '<option value="' + t + '"' + sel(t) + ">" + esc(shortLabel(t)) + "</option>").join("") +
       '<option value="custom"' + sel("custom") + ">Pick dates…</option></optgroup>" +
       "</select></label>";
     const custom = '<span class="trange__custom"' + (state.t === "custom" ? "" : " hidden") + ">" + dates.replace(/data-tf /, "data-tf data-phone ").replace(/data-tt /, "data-tt data-phone ") + "</span>";
@@ -278,20 +358,18 @@
     }
     const res = host.querySelector("[data-tr-res]");
     if (res) {
-      /* The hour windows count back from the newest match, not from now
-         (on a day with no matches "the last 24 hours" would be empty), so
-         the bar says which day that is. */
-      const latestNote = "";
       const patchNote = r.patch ? ' <span class="dim">(' + (r.patch.url ? '<a href="' + esc(r.patch.url) +
         '" target="_blank" rel="noopener">' + esc(r.patch.name || "patch") + "</a>" : esc(r.patch.name || "patch")) +
         (r.prev && r.prev.patch ? ", vs " + esc(r.prev.patch.name || "the patch before") : "") + ")</span>" : "";
-      /* A region that has not played since: say so, so a window weeks
-         behind the season's newest map does not read as stale data. */
-      const reg = host.dataset.region || "";
-      const last = reg && r.key !== "custom" ? latest(reg) : null;
-      const quietNote = last && maxDate() && last < addDays(maxDate(), -2) ? ' <span class="trange__quiet" title="Relative windows count back from this region\'s newest map. The newest map overall is ' +
-        esc(fmt(maxDate())) + '.">· no games in this region since ' + esc(fmt(last)) + "</span>" : "";
-      res.innerHTML = (r.from && r.from !== r.to ? esc(fmt(r.from)) + " – " : "") + esc(fmt(r.to)) + latestNote + patchNote + quietNote +
+      /* The match days in the window, then what a newcomer would trip
+         over: a chosen window that was empty, or a last match that is
+         days old. */
+      const first = r.first || r.from;
+      const ago = r.use ? span(r.to, today()) - 1 : 0;
+      const quiet = r.empty ? "No matches in " + longLabel(r.empty).replace(/^Last/, "the last") :
+        ago > 2 ? "Last match " + ago + " days ago" : "";
+      res.innerHTML = (first && first !== r.to ? esc(fmt(first)) + " – " : "") + esc(fmt(r.to)) + patchNote +
+        (quiet ? ' · <span class="trange__quiet">' + esc(quiet) + "</span>" : "") +
         (host._note ? ' · <span class="trange__note">' + host._note + "</span>" : "");
     }
   }
@@ -421,8 +499,12 @@
   }
 
   /* For an empty or thin result: one tap to a wider window. */
-  function widenHtml(inBar) {
-    const next = (["30", "60", "90"].indexOf(state.t) >= 0 ? (state.t === "90" ? [] : ["90"]) : ["30"]).concat(latestPatch() && state.t !== PATCH ? [PATCH] : []);
+  function widenHtml(inBar, opt) {
+    const r = resolve(opt), region = (opt && opt.region) || null;
+    const now = mapsIn(r.from, r.to, region);
+    /* Only windows that hold more than this one. */
+    const next = ["30", "90"].filter((t) => mapsInLast(t, region) > now).slice(0, 1);
+    if (latestPatch() && state.t !== PATCH && mapsIn(latestPatch().from, today(), region) > now) next.push(PATCH);
     if (!next.length) return "";
     if (inBar) {
       return '<span class="trange__widen trange__widen--bar">' + next.map((t) => '<button type="button" class="trange__wbtn" data-t-widen="' +
@@ -436,7 +518,7 @@
     if (b) set({ t: b.dataset.tWiden });
   });
 
-  P.timeRange = { DEFAULT: DEFAULT, get: () => Object.assign({}, state), resolve: resolve, phrase: phrase, prevPhrase: prevPhrase,
+  P.timeRange = { DEFAULT: DEFAULT, AUTO_MIN: AUTO_MIN, today: today, mapsIn: mapsIn, quickFor: quickFor, get: () => Object.assign({}, state), resolve: resolve, phrase: phrase, prevPhrase: prevPhrase,
     patches: patchList, latestPatch: latestPatch, buildOpts: buildOpts, set: set,
     onChange: onChange, mount: mount, note: note, setRegion: setRegion, widenHtml: widenHtml, addDays: addDays, longLabel: longLabel };
 })();

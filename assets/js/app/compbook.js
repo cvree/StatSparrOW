@@ -32,6 +32,11 @@
                          what its own team banned
      swaps               heroes its players are also listed with
                          (2nd / 3rd), so the swaps the line-up made
+     held, swapped       the maps where the five were all the team was
+                         listed with ({n, w, l}), and the maps where it
+                         was listed with more; avgSwaps = heroes listed
+                         beyond the five, per map
+     winRange            Wilson 95% range of rawWin ({lo, hi})
      best, worst         its most valuable win and costliest loss
      games               every appearance, newest first
 
@@ -69,7 +74,7 @@
   }
 
   /* opts: { asOf, from | days, region, stage, map, mode, team, hero,
-             minMaps, sort: "played" | "win" | "tier" | "recent" } */
+             minMaps, sort: "played" | "win" | "tier" | "recent" | "sure" } */
   function build(T, opts) {
     opts = opts || {};
     const W = T.weights || {};
@@ -117,6 +122,7 @@
           acc = { key: k, heroes: sd.c.slice(), n: 0, wins: 0, losses: 0, und: 0, val: 0, imp: 0,
             maps: new Map(), modes: new Map(), teams: new Map(), regions: new Map(), vs: new Map(),
             mirrors: 0, ow: 0, ol: 0, bansFaced: new Map(), bansOwn: new Map(), swaps: new Map(),
+            held: { n: 0, w: 0, l: 0 }, swapped: { n: 0, w: 0, l: 0 }, swapSum: 0,
             first: null, last: null, recent: 0, best: null, worst: null, games: [] };
           comps.set(k, acc);
         }
@@ -133,6 +139,11 @@
         acc.first = !acc.first || m.d < acc.first ? m.d : acc.first;
         acc.last = !acc.last || m.d > acc.last ? m.d : acc.last;
         if (m.d >= recentFrom) acc.recent += 1;
+        const sl = S.swapLoad(sd);
+        const hs = sl === 0 ? acc.held : acc.swapped;
+        hs.n += 1;
+        if (res === 1) hs.w += 1; else if (res === 0) hs.l += 1;
+        acc.swapSum += sl;
         rec(acc.maps, mp.map, res, { mode: mp.mode || null });
         rec(acc.modes, mp.mode || "?", res);
         rec(acc.teams, team, res);
@@ -166,6 +177,8 @@
         pickShare: out.teamMaps ? acc.n / out.teamMaps : 0,
         wins: acc.wins, losses: acc.losses, und: acc.und, decided: decided,
         rawWin: decided ? acc.wins / decided : null,
+        winRange: S.wilson(acc.wins, decided),
+        held: acc.held, swapped: acc.swapped, avgSwaps: acc.n ? acc.swapSum / acc.n : 0,
         adjWin: 0.5 + acc.val / ((acc.imp || 0) + shrink),
         value: acc.val,
         first: acc.first, last: acc.last, recent: acc.recent,
@@ -193,6 +206,8 @@
       win: (a, b) => b.adjWin - a.adjWin || b.n - a.n,
       tier: (a, b) => (S.byStanding ? S.byStanding(a, b) : (b.score || 0) - (a.score || 0)) || b.n - a.n,
       recent: (a, b) => (b.last < a.last ? -1 : b.last > a.last ? 1 : 0) || b.n - a.n,
+      /* the bottom of the likely range: a 6-2 comp sits below a 60-40 one */
+      sure: (a, b) => ((b.winRange || { lo: -1 }).lo - (a.winRange || { lo: -1 }).lo) || b.n - a.n,
     }[opts.sort || "played"] || ((a, b) => b.n - a.n);
     shown.sort((a, b) => by(a, b) || a.key.localeCompare(b.key));
 

@@ -1,6 +1,46 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-07, latest): Comps map dialog, nav order
+## UPDATE (2026-12-25, latest): new header, Help and footer type
+
+- Owner: the top bar, Help button, "+ Broadcast VODs" and the disclaimer
+  looked like AI slop. They now share a slanted Saira Condensed italic
+  (`--f-slant`, `assets/fonts/saira-condensed-700-italic-latin.woff2`).
+  The current page is a slanted blue plate that runs into the page; Help
+  is a `?` key prompt. docs/DESIGN.md, "The header".
+- The header is opaque: page text used to show faintly behind the nav.
+
+## UPDATE (2026-12-25): no Auto button
+
+- Owner: "remove the auto button. why, lame no need". The button and the word
+  are gone. The site still opens on the shortest window with 60+ maps, now
+  shown as that window's own pressed button. A chosen window is remembered
+  for the visit only, since there is no button left to go back to the default.
+
+## UPDATE (2026-12-25): records with and without swaps, likely win ranges
+
+- Both come from PR #129, brought up to date with the new time range.
+- `held` / `swapped` / `avgSwaps` on comp rows: the maps where a comp's five
+  were all the team was listed with, and the maps where it was listed with
+  more. Shown as "No swaps" and "Swapped" in a comp's Record. Teams that are
+  losing swap more, so a better no-swaps record is not proof that holding
+  a comp wins.
+- `tierStats.wilson(w, n)` gives the 95% range of a win rate; `tierUI.range()`
+  draws it as a small bar (green when all of it is above 50%, red when all
+  below). On the comp list and the tier list's Numbers tables. "Most
+  reliable win" sorts by the bottom of the range.
+
+## UPDATE (2026-12-24): the time range adjusts itself
+
+- Owner: "no matches 24 hours, 48, 72, scale that stuff to be the most
+  useful and understandable for the user". The rules are in docs/TIERS.md,
+  "The time range": Auto is the default, windows count back from today (not
+  from the newest map), empty windows are not offered, and the bar gives the
+  match days shown and how long ago the last match was.
+- The idea of Auto and its 60-map minimum come from PR #129, which was never
+  merged. That PR also holds two unrelated Comps features (held vs swapped,
+  likely win ranges) that are not in this change.
+
+## UPDATE (2026-12-07): Comps map dialog, nav order
 
 - **A map on Comps opens in a dialog** (owner: "pop up view, fun to
   interact with, easy to understand the highest level most recent comps,
