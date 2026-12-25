@@ -109,6 +109,29 @@ def highlights():
     check("highlights are cut", [(r["at"][-1][0], len(r["groups"])) for r in one], [(60.0, 1)])
 
 
+def hybrid():
+    """A Hybrid track opens with the capture point: the payload's road is the rest."""
+    rows = timeline(200, dead=[("a", 0, 10, 20), ("a", 1, 12, 22)])
+    for r in rows:
+        r.update(attack="b", track=0.0 if r["t"] < 100 else .2 + (r["t"] - 100) / 125, clock=300 - r["t"])
+    at = dict(zip((r["t"] for r in rows), stages.escort(rows, [.5], capture=.2)[0]["at"]))
+    check("capture, then the payload", [at[t][1] for t in (5, 60, 120, 180)], ["first", "point", "leg1", "leg2"])
+    check("the road starts after the point", [at[60][0], round(at[150][0])], [0.0, 50])
+
+
+def laid():
+    """The turn, scale and shift between two builds of one place."""
+    import numpy as np
+
+    from fightmap import merge
+    rng = np.random.default_rng(1)
+    a = rng.normal(size=(40, 3)) * 10
+    turn = np.linalg.qr(rng.normal(size=(3, 3)))[0]
+    turn *= np.sign(np.linalg.det(turn))
+    s, _, _, share = merge.lay(a, 2.0 * a @ turn.T + 5, 0.1, scales=(1, 4))
+    check("one build laid on another", (round(s, 3), share), (2.0, 1.0))
+
+
 def road():
     """A position off the drawn floor is dropped, one just outside a wall kept."""
     from fightmap.build import outside
@@ -127,9 +150,11 @@ def downs():
 rules()
 payload()
 highlights()
+hybrid()
 try:
     downs()
     road()
+    laid()
 except ImportError as exc:
     print(f"skip building: {exc}")
 try:

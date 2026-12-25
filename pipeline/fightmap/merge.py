@@ -51,14 +51,14 @@ def similarity(a: np.ndarray, b: np.ndarray):
     return scale, turn, mb - scale * turn @ ma
 
 
-def lay(a: np.ndarray, b: np.ndarray, tol: float, tries: int = 3000):
+def lay(a: np.ndarray, b: np.ndarray, tol: float, tries: int = 3000, scales=(0.2, 5)):
     """The same, though some pairs are wrong. Returns it with the share of
     pairs that then lie within tol."""
     rng, best = np.random.default_rng(0), None
     for _ in range(tries):
         i = rng.choice(len(a), 3, replace=False)
         s, q, t = similarity(a[i], b[i])
-        if not 0.2 < s < 5:
+        if not scales[0] < s < scales[1]:
             continue
         ok = np.linalg.norm(s * a @ q.T + t - b, axis=1) < tol
         if best is None or ok.sum() > best.sum():
@@ -76,31 +76,45 @@ def upright(main: dict) -> np.ndarray:
     return level([{"f": v[1], "u": v[2]} for v in main.values()])
 
 
-def merge(name: str, main_name: str, metre: float, least: float = 0.85) -> dict:
+def merge(name: str, main_name: str, metre: float, least: float = 0.85, trust: dict | None = None) -> dict:
+    from fightmap.reconstruct import payload
+    track = payload(name) if trust else {}
     models, z = load(f"{REPORTS}/{main_name}")
     main = models[0]
     up = upright(main) * metre
     mid = np.median(np.array([v[0] for v in main.values()]), 0)
     seen: dict = {k: [up @ (v[0] - mid)] for k, v in main.items() if v[3] >= 30}
+    spot = {k: up @ (v[0] - mid) for k, v in main.items()}          # each frame where the first build to hold it puts it
     clouds = [((z["xyz0"] - mid) @ up.T, z["rgb0"], z["len0"])]
-    report = []
+    report, left = [], {}
     for folder in sorted(glob.glob(f"{REPORTS}/{name}-*")):
         b = os.path.basename(folder)
-        if b == main_name or not os.path.exists(f"{folder}/poses-incremental.json"):
-            continue
-        models, z = load(folder)
-        for m, frames in models.items():
-            both = [k for k in frames if k in main]
-            fit = lay(np.array([frames[k][0] for k in both]), np.array([main[k][0] for k in both]), NEAR / metre) if len(both) >= 15 else None
-            if not fit or fit[3] < least:
-                continue
-            s, q, t, share = fit
-            report.append([b, m, len(frames), len(both), round(share, 2)])
-            for k, v in frames.items():
-                if v[3] >= 30:
-                    seen.setdefault(k, []).append(up @ (s * q @ v[0] + t - mid))
-            if f"xyz{m}" in z:
-                clouds.append(((s * z[f"xyz{m}"] @ q.T + t - mid) @ up.T, z[f"rgb{m}"], z[f"len{m}"]))
+        if b != main_name and os.path.exists(f"{folder}/poses-incremental.json"):
+            models, z = load(folder)
+            lo, hi = (trust or {}).get(b, (0, 1))
+            for m, frames in models.items():
+                left[(b, m)] = ({k: v for k, v in frames.items() if lo <= track.get(k, lo) <= hi}, z)
+    # a build that shares nothing with the main one can still join through
+    # another, so the best fit goes first and the rest try again after it
+    while left:
+        fits = {}
+        for key, (frames, z) in left.items():
+            both = [k for k in frames if k in spot]
+            fit = lay(np.array([frames[k][0] for k in both]), np.array([spot[k] for k in both]), NEAR, scales=(metre / 5, metre * 5)) if len(both) >= 15 else None
+            if fit and fit[3] >= least:
+                fits[key] = (*fit, len(both))
+        if not fits:
+            break
+        key = max(fits, key=lambda k: (fits[k][3] >= 0.95, fits[k][4]))
+        (frames, z), (s, q, t, share, n) = left.pop(key), fits[key]
+        report.append([*key, len(frames), n, round(share, 2)])
+        for k, v in frames.items():
+            p = s * q @ v[0] + t
+            spot.setdefault(k, p)
+            if v[3] >= 30:
+                seen.setdefault(k, []).append(p)
+        if f"xyz{key[1]}" in z:
+            clouds.append((s * z[f"xyz{key[1]}"] @ q.T + t, z[f"rgb{key[1]}"], z[f"len{key[1]}"]))
     rows, two, clash = [], 0, 0
     gap = []
     for (video, t), spots in sorted(seen.items()):
@@ -142,8 +156,12 @@ def main(argv=None) -> int:
     ap.add_argument("map")
     ap.add_argument("--main", required=True)
     ap.add_argument("--metre", type=float, required=True)
+    ap.add_argument("--least", type=float, default=0.85, help="share of shared frames a build must agree on")
+    ap.add_argument("--trust", action="append", default=[], metavar="build:from:to",
+                    help="use a build only where the payload is this far along: past its own stretch it can fold")
     a = ap.parse_args(argv)
-    d = merge(a.map, a.main, a.metre)
+    trust = {b: (float(lo), float(hi)) for b, lo, hi in (x.split(":") for x in a.trust)}
+    d = merge(a.map, a.main, a.metre, a.least, trust)
     json.dump(d, open(f"{REPORTS}/{a.map}.json", "w", encoding="utf-8"), separators=(",", ":"))
     return 0
 

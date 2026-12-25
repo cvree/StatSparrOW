@@ -46,6 +46,13 @@
       { id: "over", name: "Overtime", w: 1.1 },
     ] },
   };
+  RAILS.hybrid = { sides: RAILS.escort.sides, stages: [
+    { id: "first", name: "First fight", w: 1.1 },
+    { id: "point", name: "First point", w: 1.7 },
+    { id: "leg1", name: "Checkpoint", w: 1.7, leg: 0 },
+    { id: "leg2", name: "Final stretch", w: 1.5, leg: 1 },
+    { id: "over", name: "Overtime", w: 1.1 },
+  ] };
   const maps = Object.keys(D.maps);
   const pick = (key, ok) => (ok(P.qs(key)) ? P.qs(key) : "");
   const state = { map: pick("map", (v) => maps.indexOf(v) >= 0) || maps[0], point: "", stage: "all", hero: P.qs("hero") || "",
@@ -96,7 +103,7 @@
   /* Metres from the objective: the point, or the payload where it is then. */
   function away(p, r, t, x, y) {
     const b = p.point;
-    if (!b) { const q = onRoad(p, pushed(r, t)); return Math.hypot(q[0] - x, q[1] - y) / p.metre; }
+    if (p.route && (!b || (r.open != null && t >= r.open))) { const q = onRoad(p, pushed(r, t)); return Math.hypot(q[0] - x, q[1] - y) / p.metre; }
     return Math.hypot(Math.max(0, b[0] - x, x - b[2]), Math.max(0, b[1] - y, y - b[3])) / p.metre;
   }
   /* Every position of a map once, with all that a filter can ask about it. */
@@ -222,7 +229,7 @@
      the time. */
   function band(at) {
     const p = plan(), b = p.point, far = at.map((a) => a.far);
-    if (!b || !state.hero || far.length < ENOUGH) return "";
+    if (!b || !state.hero || far.length < ENOUGH || (p.route && state.stage !== "point")) return "";
     const ring = (m) => {
       const o = m * p.metre;
       return "M" + (b[0] - o) + " " + b[1] + "V" + b[3] + "A" + o + " " + o + " 0 0 0 " + b[0] + " " + (b[3] + o) + "H" + b[2] +
@@ -240,14 +247,15 @@
   function frame(p, r, t) {
     const all = [0, 0, p.size[0], p.size[1]], leg = STAGES().find((x) => x.id === state.stage);
     if (!p.route) return all;
+    const spot = p.point && (r ? r.open == null || t < r.open : leg && (leg.id === "first" || leg.id === "point"));
     let x0, x1, y0, y1;
     if (r) {
-      const q = onRoad(p, pushed(r, t)), w = 760, h = 520;
+      const q = spot ? [(p.point[0] + p.point[2]) / 2, (p.point[1] + p.point[3]) / 2] : onRoad(p, pushed(r, t)), w = 760, h = 520;
       if (view && Math.abs(q[0] - view[0] - w / 2) < w * .2 && Math.abs(q[1] - view[1] - h / 2) < h * .2) return view;
       x0 = q[0] - w / 2; x1 = x0 + w; y0 = q[1] - h / 2; y1 = y0 + h;
     } else {
       if (!leg || leg.id === "over") return all;
-      const part = p.route.filter((q, i) => { const k = i / (p.route.length - 1) * 100; return k >= (leg.from || 0) - 2 && k <= (leg.to || M().checkpoints[0]) + 2; });
+      const part = p.route.filter((q, i) => { const k = i / (p.route.length - 1) * 100; return spot ? !i : k >= (leg.from || 0) - 2 && k <= (leg.to || M().checkpoints[0]) + 2; });
       const here = positions().filter((a) => a.stage === leg.id), xs = part.map((q) => q[0]), ys = part.map((q) => q[1]);
       const span = (road, at) => [Math.min(Math.min.apply(null, road), quarter(at, .03)) - 70, Math.max(Math.max.apply(null, road), quarter(at, .97)) + 70];
       if (!here.length) return all;
@@ -289,7 +297,7 @@
       const p = D.maps[m].points[k];
       return '<button type="button" class="fm-point" data-k="point" data-v="' + m + "/" + k + '" aria-pressed="' + (m === state.map && k === state.point) + '">' +
         '<svg viewBox="0 0 ' + p.size.join(" ") + '" aria-hidden="true"><path fill-rule="evenodd" d="' + line(p.outer, true) + lines(p.holes, true) + '"/></svg>' +
-        "<span><b>" + esc(P.mapInfo(m).name) + "</b><small>" + esc(p.name || "Escort") + "</small></span></button>";
+        "<span><b>" + esc(P.mapInfo(m).name) + "</b><small>" + esc(p.name || { escort: "Escort", hybrid: "Hybrid" }[D.maps[m].kind]) + "</small></span></button>";
     }).join("");
   }
   function filters() {
@@ -324,7 +332,7 @@
       { id: id, lo: quarter(of[id], .25), mid: quarter(of[id], .5), hi: quarter(of[id], .75) }));
     const end = Math.max(10, Math.ceil(Math.max.apply(null, rows.map((r) => r.hi || 0).concat(0)) / 10) * 10);
     const pc = (v) => (v / end * 100).toFixed(1) + "%";
-    return '<div class="fm-axis" aria-hidden="true"><span>' + (M().kind === "escort" ? "Metres from the payload" : "Metres from the point") + "</span><i>0</i><i>" + end / 2 + "</i><i>" + end + "</i></div>" +
+    return '<div class="fm-axis" aria-hidden="true"><span>' + ({ control: "Metres from the point", escort: "Metres from the payload", hybrid: "Metres from the objective" })[M().kind] + "</span><i>0</i><i>" + end / 2 + "</i><i>" + end + "</i></div>" +
       ROLES.map((role) => {
         const mine = rows.filter((r) => roleOf(r.id) === role).sort((a, b) => (a.mid == null) - (b.mid == null) || a.mid - b.mid);
         return !mine.length ? "" : '<button type="button" class="fm-role" data-k="role" data-v="' + role + '" aria-pressed="' + (state.role === role) + '">' + P.roleIcon(role, 16) + role + "</button>" +
@@ -424,6 +432,7 @@
     if (p.route) {
       const q = onRoad(p, pushed(r, t)), n = onRoad(p, pushed(r, t) + 1), b = onRoad(p, pushed(r, t) - 1), was = view;
       $("fm-load").setAttribute("transform", "translate(" + q[0].toFixed(1) + " " + q[1].toFixed(1) + ") rotate(" + (Math.atan2(n[1] - b[1], n[0] - b[0]) * 180 / Math.PI).toFixed(0) + ")");
+      $("fm-load").setAttribute("opacity", r.open === undefined || (r.open !== null && t >= r.open) ? 1 : 0);
       const box = aim(t);
       if (view !== was) document.querySelector(".fm-svg").setAttribute("viewBox", box);
     }

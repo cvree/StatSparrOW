@@ -21,6 +21,10 @@ On an Escort map the stage is the stretch the payload is on:
     leg2      between the checkpoints
     leg3      on the way to the end
     over      the attackers' clock has run out
+
+A Hybrid map is the same with the capture point first:
+
+    point     until the first point falls, then leg1 and on
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ GAP = 15.0
 MIN_DEATHS = 2
 STAGES = ("first", "neutral", "held", "seventy", "last")
 ESCORT = ("first", "leg1", "leg2", "leg3", "over")
+HYBRID = ("first", "point", "leg1", "leg2", "over")
 
 
 def _vote(rows, i, get, span=4):
@@ -220,9 +225,10 @@ def track(rnd: list[dict]) -> list[float]:
     return [_mid(held, i, "track", 2) for i in range(len(held))]
 
 
-def escort(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list[dict]:
+def escort(rows: list[dict], checkpoints: list[float], gap: float = GAP, capture: float = 0.0) -> list[dict]:
     """Each round of an Escort map, second by second: who pushes, its rows, and
-    for each row the payload's percent and the stage."""
+    for each row the payload's percent and the stage. On a Hybrid map the
+    track starts with the capture point, which takes up `capture` of it."""
     # a broadcast can open on a replay of the map before: play has a clock
     start = next((r["t"] for r in rows if (r.get("clock") or 0) > 60), 0) - 60
     out = []
@@ -233,17 +239,19 @@ def escort(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list
         rnd = rnd[:end]
         clock, far, gs = left_on_clock(rnd), track(rnd), groups(rnd, gap)
         opened = gs[0][-1]["t"] if gs else rnd[-1]["t"]
+        held = [bool(capture) and x < capture * 0.8 for x in far]
+        far = [max(0.0, (x - capture) / (1 - capture)) for x in far]
         out.append({"point": "A", "attack": _vote(rnd, len(rnd) // 2, lambda x: x.get("attack"), len(rnd)), "rows": rnd, "groups": gs,
                     "at": [(round(x * 100, 1), "first" if r["t"] <= opened else "over" if c is not None and c <= 0
-                            else f"leg{1 + sum(x >= k for k in checkpoints)}") for r, x, c in zip(rnd, far, clock)]})
+                            else "point" if h else f"leg{1 + sum(x >= k for k in checkpoints)}") for r, x, c, h in zip(rnd, far, clock, held)]})
     return out
 
 
-def pushes(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list[dict]:
+def pushes(rows: list[dict], checkpoints: list[float], gap: float = GAP, capture: float = 0.0) -> list[dict]:
     """The fights of an Escort map. `owner` is the side pushing, `pct` how far
     the payload had come."""
     out = []
-    for n, rnd in enumerate(escort(rows, checkpoints, gap)):
+    for n, rnd in enumerate(escort(rows, checkpoints, gap, capture)):
         at = {r["t"]: now for r, now in zip(rnd["rows"], rnd["at"])}
         for g in rnd["groups"]:
             far, stage = at[g[0]["t"]]

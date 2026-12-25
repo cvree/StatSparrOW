@@ -29,7 +29,7 @@ from fightmap import stages  # noqa: E402
 
 REPORTS = os.path.join(ROOT, "reports", "fightmap")
 OUT_JS = os.path.join(ROOT, "assets", "data", "fight_maps.v1.js")
-MAPS = ("nepal", "route66")
+MAPS = ("nepal", "route66", "neonjunction")
 STIFF = 9000.0                    # how gently the plan bends between pins
 MIN_POINTS = 30                   # map points a frame must see to be trusted
 FASTEST = 4.0                     # dashes and dives, against an ordinary run
@@ -212,6 +212,7 @@ class Road:
     def drawing(self) -> dict:
         return {k: self.d.get(k, []) for k in ("name", "size", "metre", "outer", "holes", "rooms", "ledges", "walls", "doors",
                                                "props", "packs", "spawns", "route", "stops")} | {
+            "point": self.d.get("point"),
             "stairs": [[*s["box"], s["dir"]] for s in self.d["stairs"]]}
 
 
@@ -298,16 +299,17 @@ def steps(rnd: dict, values: list[tuple]) -> list[list]:
 def build(map_id: str) -> dict:
     with open(os.path.join(ROOT, "layouts", "fightmap", f"{map_id}.json"), encoding="utf-8") as f:
         drawn = json.load(f)
-    stops = drawn.get("checkpoints")              # only an Escort map has them
+    stops = drawn.get("checkpoints")              # only a payload map has them
+    capture = drawn.get("capture", 0) / 100       # only a Hybrid map has one
     floors = {k: (Road if stops else Floor)(drawn[k]) for k in "ABC" if k in drawn}
     floors = {k: f for k, f in floors.items() if f.spot}
     gs, rounds, fights = games(map_id), [], []
     side = {"a": 0, "b": 1, None: None}
-    names = list(stages.ESCORT if stops else stages.STAGES)
+    names = list(stages.HYBRID if capture else stages.ESCORT if stops else stages.STAGES)
     for g, game in enumerate(gs):
         cuts = [c / 100 for c in stops or []]
-        found = stages.pushes(game["rows"], cuts) if stops else stages.fights(game["rows"])
-        for rnd in stages.escort(game["rows"], cuts) if stops else stages.control(game["rows"]):
+        found = stages.pushes(game["rows"], cuts, capture=capture) if stops else stages.fights(game["rows"])
+        for rnd in stages.escort(game["rows"], cuts, capture=capture) if stops else stages.control(game["rows"]):
             floor = floors.get(rnd["point"])
             if not floor:
                 continue
@@ -315,6 +317,8 @@ def build(map_id: str) -> dict:
             if stops:
                 r["push"] = side[rnd["attack"]]
                 r["score"] = steps(rnd, [(at,) for at, _ in rnd["at"]])
+                if capture:                       # when the point fell, if it did
+                    r["open"] = next((row["t"] - r["t"] for row, x in zip(rnd["rows"], stages.track(rnd["rows"])) if x >= capture * 0.8), None)
             else:
                 r["score"] = steps(rnd, [(side[own], a, b) for own, a, b, _ in rnd["at"]])
             for f in found:
@@ -325,7 +329,7 @@ def build(map_id: str) -> dict:
                                "pct": f["pct"], "lost": f["lost"], "held": side[f["owner"]], "won": side[f["won"]],
                                "comp": [hero(x, mid) for x in game["heroes"]]})
             rounds.append(r)
-    out = {"kind": "escort" if stops else "control", "stages": names, "points": {k: f.drawing() for k, f in floors.items()},
+    out = {"kind": "hybrid" if capture else "escort" if stops else "control", "stages": names, "points": {k: f.drawing() for k, f in floors.items()},
            "games": [{k: g[k] for k in ("video", "teams", "names", "players")} for g in gs],
            "rounds": rounds, "fights": fights}
     return out | ({"checkpoints": stops} if stops else {})
