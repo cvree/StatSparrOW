@@ -1,0 +1,10 @@
+06:41:45 Traceback (most recent call last):
+06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 152, in <module>
+06:41:45     sys.exit(main())
+06:41:45              ^^^^^^
+06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 105, in main
+06:41:45     g = Ground(np.array([c[2:5] for c in cams]), z["xyz"][z["seen"] >= 3])
+06:41:45         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 35, in __init__
+06:41:45     from scipy.spatial import cKDTree
+06:41:45 ModuleNotFoundError: No module named 'scipy'
