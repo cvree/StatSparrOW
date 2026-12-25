@@ -1,0 +1,24 @@
+17:25:30 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 9, "framesRequested": 2880, "framesFromCache": 0, "framesFetched": 2880, "framesMissing": 0, "batches": 9, "rangeBatches": 9, "seconds": 107.03, "bytesDownloaded": 1400889482, "bytesMeasured": true, "cacheDir": "work/remote_frames/u0d3afba39ea75c8a/720p", "videoKey": "u0d3afba39ea75c8a"}
+17:25:30 [ WARN:0@107.208] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+17:25:44 [fightmap] states: {'gameplay': 2559, 'partial-hud': 14, 'no-hud': 307}
+17:27:03 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 6, "framesRequested": 2040, "framesFromCache": 0, "framesFetched": 2040, "framesMissing": 0, "batches": 6, "rangeBatches": 6, "seconds": 79.45, "bytesDownloaded": 998615368, "bytesMeasured": true, "cacheDir": "work/remote_frames/u87c4e5a72de30b5a/720p", "videoKey": "u87c4e5a72de30b5a"}
+17:27:03 [ WARN:0@200.823] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+17:27:13 [fightmap] states: {'gameplay': 1828, 'partial-hud': 16, 'no-hud': 196}
+17:28:14 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 5, "framesRequested": 1560, "framesFromCache": 0, "framesFetched": 1560, "framesMissing": 0, "batches": 5, "rangeBatches": 5, "seconds": 60.08, "bytesDownloaded": 758384966, "bytesMeasured": true, "cacheDir": "work/remote_frames/u77854e502a1457df/720p", "videoKey": "u77854e502a1457df"}
+17:28:14 [ WARN:0@270.932] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+17:28:21 [fightmap] states: {'gameplay': 1314, 'no-hud': 236, 'partial-hud': 10}
+17:32:06 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 18, "framesRequested": 6180, "framesFromCache": 0, "framesFetched": 6180, "framesMissing": 0, "batches": 18, "rangeBatches": 18, "seconds": 224.59, "bytesDownloaded": 2954498590, "bytesMeasured": true, "cacheDir": "work/remote_frames/u8bfd9f53d30f6bd9/720p", "videoKey": "u8bfd9f53d30f6bd9"}
+17:32:06 [ WARN:0@503.325] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+17:32:36 [fightmap] states: {'gameplay': 5409, 'partial-hud': 31, 'no-hud': 740}
+17:36:10 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 17, "framesRequested": 5760, "framesFromCache": 0, "framesFetched": 5760, "framesMissing": 0, "batches": 17, "rangeBatches": 17, "seconds": 213.4, "bytesDownloaded": 2771197110, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+17:36:10 [ WARN:0@747.195] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/StatSparrOW/StatSparrOW/layouts/owcs_8c105lnzlam-anchor.png'): can't open/read file: check file path/integrity
+17:36:38 [fightmap] states: {'gameplay': 5126, 'no-hud': 602, 'partial-hud': 32}
+17:36:38 [fightmap] payload: 2789 of 16236 frames are from 1% to 45% of the route
+17:36:41 [0;93m2026-12-25 17:36:41.058693116 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+17:44:54 [fightmap] embeddings, 94295 pairs, 493s
+18:00:29 [fightmap] sift 935s
+18:09:09 [fightmap] matching 521s
+18:57:35 [fightmap] incremental mapping 2905s, 1 models
+18:57:35 [fightmap] incremental focal [509.1, 509.1, 640.0, 360.0] (fixed guess 509.1)
+18:57:35 [fightmap] incremental model 0: 1767 frames, 69697 points, 0.88px
+18:57:35 [fightmap] incremental: 1767/2789 frames placed
