@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sparrow Fights</title>
-<meta name="description" content="Where OWCS teams fight on each map, by stage of the round: first fight, point held, 70% and overtime.">
+<meta name="description" content="Where OWCS heroes and comps play on the map, how far from the point, and every round played back beside its video.">
 <meta name="application-name" content="StatSparrOW">
 <meta name="apple-mobile-web-app-title" content="StatSparrOW">
 <meta property="og:site_name" content="StatSparrOW">
@@ -23,24 +23,36 @@
 
   <div class="fm-head">
     <h1 id="fm-title">Fight maps</h1>
-    <div id="fm-points" class="fm-points" role="group" aria-label="Point"></div>
+    <div id="fm-points" class="fm-points" role="group" aria-label="Map"></div>
+    <div class="fm-filters">
+      <div id="fm-side" class="fm-seg" role="group" aria-label="Side"></div>
+      <select id="fm-team" class="fm-select" aria-label="Team"></select>
+    </div>
   </div>
 
-  <section id="fm-board" class="fm-board" aria-label="Fight map">
-    <div id="fm-replay" class="fm-replay" hidden>
-      <div id="fm-video" class="fm-video"></div>
+  <div class="fm-desk">
+    <div class="fm-main">
+      <section id="fm-board" class="fm-board" aria-label="Fight map">
+        <div id="fm-replay" class="fm-replay" hidden>
+          <div id="fm-video" class="fm-video"></div>
+        </div>
+        <div class="fm-plan">
+          <div id="fm-map"></div>
+          <div id="fm-over" class="fm-over" aria-live="polite"></div>
+        </div>
+      </section>
+      <div id="fm-now" class="fm-now" hidden></div>
+      <div id="fm-rail" class="fm-rail" role="group" aria-label="Stage of the round"></div>
     </div>
-    <div class="fm-plan">
-      <div id="fm-map"></div>
-      <div id="fm-over" class="fm-over" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <div id="fm-now" class="fm-now" hidden></div>
-  <div id="fm-rail" class="fm-rail" role="group" aria-label="Stage of the round"></div>
-  <div id="fm-teams" class="fm-teams" role="group" aria-label="Team"></div>
-  <h2 id="fm-h" class="fm-h"></h2>
-  <div id="fm-list"></div>
+    <section class="fm-panel" aria-label="Heroes and comps">
+      <div id="fm-tabs" class="fm-seg fm-tabs" role="group" aria-label="Show"></div>
+      <div id="fm-who" class="fm-who"></div>
+    </section>
+    <section class="fm-rounds" aria-labelledby="fm-h">
+      <h2 id="fm-h" class="fm-h"></h2>
+      <div id="fm-list"></div>
+    </section>
+  </div>
 
 </main>
 

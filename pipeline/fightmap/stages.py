@@ -96,6 +96,28 @@ def percent(rows: list[dict], side: int) -> list[int | None]:
     return out
 
 
+def state(owner: str | None, a: int, b: int) -> str:
+    """The stage of a control round, from who holds the point and how far."""
+    top = {"a": a, "b": b}.get(owner, max(a, b))
+    return "last" if top >= 99 else "neutral" if owner is None else "seventy" if top >= 70 else "held"
+
+
+def control(rows: list[dict], gap: float = GAP) -> list[dict]:
+    """Each round of a Control map, second by second: its point, its rows, and
+    for each row who holds the point, both percentages and the stage. The
+    first fight's stage runs until that fight is over."""
+    out = []
+    for rnd in rounds(rows):
+        pa, pb = percent(rnd, 0), percent(rnd, 1)
+        who = [holder(rnd, i, pa, pb) for i in range(len(rnd))]
+        gs = groups(rnd, gap)
+        opened = gs[0][-1]["t"] if gs else rnd[-1]["t"]
+        out.append({"point": _vote(rnd, len(rnd) // 2, lambda x: x.get("point"), len(rnd)), "rows": rnd,
+                    "at": [(w, a, b, "first" if r["t"] <= opened else state(w, a, b))
+                           for r, w, a, b in zip(rnd, who, pa, pb)]})
+    return out
+
+
 def deaths(rows: list[dict], hold: int = 2, revive: float = 3.0) -> list[dict]:
     """One entry per player going from alive to dead. A state counts once
     `hold` readings in a row agree."""
@@ -205,9 +227,7 @@ def fights(rows: list[dict], gap: float = GAP) -> list[dict]:
         for k, g in enumerate(groups(rnd, gap)):
             i = at[g[0]["t"]]
             owner = holder(rnd, i, pa, pb)
-            top = {"a": pa[i], "b": pb[i]}.get(owner, max(pa[i], pb[i]))
-            stage = ("first" if k == 0 else "last" if top >= 99 else
-                     "neutral" if owner is None else "seventy" if top >= 70 else "held")
+            stage = "first" if k == 0 else state(owner, pa[i], pb[i])
             out.append({"round": n + 1, "point": letter, "stage": stage, "owner": owner,
                         "pct": [pa[i], pb[i]], **tally(g)})
     return out
