@@ -13,12 +13,21 @@ first player falls:
     held      a team holds it, under 70%
     seventy   a team holds it at 70% to 98%
     last      a team is at 99%
+
+On an Escort map the stage is the stretch the payload is on:
+
+    first     the first fight of the round
+    leg1      before the first checkpoint
+    leg2      between the checkpoints
+    leg3      on the way to the end
+    over      the attackers' clock has run out
 """
 from __future__ import annotations
 
 GAP = 15.0
 MIN_DEATHS = 2
 STAGES = ("first", "neutral", "held", "seventy", "last")
+ESCORT = ("first", "leg1", "leg2", "leg3", "over")
 
 
 def _vote(rows, i, get, span=4):
@@ -110,28 +119,94 @@ def deaths(rows: list[dict], hold: int = 2, revive: float = 3.0) -> list[dict]:
     return sorted(out, key=lambda d: d["t"])
 
 
+def groups(rnd: list[dict], gap: float = GAP) -> list[list[dict]]:
+    """A round's deaths, gathered into fights."""
+    out: list[list[dict]] = []
+    for d in deaths(rnd):
+        if out and d["t"] - out[-1][-1]["t"] <= gap:
+            out[-1].append(d)
+        else:
+            out.append([d])
+    return [g for g in out if len(g) >= MIN_DEATHS]
+
+
+def tally(g: list[dict]) -> dict:
+    lost = {s: sum(d["side"] == s for d in g) for s in "ab"}
+    return {"start": g[0]["t"], "end": g[-1]["t"], "deaths": g, "lost": [lost["a"], lost["b"]],
+            "won": None if lost["a"] == lost["b"] else "a" if lost["a"] < lost["b"] else "b"}
+
+
+def _mid(rows, i, key, span=6):
+    """The median reading around row i."""
+    seen = sorted(r[key] for r in rows[max(0, i - span):i + span + 1] if r.get(key) is not None)
+    return seen[len(seen) // 2] if seen else None
+
+
+def runs(rows: list[dict], gap: float = 15.0) -> list[list[dict]]:
+    """An Escort map's rounds: one side pushes from the start. Play stops
+    between rounds, and then the other side pushes or the payload is back at
+    the start. In overtime a flash hides the track, which reads as zero, so a
+    zero without a stop in play is a missing reading, not a new round."""
+    out, cur, side, far = [], [], None, 0.0
+    for i, r in enumerate(rows):
+        now = _vote(rows, i, lambda x: x.get("attack"), 6)
+        stop = bool(cur) and r["t"] - cur[-1]["t"] > gap
+        if cur and ((now and side and now != side) or (stop and far > 0.12 and (_mid(rows, i + 6, "track") or 0) < far - 0.12)):
+            out.append(cur)
+            cur, side, far = [], None, 0.0
+        side = now or side
+        at = r.get("track")
+        if at is not None and at < 0.02 and far > 0.06:
+            r = {**r, "track": None}
+        far = max(far, _mid(rows, i, "track") or 0.0)
+        cur.append(r)
+    return [r for r in out + ([cur] if cur else []) if r[-1]["t"] - r[0]["t"] >= 40]
+
+
+def left_on_clock(rnd: list[dict]) -> list[float | None]:
+    """Seconds left at each row. The clock runs with the video and jumps up at
+    a checkpoint, so a reading counts when others near it agree on when the
+    clock would run out; rows between them are filled in."""
+    seen = [(r["t"], r["clock"] + r["t"]) for r in rnd if r.get("clock") is not None and r["clock"] > 0]
+    good = [(t, z) for t, z in seen if sum(abs(z - z2) < 2.5 for t2, z2 in seen if abs(t2 - t) < 30) >= 4]
+    out = []
+    for r in rnd:
+        past = [z for t, z in good if t <= r["t"]]
+        out.append(max(0.0, past[-1] - r["t"]) if past else None)
+    return out
+
+
+def pushes(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list[dict]:
+    """The fights of an Escort map. `owner` is the side pushing, `pct` how far
+    the payload had come."""
+    out = []
+    # a broadcast can open on a replay of the map before: play has a clock
+    start = next((r["t"] for r in rows if (r.get("clock") or 0) > 60), 0) - 60
+    for n, rnd in enumerate(runs([r for r in rows if r["t"] >= start])):
+        side = _vote(rnd, len(rnd) // 2, lambda x: x.get("attack"), len(rnd))
+        clock, at = left_on_clock(rnd), {r["t"]: i for i, r in enumerate(rnd)}
+        for k, g in enumerate(groups(rnd, gap)):
+            i = at[g[0]["t"]]
+            track = next((v for v in (_mid(rnd, i - 12 * back, "track") for back in range(1 + i // 12)) if v is not None), 0.0)
+            leg = 1 + sum(track >= c for c in checkpoints)
+            over = clock[i] is not None and clock[i] <= 0
+            out.append({"round": n + 1, "point": "A", "owner": side, "pct": round(track * 100),
+                        "stage": "first" if k == 0 else "over" if over else f"leg{leg}", **tally(g)})
+    return out
+
+
 def fights(rows: list[dict], gap: float = GAP) -> list[dict]:
     out = []
     for n, rnd in enumerate(rounds(rows)):
         pa, pb = percent(rnd, 0), percent(rnd, 1)
         at = {r["t"]: i for i, r in enumerate(rnd)}
         letter = _vote(rnd, len(rnd) // 2, lambda x: x.get("point"), len(rnd))
-        groups: list[list[dict]] = []
-        for d in deaths(rnd):
-            if groups and d["t"] - groups[-1][-1]["t"] <= gap:
-                groups[-1].append(d)
-            else:
-                groups.append([d])
-        groups = [g for g in groups if len(g) >= MIN_DEATHS]
-        for k, g in enumerate(groups):
+        for k, g in enumerate(groups(rnd, gap)):
             i = at[g[0]["t"]]
             owner = holder(rnd, i, pa, pb)
             top = {"a": pa[i], "b": pb[i]}.get(owner, max(pa[i], pb[i]))
-            lost = {s: sum(d["side"] == s for d in g) for s in "ab"}
             stage = ("first" if k == 0 else "last" if top >= 99 else
                      "neutral" if owner is None else "seventy" if top >= 70 else "held")
-            out.append({"round": n + 1, "point": letter, "start": g[0]["t"], "end": g[-1]["t"],
-                        "stage": stage, "owner": owner, "pct": [pa[i], pb[i]], "deaths": g,
-                        "lost": [lost["a"], lost["b"]],
-                        "won": None if lost["a"] == lost["b"] else "a" if lost["a"] < lost["b"] else "b"})
+            out.append({"round": n + 1, "point": letter, "stage": stage, "owner": owner,
+                        "pct": [pa[i], pb[i]], **tally(g)})
     return out

@@ -146,15 +146,20 @@ def read_attack(img) -> tuple[str | None, str | None]:
 
 def read_track(img, team: str) -> float | None:
     """How far the payload has come, 0 to 1 along its track: the filled part
-    is the attackers' colour at full brightness."""
+    is the attackers' colour at full brightness. The track sits a little
+    lower while the overtime banner shows."""
     x0, x1, y0, y1 = TRACK
-    b, _, r = np.median(img[y0:y1, x0:x1], axis=0).T
-    lit = (b > 205) & (r < 120) if team == "blue" else (r > 205) & (b < 105)
-    # the split that best parts lit from unlit
-    gain = np.concatenate([[0], np.cumsum(np.where(lit, 1, -1))])
-    k = int(gain.argmax())
-    wrong = (~lit[:k]).sum() + lit[k:].sum()
-    return round(k / len(lit), 3) if wrong < 0.12 * len(lit) else None
+    best = None
+    for low in (0, 5):
+        b, _, r = np.median(img[y0 + low:y1 + low, x0:x1], axis=0).T
+        lit = (b > 205) & (r < 120) if team == "blue" else (r > 205) & (b < 105)
+        # the split that best parts lit from unlit
+        gain = np.concatenate([[0], np.cumsum(np.where(lit, 1, -1))])
+        k = int(gain.argmax())
+        wrong = (~lit[:k]).sum() + lit[k:].sum()
+        if wrong < 0.12 * len(lit) and k > (best or -1):
+            best = k
+    return None if best is None else round(best / (x1 - x0), 3)
 
 
 def read_clock(img, side: str) -> float | None:
