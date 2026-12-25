@@ -49,8 +49,7 @@
 
   /* ----------------------------------------------------------- window
      The site-wide time range (app/timerange.js), Auto unless the
-     visitor picks another. Relative windows count back from the chosen
-     region's own newest map. The arrows compare with the window of the
+     visitor picks another; Auto sizes itself to the chosen region. The arrows compare with the window of the
      same length just before — when that window is inside the season. */
   function run() {
     const region = state.region || null;
@@ -294,7 +293,7 @@
     const cards = list.map((B) => {
       let top = topComp(cur, B.map);
       let note = "";
-      if ((!top || top.apps < 2) && (TR.resolve().days || 0) < LONG_DAYS) {
+      if ((!top || top.apps < 2) && (TR.resolve({ region: state.region || null }).days || 0) < LONG_DAYS) {
         if (!longer) longer = S.compute(T, ROLES, { asOf: cur.asOf, days: LONG_DAYS, region: state.region || null });
         const alt = topComp(longer, B.map);
         if (alt && alt.apps >= 2 && (!top || alt.apps > top.apps)) { top = alt; note = LONG_DAYS + "d"; }

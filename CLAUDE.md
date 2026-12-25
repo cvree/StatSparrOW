@@ -164,8 +164,9 @@ stood on 2026-12-05, commit 2977d5b (restore its files with
 Screenshots: `docs/screenshots/meta-page-approved.jpg` (desktop, full
 page) and `docs/screenshots/meta-page-approved-phone.jpg`.
 
-From top to bottom it is: the pinned time range (Auto since 2026-12-24, then 24 hours, 7 days,
-30 days, Custom; Custom opens suggestions: this patch, last patch, 48 h,
+From top to bottom it is: the pinned time range (Auto since
+2026-12-24, then 24 hours, 7 days, 30 days, Custom; windows with no maps
+give way to longer ones, docs/TIERS.md; Custom opens suggestions: this patch, last patch, 48 h,
 72 h, 14/60/90 days, then dates) with the region buttons and the map
 count on the same bar, nothing above them; S tier (big hero art cards by
 role, "Also strong" lists); Most banned; Best comp per

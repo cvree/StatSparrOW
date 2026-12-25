@@ -78,7 +78,7 @@
       "<span>" + esc(U.teamName(id)) + "</span></a>";
   };
   const wl = (w, l) => w + "–" + l;
-  const longRange = () => { const r = TR ? TR.resolve() : null; return !r || r.days == null || r.days > 30; };
+  const longRange = () => { const r = TR ? TR.resolve({ region: state.cr || null }) : null; return !r || r.days == null || r.days > 30; };
   const rate = (w, l) => (w + l ? pct(w / (w + l)) : "—");
   const mapLabel = (id) => U.mapName(id);
   const stageName = (s) => U.STAGE_NAMES[s] || s;
@@ -298,7 +298,7 @@
         (rows.length > shown ? '<div class="row u-mt-4"><button type="button" class="btn btn--ghost" id="cb-more">Show ' +
           Math.min(PAGE, rows.length - shown) + " more · " + (rows.length - shown) + " left</button></div>" : "")
       : P.empty("◇", "No comp matches these filters", "Widen the time range, lower the minimum, or reset the filters.") +
-        (TR ? TR.widenHtml() : ""));
+        (TR ? TR.widenHtml(false, { region: state.cr || null }) : ""));
     if (TR) TR.note("cb-range", "<b>" + n(result.distinct) + "</b> comps · <b>" + n(result.maps) + "</b> maps");
     const more = document.getElementById("cb-more");
     if (more) more.addEventListener("click", () => { shown += PAGE; draw(); });
@@ -336,7 +336,7 @@
       const r = CB.build(T, Object.assign({}, base, { map: id }));
       return { id: id, r: r };
     }).filter((x) => x.r.comps.length).sort((a, b) => b.r.teamMaps - a.r.teamMaps || mapLabel(a.id).localeCompare(mapLabel(b.id)));
-    if (!cards.length) { host.innerHTML = P.empty("◇", "No comp matches these filters", "Widen the time range or reset the filters on the Comps tab.") + (TR ? TR.widenHtml() : ""); return; }
+    if (!cards.length) { host.innerHTML = P.empty("◇", "No comp matches these filters", "Widen the time range or reset the filters on the Comps tab.") + (TR ? TR.widenHtml(false, { region: state.cr || null }) : ""); return; }
     const line = (c) => '<li class="cb-mline">' + faces(c.heroes, 48) + '<span class="cb-mline__n">' + plural(c.n, "map") + "</span>" +
       "<b>" + wl(c.wins, c.losses) + '</b><span class="dim small">' + pct(c.adjWin) + " adj.</span></li>";
     host.innerHTML = '<div class="cb-mapgrid">' + cards.map((x) => {
@@ -377,7 +377,7 @@
     const list = Array.from(teams.values()).sort((a, b) => b.n - a.n || (b.w - b.l) - (a.w - a.l) ||
       U.teamName(a.id).localeCompare(U.teamName(b.id)));
     if (!list.length) {
-      host.innerHTML = P.empty("◇", "No maps in this time range", "") + (TR ? TR.widenHtml() : "");
+      host.innerHTML = P.empty("◇", "No maps in this time range", "") + (TR ? TR.widenHtml(false, { region: state.cr || null }) : "");
       return;
     }
     const comp = (c) => '<span class="cb-tm__comp">' + faces(c.heroes, 34) + '<span class="cb-tm__n">×' + c.n +
@@ -454,7 +454,7 @@
     const before = new Map(prev ? prev.heroTiers("*").map((x) => [x.id, x.pickShare]) : []);
     const B = cur.bucket("*");
     if (!B || !B.maps) {
-      host.innerHTML = P.empty("◇", "No maps in this time range", "") + TR.widenHtml();
+      host.innerHTML = P.empty("◇", "No maps in this time range", "") + TR.widenHtml(false, { region: state.cr || null });
       return;
     }
     const rows = cur.heroTiers("*");
@@ -479,7 +479,7 @@
             (x.decided ? pct(x.adjWin, 1) : "—") + '</td><td class="num">' + pct(x.banShare) + '</td><td class="num">' + arrow(x) + "</td></tr>";
         }).join("") + "</tbody></table></section>";
     };
-    host.innerHTML = (B.maps < 20 ? '<p class="dim small">' + B.maps + " maps " + TR.widenHtml() + "</p>" : "") +
+    host.innerHTML = (B.maps < 20 ? '<p class="dim small">' + B.maps + " maps " + TR.widenHtml(false, { region: state.cr || null }) + "</p>" : "") +
       '<div class="cb-grid cb-grid--heroes u-mt-4">' + ["Tank", "Damage", "Support"].map(table).join("") + "</div>";
   }
 
@@ -571,7 +571,7 @@
     }).sort((a, b) => b.n - a.n || a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
     const played = rows.filter((x) => x.n);
     if (!cur.total) {
-      host.innerHTML = P.empty("◇", "No maps in this time range", "") + (TR ? TR.widenHtml() : "");
+      host.innerHTML = P.empty("◇", "No maps in this time range", "") + (TR ? TR.widenHtml(false, { region: state.cr || null }) : "");
       return;
     }
     /* Modes: maps played and how many of the mode's maps saw play. */

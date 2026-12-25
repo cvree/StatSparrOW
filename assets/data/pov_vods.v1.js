@@ -7,8 +7,34 @@ window.OWCS_POV_VODS = {
   "name": "ObsSojourn",
   "url": "https://www.youtube.com/@obssojourn/videos"
  },
- "updated": "2026-12-24T18:54:36Z",
+ "updated": "2026-12-25T01:26:28Z",
  "videos": [
+  {
+   "id": "YDBgrKoeMxE",
+   "title": "[ Lukemino ] Infused Infiltration | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T21:00:14Z",
+   "duration": null,
+   "heroes": [
+    "juno",
+    "ana",
+    "jetcat",
+    "doctrine",
+    "lucio"
+   ],
+   "series": "xm-db4ba78c52"
+  },
+  {
+   "id": "N-v2cLAH4Ug",
+   "title": "[ Cjay ] Ofuda Operator | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
+   "published": "2026-12-24T19:00:23Z",
+   "duration": null,
+   "heroes": [
+    "brig",
+    "kiriko",
+    "doctrine"
+   ],
+   "series": "xm-db4ba78c52"
+  },
   {
    "id": "N6KqJonr9zA",
    "title": "[ Kellan ] Tesla Terror | Dallas Fuel vs Zeta Division | OWCS World Finals 2026",
@@ -1538,35 +1564,6 @@ window.OWCS_POV_VODS = {
     "dva",
     "orisa",
     "hog"
-   ],
-   "series": "xm-3757f89c78"
-  },
-  {
-   "id": "P0Zj9vUbqzw",
-   "title": "[ Lethal ] Silver Bulet Star | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-14T21:00:14Z",
-   "duration": null,
-   "heroes": [
-    "sojourn",
-    "reaper",
-    "shion",
-    "cass",
-    "bastion",
-    "hanzo",
-    "ashe"
-   ],
-   "series": "xm-3757f89c78"
-  },
-  {
-   "id": "dnL1v53P4RM",
-   "title": "[ Sugarfree ] Sugarbron's Last Game as a Pro | Dallas Fuel vs Spacestation | OWCS World Finals 2026",
-   "published": "2026-12-14T19:00:25Z",
-   "duration": null,
-   "heroes": [
-    "tracer",
-    "echo",
-    "reaper",
-    "sym"
    ],
    "series": "xm-3757f89c78"
   }

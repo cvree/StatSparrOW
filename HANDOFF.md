@@ -1,16 +1,7 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-24, latest): Auto time window, held vs swapped comps, likely ranges
+## UPDATE (2026-12-25, latest): held vs swapped comps, likely win ranges
 
-- **Auto is the default window** (owner: "fix the hours when matches
-  aren't available from 24-48-72 hours - 30 days ... the scaling to auto
-  change to what will fit best"). `timerange.js` picks the shortest of
-  24 h, 48 h, 72 h, 7, 14 and 30 days with 60+ maps in view (region rule
-  included), else 30 days. The Auto button is first on the bar and names
-  its pick ("Auto · 7d"); every old `?t=` link still opens its own window,
-  and a remembered choice still wins over Auto. On the Dec 23 data: all
-  regions 7 days (74 maps, the same as the old default); NA, EMEA, Korea,
-  China, Japan and Pacific 30 days. `weights.autoMinMaps` overrides 60.
 - **Held vs swapped** (audit item 1): compbook rows and tierstats comp
   rows carry `held` / `swapped` ({n, w, l}) and `avgSwaps` (heroes listed
   beyond five per map). Comps detail shows "Held all map"; comp hover
@@ -25,7 +16,18 @@
   reliable win" sort (bottom of the range). The Meta page's cards are
   unchanged.
 
-## UPDATE (2026-12-07, latest): Comps map dialog, nav order
+## UPDATE (2026-12-24): the time range adjusts itself
+
+- Owner: "no matches 24 hours, 48, 72, scale that stuff to be the most
+  useful and understandable for the user". The rules are in docs/TIERS.md,
+  "The time range": Auto is the default, windows count back from today (not
+  from the newest map), empty windows are not offered, and the bar gives the
+  match days shown and how long ago the last match was.
+- The idea of Auto and its 60-map minimum come from PR #129, which was never
+  merged. That PR also holds two unrelated Comps features (held vs swapped,
+  likely win ranges) that are not in this change.
+
+## UPDATE (2026-12-07): Comps map dialog, nav order
 
 - **A map on Comps opens in a dialog** (owner: "pop up view, fun to
   interact with, easy to understand the highest level most recent comps,
