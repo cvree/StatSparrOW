@@ -1,10 +1,6 @@
-06:41:45 Traceback (most recent call last):
-06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 152, in <module>
-06:41:45     sys.exit(main())
-06:41:45              ^^^^^^
-06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 105, in main
-06:41:45     g = Ground(np.array([c[2:5] for c in cams]), z["xyz"][z["seen"] >= 3])
-06:41:45         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-06:41:45   File "/home/runner/work/StatSparrOW/StatSparrOW/pipeline/fightmap/ortho.py", line 35, in __init__
-06:41:45     from scipy.spatial import cKDTree
-06:41:45 ModuleNotFoundError: No module named 'scipy'
+06:46:26 [fightmap] nepal-A: [ 95.9 137.4] m, 2772 frames
+06:47:19 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 12, "framesRequested": 860, "framesFromCache": 0, "framesFetched": 860, "framesMissing": 0, "batches": 12, "rangeBatches": 12, "seconds": 53.47, "bytesDownloaded": 772254844, "bytesMeasured": true, "cacheDir": "work/remote_frames/u0d3afba39ea75c8a/720p", "videoKey": "u0d3afba39ea75c8a"}
+06:48:17 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 10, "framesRequested": 907, "framesFromCache": 0, "framesFetched": 907, "framesMissing": 0, "batches": 10, "rangeBatches": 10, "seconds": 57.97, "bytesDownloaded": 822269824, "bytesMeasured": true, "cacheDir": "work/remote_frames/u87c4e5a72de30b5a/720p", "videoKey": "u87c4e5a72de30b5a"}
+06:48:48 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 5, "framesRequested": 440, "framesFromCache": 0, "framesFetched": 440, "framesMissing": 0, "batches": 5, "rangeBatches": 5, "seconds": 30.66, "bytesDownloaded": 429232730, "bytesMeasured": true, "cacheDir": "work/remote_frames/u8bfd9f53d30f6bd9/720p", "videoKey": "u8bfd9f53d30f6bd9"}
+06:49:26 [fightmap] frames: {"ytdlpCalls": 4, "ffmpegCalls": 6, "framesRequested": 565, "framesFromCache": 0, "framesFetched": 565, "framesMissing": 0, "batches": 6, "rangeBatches": 6, "seconds": 37.63, "bytesDownloaded": 521793860, "bytesMeasured": true, "cacheDir": "work/remote_frames/u871b364dec0b459b/720p", "videoKey": "u871b364dec0b459b"}
+06:50:40 [fightmap] 2174 frames laid, 64% of the grid seen
