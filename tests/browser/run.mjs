@@ -513,6 +513,20 @@ scenario("comps: filtering by map narrows the book, a comp opens, reset restores
   check((await total()) >= all, "Reset filters brings every comp back (" + (await total()) + ")");
 });
 
+scenario("comps: a comp shows its likely win range, and its record with and without swaps", async (t) => {
+  await t.go("stats.html?tab=comps&t=90&csort=sure");
+  const bars = await t.page.locator("#cb-list .cb-sum .wr").evaluateAll((els) => els.map((e) => e.title));
+  check(bars.length > 5, "each row draws its range (" + bars.length + ")");
+  const low = bars.map((x) => Number((/Likely (\d+)–/.exec(x) || [])[1]));
+  check(low.every((n, i) => !i || n <= low[i - 1]), "Most reliable win sorts by the bottom of the range: " + low.join(" "));
+  const row = t.page.locator("#cb-list details.cb-row").first();
+  await row.locator("summary").click();
+  const box = (await row.locator(".cb-dl").first().innerText()).replace(/\s+/g, " ");
+  const n = (re) => Number((re.exec(box) || [])[1]);
+  eq(n(/No swaps (\d+) map/) + n(/Swapped (\d+) map/), n(/Played (\d+) map/), "the two records add up to the maps played: " + box.slice(0, 160));
+  await t.shot("record");
+});
+
 scenario("comps: every tab opens, is selected, and is restored from the address", async (t) => {
   await t.go("stats.html");
   const tabs = await t.page.$$eval('main [role="tab"]', (bs) => bs.map((b) => b.dataset.tab));

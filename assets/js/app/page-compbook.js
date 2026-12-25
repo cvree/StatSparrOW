@@ -29,7 +29,7 @@
   const REGIONS = [["", "All regions"], ["na", "NA"], ["emea", "EMEA"], ["korea", "Korea"],
     ["japan", "Japan"], ["china", "China"], ["pacific", "Pacific"]];
   const TR = P.timeRange;
-  const SORTS = [["played", "Most played"], ["win", "Best adjusted win"], ["tier", "Tier score"], ["recent", "Most recent"]];
+  const SORTS = [["played", "Most played"], ["win", "Best adjusted win"], ["sure", "Most reliable win"], ["tier", "Tier score"], ["recent", "Most recent"]];
   const MINS = [["1", "Every comp"], ["2", "Run 2+ times"], ["3", "Run 3+ times"], ["5", "Run 5+ times"], ["10", "Run 10+ times"]];
   const PAGE = 30;
   const DEFAULTS = { cr: "", cm: "", cmo: "", ct: "", ch: "", cmin: "2", csort: "played" };
@@ -192,7 +192,7 @@
       '<span class="cb-lineup">' + faces(c.heroes, 32) + "</span>" +
       '<span class="cb-stat"><b>' + c.n + "</b><small>maps · " + pct(c.share, 1) + "</small></span>" +
       '<span class="cb-stat"' + (c.und ? ' title="' + c.und + ' more with no winner recorded"' : "") + "><b>" +
-        wl(c.wins, c.losses) + "</b><small>" + pct(c.rawWin) + " won</small></span>" +
+        wl(c.wins, c.losses) + U.range(c.winRange, c.decided) + "</b><small>" + pct(c.rawWin) + " won</small></span>" +
       '<span class="cb-stat" title="Wins and losses against every other comp — mirrors left out, since a mirror is one win and one loss for the same comp">' +
         "<b>" + (om.w + om.l ? wl(om.w, om.l) : "—") + "</b><small>" + (om.w + om.l ? pct(om.rate) + " vs other comps" : "only mirrors") + "</small></span>" +
       '<span class="cb-stat" title="Weighted by event, bracket and the opponent\'s power going in, and pulled toward 50% on small samples — the Hero tiers page\'s scale">' +
@@ -209,10 +209,18 @@
 
   function detail(c) {
     const om = c.offMirror;
+    /* "12 maps, 8–4": the maps the five played start to finish, or not */
+    const split = (h) => "<b>" + plural(h.n, "map") + "</b>" + (h.w + h.l ? ", " + wl(h.w, h.l) : "");
     const record = '<section class="cb-box"><h3>Record</h3>' +
       '<dl class="cb-dl">' +
       "<dt>Played</dt><dd><b>" + plural(c.n, "map") + "</b>, " + pct(c.share, 1) + " of every line-up in this view</dd>" +
-      "<dt>Result</dt><dd><b>" + wl(c.wins, c.losses) + "</b> (" + pct(c.rawWin) + ")" + (c.und ? ", " + c.und + " with no winner recorded" : "") + "</dd>" +
+      "<dt>Result</dt><dd><b>" + wl(c.wins, c.losses) + "</b> (" + pct(c.rawWin) + ")" +
+        (c.winRange ? ' <span class="dim">likely ' + Math.round(c.winRange.lo * 100) + "–" + Math.round(c.winRange.hi * 100) + "%</span>" +
+          U.range(c.winRange, c.decided) : "") +
+        (c.und ? ", " + c.und + " with no winner recorded" : "") + "</dd>" +
+      "<dt>No swaps</dt><dd>" + split(c.held) + "</dd>" +
+      "<dt>Swapped</dt><dd>" + split(c.swapped) +
+        (c.swapped.n ? ' <span class="dim">(' + (c.avgSwaps * c.n / c.swapped.n).toFixed(1) + " swaps a map)</span>" : "") + "</dd>" +
       "<dt>Vs other comps</dt><dd><b>" + (om.w + om.l ? wl(om.w, om.l) + "</b> (" + pct(om.rate) + ")" : "—</b>") +
         (c.mirrors ? ' · <span class="dim">' + plural(c.mirrors, "mirror map") + " left out</span>" : "") + "</dd>" +
       "<dt>Adjusted win</dt><dd><b>" + pct(c.adjWin, 1) + "</b> " + '<span class="dim">(' + U.signed(c.value) + " wins vs expected)</span></dd>" +

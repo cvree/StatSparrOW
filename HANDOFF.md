@@ -1,6 +1,19 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-24, latest): the time range adjusts itself
+## UPDATE (2026-12-25, latest): records with and without swaps, likely win ranges
+
+- Both come from PR #129, brought up to date with the new time range.
+- `held` / `swapped` / `avgSwaps` on comp rows: the maps where a comp's five
+  were all the team was listed with, and the maps where it was listed with
+  more. Shown as "No swaps" and "Swapped" in a comp's Record. Teams that are
+  losing swap more, so a better no-swaps record is not proof that holding
+  a comp wins.
+- `tierStats.wilson(w, n)` gives the 95% range of a win rate; `tierUI.range()`
+  draws it as a small bar (green when all of it is above 50%, red when all
+  below). On the comp list and the tier list's Numbers tables. "Most
+  reliable win" sorts by the bottom of the range.
+
+## UPDATE (2026-12-24): the time range adjusts itself
 
 - Owner: "no matches 24 hours, 48, 72, scale that stuff to be the most
   useful and understandable for the user". The rules are in docs/TIERS.md,
