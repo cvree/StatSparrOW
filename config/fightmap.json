@@ -1,5 +1,5 @@
 {
- "note": "Which map windows the fightmap workflow reads next.",
+ "note": "Which map windows the fightmap workflow reads next (run 3 of Route 66's HUD).",
  "jobs": [
   {
    "id": "route66-hud-2831815423",
