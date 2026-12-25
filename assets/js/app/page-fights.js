@@ -21,25 +21,45 @@
   const $ = (id) => document.getElementById(id);
 
   /* The rail runs left to right the way a round does. Widths are shares of
-     it; from/to are the holder's percent, which places each fight's tick. */
-  const STAGES = [
-    { id: "first", name: "First fight", w: 1.1 },
-    { id: "held", name: "Point held", w: 2.6, from: 0, to: 70 },
-    { id: "seventy", name: "70%+", w: 1.5, from: 70, to: 99 },
-    { id: "last", name: "Overtime", w: 1.1 },
-  ];
-  const STAGE_NAME = { first: "First fight", neutral: "Open point", held: "Point held", seventy: "70%+", last: "Overtime" };
+     it; from/to are the holder's percent, or how far the payload has come,
+     which places each fight's tick. */
+  const RAILS = {
+    control: { won: "Holders won", stages: [
+      { id: "first", name: "First fight", w: 1.1 },
+      { id: "held", name: "Point held", w: 2.6, from: 0, to: 70 },
+      { id: "seventy", name: "70%+", w: 1.5, from: 70, to: 99 },
+      { id: "last", name: "Overtime", w: 1.1 },
+    ] },
+    escort: { won: "Attack won", stages: [
+      { id: "first", name: "First fight", w: 1.1 },
+      { id: "leg1", name: "Checkpoint 1", w: 1.7, leg: 0 },
+      { id: "leg2", name: "Checkpoint 2", w: 1.7, leg: 1 },
+      { id: "leg3", name: "Final stretch", w: 1.5, leg: 2 },
+      { id: "over", name: "Overtime", w: 1.1 },
+    ] },
+  };
   const maps = Object.keys(D.maps);
   const state = {
     map: maps.indexOf(P.qs("map")) >= 0 ? P.qs("map") : maps[0],
     point: null,
-    stage: STAGES.some((s) => s.id === P.qs("stage")) ? P.qs("stage") : "all",
+    stage: "all",
     team: P.qs("team") || "",
     focus: -1,
   };
   const M = () => D.maps[state.map];
+  const escort = () => M().kind === "escort";
+  const RAIL = () => RAILS[escort() ? "escort" : "control"];
+  /* Each stage with the stretch it covers. */
+  const STAGES = () => RAIL().stages.map((x) => {
+    if (x.leg == null) return x;
+    const at = [0].concat(M().checkpoints, 100);
+    return Object.assign({ from: at[x.leg], to: at[x.leg + 1] }, x);
+  });
+  const stageName = (id) => (id === "neutral" ? "Open point" : (RAIL().stages.find((x) => x.id === id) || {}).name || "");
+  if (STAGES().some((x) => x.id === P.qs("stage"))) state.stage = P.qs("stage");
   /* A point shows once its fights are on the plan. */
-  const points = () => Object.keys(M().points).sort().filter((k) => M().fights.some((f) => f.p === k && f.at.length));
+  const pointsOf = (m) => Object.keys(D.maps[m].points).sort().filter((k) => D.maps[m].fights.some((f) => f.p === k && f.at.length));
+  const points = () => pointsOf(state.map);
   state.point = points().indexOf(P.qs("point")) >= 0 ? P.qs("point") : points()[0];
   const plan = () => M().points[state.point];
 
@@ -72,7 +92,7 @@
       '<path class="fm-room" d="' + lines(p.rooms, true) + '"/>';
   }
   function walls(p) {
-    const b = p.point, k = 22;
+    const b = p.point, k = 22, way = p.route || [];
     const corner = (x, y, dx, dy) => "M" + (x + dx * k) + " " + y + "H" + x + "V" + (y + dy * k);
     return '<path class="fm-stair" d="' + p.stairs.map(treads).join("") + '"/>' +
       '<path class="fm-ledge" d="' + lines(p.ledges) + '"/>' +
@@ -82,7 +102,9 @@
       p.props.map((q) => '<circle class="fm-prop" cx="' + q[0] + '" cy="' + q[1] + '" r="9"/>').join("") +
       p.packs.map((q) => '<path class="fm-pack" d="M' + (q[0] - 7) + " " + q[1] + "h14M" + q[0] + " " + (q[1] - 7) + 'v14"/>').join("") +
       '<path class="fm-spawn" d="' + lines(p.spawns) + '"/>' +
-      '<path class="fm-obj" d="' + corner(b[0], b[1], 1, 1) + corner(b[2], b[1], -1, 1) + corner(b[0], b[3], 1, -1) + corner(b[2], b[3], -1, -1) + '"/>';
+      (way.length ? '<path class="fm-way" d="' + line(way) + '"/>' : "") +
+      (p.stops || []).map((q) => '<path class="fm-stop" d="M' + q[0] + " " + (q[1] - 15) + "l15 15l-15 15l-15 -15Z" + '"/>').join("") +
+      (b ? '<path class="fm-obj" d="' + corner(b[0], b[1], 1, 1) + corner(b[2], b[1], -1, 1) + corner(b[0], b[3], 1, -1) + corner(b[2], b[3], -1, -1) + '"/>' : "");
   }
 
   /* ------------------------------------------------------------ heat */
@@ -173,23 +195,24 @@
     const turn = up ? ' transform="matrix(0 1 -1 0 ' + p.size[1] + ' 0)"' : "";
     if (up) box = [-14, -14, p.size[1] + 22, p.size[0] + 28];
     $("fm-map").innerHTML = '<svg class="fm-svg" viewBox="' + box.map((v) => v.toFixed(0)).join(" ") + '" role="img" aria-label="' +
-      esc(f ? "Player positions in this fight" : "Heat map of " + plural(placed.length, "fight") + " on " + p.name) + '">' +
+      esc(f ? "Player positions in this fight" : "Heat map of " + plural(placed.length, "fight") + " on " + (p.name || P.mapInfo(state.map).name)) + '">' +
       '<defs><clipPath id="fm-clip"><path clip-rule="evenodd" d="' + line(p.outer, true) + lines(p.holes, true) + '"/></clipPath></defs>' +
       "<g" + turn + ">" + floor(p) + (f ? "" : heat(placed)) + walls(p) + (f ? trail(f) : "") + "</g></svg>";
-    $("fm-over").innerHTML = f ? "" : '<h2>' + esc(p.name) + "</h2>" +
+    $("fm-over").innerHTML = f ? "" : (p.name ? "<h2>" + esc(p.name) + "</h2>" : "") +
       (placed.length ? '<p class="fm-key"><span>Fewer fights</span><i></i><span>More</span></p>' : "");
   }
 
   /* -------------------------------------------------------- controls */
   function pointTabs() {
     $("fm-title").textContent = P.mapInfo(state.map).name;
-    $("fm-points").hidden = points().length < 2;
-    $("fm-points").innerHTML = points().map((k) => {
-      const p = M().points[k];
-      const n = M().fights.filter((f) => f.p === k).length;
-      return '<button type="button" class="fm-point" data-k="point" data-v="' + k + '" aria-pressed="' + (k === state.point) + '">' +
+    const tabs = [].concat.apply([], maps.map((m) => pointsOf(m).map((k) => [m, k])));
+    $("fm-points").hidden = tabs.length < 2;
+    $("fm-points").innerHTML = tabs.map(([m, k]) => {
+      const p = D.maps[m].points[k], n = D.maps[m].fights.filter((f) => f.p === k).length;
+      const on = m === state.map && k === state.point;
+      return '<button type="button" class="fm-point" data-k="point" data-v="' + m + "/" + k + '" aria-pressed="' + on + '">' +
         '<svg viewBox="0 0 ' + p.size.join(" ") + '" aria-hidden="true"><path fill-rule="evenodd" d="' + line(p.outer, true) + lines(p.holes, true) + '"/></svg>' +
-        "<span><b>" + esc(p.name) + "</b><small>" + plural(n, "fight") + "</small></span></button>";
+        "<span><b>" + esc(P.mapInfo(m).name) + "</b><small>" + (p.name ? esc(p.name) + ", " : "") + plural(n, "fight") + "</small></span></button>";
     }).join("");
   }
   function rail() {
@@ -199,7 +222,7 @@
       return held.length ? Math.round(held.filter((f) => f.won === f.held).length / held.length * 100) + "%" : "";
     };
     $("fm-rail").innerHTML = '<button type="button" class="fm-all" data-k="stage" data-v="all" aria-pressed="' + (state.stage === "all") +
-      '"><b>All</b><small>' + plural(fs.length, "fight") + "</small></button>" + STAGES.map((s) => {
+      '"><b>All</b><small>' + plural(fs.length, "fight") + "</small></button>" + STAGES().map((s) => {
       const mine = fs.filter((f) => f.s === s.id);
       const ticks = mine.map((f, i) => {
         const x = s.to ? (Math.max(f.pct[0], f.pct[1], s.from) - s.from) / (s.to - s.from) : (i + .5) / mine.length;
@@ -208,7 +231,7 @@
       }).join("");
       return '<button type="button" class="fm-leg" style="flex-grow:' + s.w + '" data-k="stage" data-v="' + s.id + '" aria-pressed="' + (state.stage === s.id) +
         '"' + (mine.length ? "" : " disabled") + '><span class="fm-ticks" aria-hidden="true">' + ticks + "</span><b>" + s.name + "</b><small>" + plural(mine.length, "fight") +
-        (s.to && kept(mine) ? "<em>Holders won " + kept(mine) + "</em>" : "") + "</small></button>";
+        (s.to && kept(mine) ? "<em>" + RAIL().won + " " + kept(mine) + "</em>" : "") + "</small></button>";
     }).join("");
   }
   function teams() {
@@ -225,7 +248,7 @@
     const kills = f.lost[1 - s];
     return '<span class="fm-team' + (f.won === s ? " is-win" : "") + '"><i class="fm-mark">' + mark(f, s, 24) + "</i><span>" + esc(nameOf(f, s)) +
       '</span><em><b>' + kills + "</b> " + (kills === 1 ? "kill" : "kills") + "</em>" +
-      '<u aria-label="' + f.pct[s] + '% of the point"><s style="width:' + f.pct[s] + '%"></s></u></span>';
+      (f.pct[s] == null ? "" : '<u aria-label="' + f.pct[s] + (escort() ? "% of the way" : "% of the point") + '"><s style="width:' + f.pct[s] + '%"></s></u>') + "</span>";
   }
   function list() {
     const fs = shown();
@@ -234,7 +257,7 @@
       '<ol class="fm-list">' + fs.map((f) => {
         const i = M().fights.indexOf(f);
         return '<li><button type="button" class="fm-fight" data-i="' + i + '" aria-pressed="' + (i === state.focus) + '">' +
-          (state.stage === "all" ? '<span class="fm-fight__s">' + STAGE_NAME[f.s] + "</span>" : "") + side(f, 0) + side(f, 1) + "</button></li>";
+          (state.stage === "all" ? '<span class="fm-fight__s">' + stageName(f.s) + "</span>" : "") + side(f, 0) + side(f, 1) + "</button></li>";
       }).join("") + "</ol>";
   }
   function step(by) {
@@ -249,7 +272,7 @@
     $("fm-replay").hidden = !f;
     if (!f) { box.innerHTML = ""; return; }
     const nav = (by, name) => '<button type="button" class="btn btn--quiet" data-go="' + step(by) + '"' + (step(by) < 0 ? " disabled" : "") + ">" + name + "</button>";
-    box.innerHTML = '<div class="fm-now__t"><span class="fm-fight__s">' + STAGE_NAME[f.s] + "</span>" + side(f, 0) + side(f, 1) + "</div>" +
+    box.innerHTML = '<div class="fm-now__t"><span class="fm-fight__s">' + stageName(f.s) + "</span>" + side(f, 0) + side(f, 1) + "</div>" +
       '<div class="fm-now__b">' + nav(-1, "Previous") + nav(1, "Next") + '<button type="button" class="btn" data-go="-1">Back to heat map</button></div>';
   }
   function open(i) {
@@ -283,7 +306,12 @@
     if (fight) return open(+fight.dataset.i);
     if (!b) return;
     const k = b.dataset.k, v = b.dataset.v;
-    state[k] = v;
+    if (k === "point") {
+      const was = state.map;
+      [state.map, state.point] = v.split("/");
+      /* Another map has other stages and other teams. */
+      if (state.map !== was) { state.stage = "all"; if (!here().length) state.team = ""; }
+    } else state[k] = v;
     if (state.focus >= 0) { state.focus = -1; P.fightVideo.close(); }
     render(); url();
     const back = document.querySelector('button[data-k="' + k + '"][data-v="' + v + '"]');

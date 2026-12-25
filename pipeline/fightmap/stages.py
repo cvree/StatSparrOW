@@ -190,7 +190,8 @@ def pushes(rows: list[dict], checkpoints: list[float], gap: float = GAP) -> list
             track = next((v for v in (_mid(rnd, i - 12 * back, "track") for back in range(1 + i // 12)) if v is not None), 0.0)
             leg = 1 + sum(track >= c for c in checkpoints)
             over = clock[i] is not None and clock[i] <= 0
-            out.append({"round": n + 1, "point": "A", "owner": side, "pct": round(track * 100),
+            out.append({"round": n + 1, "point": "A", "owner": side,
+                        "pct": [round(track * 100) if side == x else None for x in "ab"],
                         "stage": "first" if k == 0 else "over" if over else f"leg{leg}", **tally(g)})
     return out
 

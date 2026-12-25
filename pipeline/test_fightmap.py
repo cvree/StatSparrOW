@@ -78,7 +78,24 @@ def rules():
     check("a new point letter is a new round", len(stages.rounds(two)), 2)
 
 
+def payload():
+    """Two pushes: the first stalls past a checkpoint and runs into overtime,
+    where a flash hides the track; the second starts after a stop in play."""
+    rows = timeline(300, dead=[("a", 0, 40, 50), ("a", 1, 42, 52), ("b", 0, 120, 130), ("b", 1, 121, 131),
+                               ("a", 0, 185, 195), ("a", 1, 186, 196), ("b", 2, 270, 280), ("b", 3, 271, 281)])
+    for r in rows:
+        t = r["t"]
+        r.update(attack="b" if t < 200 else "a", track=0.0 if 180 < t < 184 else min(.5, t / 200) if t < 200 else (t - 220) / 200,
+                 clock=max(0.0, 180 - t) if t < 200 else 400 - t)
+    rows = [r for r in rows if not 200 <= r["t"] < 220]
+    got = stages.pushes(rows, [.34, .7])
+    check("pushes", [(f["round"], f["owner"], f["stage"], f["pct"], f["won"]) for f in got],
+          [(1, "b", "first", [None, 20], "b"), (1, "b", "leg2", [None, 50], "a"),
+           (1, "b", "over", [None, 50], "b"), (2, "a", "first", [25, None], "a")])
+
+
 rules()
+payload()
 try:
     real_frames()
 except ImportError as exc:

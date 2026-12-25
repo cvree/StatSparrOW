@@ -7083,7 +7083,9 @@ html.admin-locked main { display: none !important; }
 .fm-floor { fill: #143052; }
 .fm-room { fill: #0C2240; }
 .fm-heat { mix-blend-mode: screen; }
-.fm-edge, .fm-wall, .fm-ledge, .fm-stair, .fm-door, .fm-obj, .fm-pack, .fm-spawn, .fm-run { fill: none; stroke-linejoin: round; }
+.fm-edge, .fm-wall, .fm-ledge, .fm-stair, .fm-door, .fm-obj, .fm-pack, .fm-spawn, .fm-run, .fm-way { fill: none; stroke-linejoin: round; }
+.fm-way { stroke: var(--ice, #f5f9fc); stroke-width: 3; stroke-dasharray: 2 11; stroke-linecap: round; opacity: .75; }
+.fm-stop { fill: #f5f9fc; stroke: #04101d; stroke-width: 3; }
 .fm-edge { stroke: #D5E4F3; stroke-width: 3.4; }
 .fm-wall { stroke: #9DB9D6; stroke-width: 3; }
 .fm-door { stroke: #0F2747; stroke-width: 6; }
