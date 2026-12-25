@@ -162,6 +162,13 @@ cross itself and must meet the gates at the checkpoints. An Escort plan
 playback and each stretch close in on it. Scale: ordinary heroes run 5.5 m/s and
 their eyes are 1.6 m up; both must agree.
 
+On a Hybrid map (`neonjunction.json`) the HUD's track opens with the capture
+point: `capture` is its share, and `route` is the road after it. Distances
+run from the point until it falls, then from the payload. Its stretches were
+built apart and joined with `merge.py --main neonjunction-leg2 --metre 6.6
+--least 0.72 --trust neonjunction-leg1:0:0.385`; past that, leg1 folds. To
+place the payload, use only attackers seen while it moves.
+
 ## Other project skills
 
 Each is vendored in `.claude/skills/` with its licence and a SOURCE.txt

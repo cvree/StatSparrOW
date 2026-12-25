@@ -1804,6 +1804,12 @@ scenario("fight maps: a hero, a comp, a round played beside its video, and a pay
   const from = await load();
   await p.locator(".fm-marks button").last().click();
   check(await load() !== from, "the payload moves with the round");
+  await p.keyboard.press("Escape");
+  await p.locator('.fm-point[data-v="neonjunction/A"]').click();
+  eq(await p.locator('.fm-point[aria-pressed="true"] small').innerText(), "Hybrid", "each map is named by its own mode");
+  await p.locator('[data-k="stage"][data-v="point"]').click();
+  await p.locator(".fm-hero").first().click();
+  eq(await p.locator(".fm-band").count(), 1, "before the capture, distance is drawn around the point");
 });
 
 /* ================================================================ SWEEP */
