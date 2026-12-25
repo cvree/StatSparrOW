@@ -20,7 +20,7 @@ Desktop first. Top to bottom:
    win)), with an **UPSET** badge when the winner had under 40% to win.
 5. The broadcast VOD feed (page-maps.js) is unchanged, at the bottom.
 
-Window: the site-wide **time range** (see below), Auto unless the
+Window: the site-wide **time range** (see below), sized automatically unless the
 visitor picks another. The ▲▼ arrows compare with the window of the same length
 just before. Region: All, NA, EMEA, Korea, China, Japan, Pacific, Asia championship,
 LANs (`?region=`).
@@ -57,7 +57,7 @@ a separate nav slot.
 Controls (all kept in the URL): the site-wide time range (`t`, below), region
 (in the pinned range bar, beside the dates), role, map, tab. There is no whole-season
 or per-stage range; old `?t=season`, `?t=stage:…` and `?range=season` links open the
-default (Auto). Old `?range=` / `?asof=` / `?from=` links still open the window they
+default. Old `?range=` / `?asof=` / `?from=` links still open the window they
 meant.
 
 ## Dates are estimates
@@ -155,7 +155,7 @@ changes. On a phone the bar is one row: a single menu holding every option.
 
 | Preset | `?t=` | Window |
 |---|---|---|
-| **Auto** (default) | *(none)* | the shortest window below with 60+ maps in view, else the one with the most |
+| Default | *(none)* | the shortest window below with 60+ maps in view, else the one with the most |
 | 24 / 48 / 72 hours | `1` `2` `3` | today and the 1 / 2 / 3 days before it |
 | 7 / 14 / 30 / 60 / 90 days | `7` … `90` | today and the N days before it |
 | Patch | `patch` | since the newest balance patch |
@@ -167,15 +167,18 @@ changes. On a phone the bar is one row: a single menu holding every option.
 * **A window with no maps is not offered.** The buttons are 24 hours, 7 days
   and 30 days when those have maps; 48 or 72 hours stands in for an empty 24,
   and 14, 60 and 90 days fill the other gaps.
+* **There is no Auto button** (owner, 2026-12-25). The bar opens with the
+  default window's own button pressed ("30 days").
 * **An empty choice adjusts itself.** A link or a remembered choice that lands
-  on an empty window shows Auto's pick, and the bar says "No matches in the
+  on an empty window shows the default window, and the bar says "No matches in the
   last 7 days".
 * **The bar says what period it is**: the first and last match day in the
   window, and "Last match N days ago" once that is more than two days.
 * **A region sizes its own window**, from its own maps. Past 90 days without a
-  map, Auto counts back from the newest one and is named by its dates.
+  map, the default counts back from the newest one and is named by its dates.
 * **The URL wins**, so a shared link shows what its sender saw. Otherwise the
-  last range this browser chose is remembered (localStorage); a blocked store
+  last range chosen on this visit is remembered (sessionStorage), so the next
+  visit opens on the default again; a blocked store
   only means the default.
 * **A thin window says so.** Under 20 maps, the page says the sample is small and
   offers the next wider windows in one tap. An empty window offers them in
@@ -183,7 +186,7 @@ changes. On a phone the bar is one row: a single menu holding every option.
 * **Dates are estimated** from the official schedule (above), and the bar says
   so beside the dates.
 
-`pipeline/test_time_range.py` holds the rules: Auto's pick on fixed dates (`window.OWCS_TODAY`), each preset's dates,
+`pipeline/test_time_range.py` holds the rules: the default window on fixed dates (`window.OWCS_TODAY`), each preset's dates,
 region scoping, URL over memory over default, the old links, and that every
 comp or hero page loads the module and pins the bar directly in `<main>`.
 
