@@ -8,8 +8,8 @@ by one must lie on a path a player could have run.
 
     python3 pipeline/fightmap/merge.py route66 --main route66-all --metre 15.3
 
-Writes reports/fightmap/<map>.json (positions), <map>-cams.json (the same with
-the way each camera faced) and <map>-cloud.npz (points).
+Writes reports/fightmap/<map>.json (positions) and <map>-cloud.npz (points, to
+draw a plan from; not committed).
 --metre is how many metres one unit of the main build is, from running pace:
 players run 5.5 m/s.
 """
@@ -79,11 +79,9 @@ def upright(main: dict) -> np.ndarray:
 def merge(name: str, main_name: str, metre: float, least: float = 0.6) -> dict:
     models, z = load(f"{REPORTS}/{main_name}")
     main = models[0]
-    flat = upright(main)
-    up = flat * metre
+    up = upright(main) * metre
     mid = np.median(np.array([v[0] for v in main.values()]), 0)
     seen: dict = {k: [up @ (v[0] - mid)] for k, v in main.items() if v[3] >= 30}
-    look = {k: (flat @ v[1], flat @ v[2]) for k, v in main.items()}
     clouds = [((z["xyz0"] - mid) @ up.T, z["rgb0"], z["len0"])]
     report = []
     for folder in sorted(glob.glob(f"{REPORTS}/{name}-*")):
@@ -101,7 +99,6 @@ def merge(name: str, main_name: str, metre: float, least: float = 0.6) -> dict:
             for k, v in frames.items():
                 if v[3] >= 30:
                     seen.setdefault(k, []).append(up @ (s * q @ v[0] + t - mid))
-                    look.setdefault(k, (flat @ q @ v[1], flat @ q @ v[2]))
             if f"xyz{m}" in z:
                 clouds.append(((s * z[f"xyz{m}"] @ q.T + t - mid) @ up.T, z[f"rgb{m}"], z[f"len{m}"]))
     rows, two, clash = [], 0, 0
@@ -133,9 +130,6 @@ def merge(name: str, main_name: str, metre: float, least: float = 0.6) -> dict:
             close()
             run = [r]
     close()
-    # what ortho.py needs to lay the video on the ground
-    json.dump([[*r[:5], *look[(r[0], r[1])][0].round(4).tolist(), *look[(r[0], r[1])][1].round(4).tolist()] for r in keep],
-              open(f"{REPORTS}/{name}-cams.json", "w", encoding="utf-8"), separators=(",", ":"))
     np.savez_compressed(f"{REPORTS}/{name}-cloud.npz", xyz=np.concatenate([c[0] for c in clouds]).astype(np.float32),
                         rgb=np.concatenate([c[1] for c in clouds]), seen=np.concatenate([c[2] for c in clouds]))
     print(f"{name}: {len(rows) + clash} frames placed, {two} by two builds or more, {clash} dropped as clashing, "

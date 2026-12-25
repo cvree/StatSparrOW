@@ -7181,14 +7181,14 @@ html.admin-locked main { display: none !important; }
 .fm-axis { position: relative; height: 34px; font-size: 12px; color: var(--tx-2); }
 .fm-axis span { position: absolute; left: var(--s-2); top: 0; }
 .fm-axis i { position: absolute; bottom: 0; font-style: normal; font-variant-numeric: tabular-nums; transform: translateX(-50%); }
-.fm-axis i:nth-of-type(1) { left: 140px; }
-.fm-axis i:nth-of-type(2) { left: calc((100% + 140px - 56px) / 2); }
+.fm-axis i:nth-of-type(1) { left: 156px; }
+.fm-axis i:nth-of-type(2) { left: calc((100% + 156px - 56px) / 2); }
 .fm-axis i:nth-of-type(3) { left: calc(100% - 56px); }
 .fm-role { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 32px; margin-top: var(--s-2); padding: 0 var(--s-2); font: 700 17px/1 var(--f-display); text-transform: uppercase;
   color: var(--tx-2); background: none; border: 0; border-radius: var(--r-1); cursor: pointer; }
 .fm-role:hover { color: var(--tx); background: var(--s2); }
 .fm-role[aria-pressed="true"] { color: var(--navy); background: var(--mint); }
-.fm-hero { display: grid; grid-template-columns: 32px 84px minmax(0, 1fr) 44px; gap: 0 var(--s-2); align-items: center; width: 100%; min-height: 38px; padding: 3px 4px; text-align: left; color: var(--tx);
+.fm-hero { display: grid; grid-template-columns: 32px 100px minmax(0, 1fr) 44px; gap: 0 var(--s-2); align-items: center; width: 100%; min-height: 38px; padding: 3px 4px; text-align: left; color: var(--tx);
   background: none; border: 0; border-radius: var(--r-1); cursor: pointer; }
 .fm-hero img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; background: var(--s2); }
 .fm-hero b { overflow: hidden; font-weight: 600; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
