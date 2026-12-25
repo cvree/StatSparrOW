@@ -7,12 +7,13 @@
    bar that sticks under the header, so the range is never more than a
    glance and a tap away however far down a page someone has scrolled.
 
-   Default: Auto (owner, 2026-12-24: when there are no matches in 24, 48
+   Default: sized automatically (owner, 2026-12-24: when there are no matches in 24, 48
    or 72 hours, scale the range to what is most useful, and make clear
-   what period it is). Auto takes the shortest of 24 / 48 / 72 hours and
+   what period it is). It takes the shortest of 24 / 48 / 72 hours and
    7 / 14 / 30 / 60 / 90 days that holds at least AUTO_MIN maps in view,
-   else whichever holds the most. Its button names the pick:
-   "Auto · 30 days".
+   else whichever holds the most. There is no Auto button (owner,
+   2026-12-25): the bar simply opens with that window's own button
+   pressed, and quickFor() makes sure it has one.
 
    Windows count back from TODAY, so "7 days" means the last seven days.
    (Until 2026-12-24 they counted back from the newest map, which called
@@ -21,8 +22,8 @@
        7 days and 30 days when they have maps, and longer windows in
        place of the ones that do not (quickFor);
      - a link or a remembered choice that lands on an empty window shows
-       Auto's pick, and the bar says "No matches in the last 7 days";
-     - past 90 days without a map, Auto counts back from the newest map
+       the default window, and the bar says "No matches in the last 7 days";
+     - past 90 days without a map, the default counts back from the newest map
        and is named by its dates.
    The bar always gives the first and last match day in the window, and
    how long ago the last one was once that is more than two days.
@@ -44,7 +45,7 @@
 
    State: ?t=auto (or nothing) | ?t=1 … ?t=90 | ?t=patch | ?t=prevpatch | ?t=custom&tf=…&tt=…
    The URL wins, so a shared link shows what its sender saw; otherwise the
-   last range this browser chose is remembered (localStorage, a per-viewer
+   last range this browser chose is remembered (sessionStorage, a per-visit
    convenience — a missing or blocked store simply means the default).
    Older links (?range= / ?asof= / ?from= on tiers, ?w= on home, ?cw= on
    comps) are read once and translated; an old season or stage link opens
@@ -154,14 +155,18 @@
     return end ? Object.assign(best((t) => mapsIn(addDays(end, -Number(t)), end, region)), { end: end }) : recent;
   }
 
-  /* The windows worth offering in a region: up to three buttons, and the
-     rest for Custom's menu. 24 hours, 7 days and 30 days when they have
+  /* The windows worth offering in a region: three buttons (four when the
+     one the page opens on is not among them), and the rest for Custom's
+     menu. 24 hours, 7 days and 30 days when they have
      maps; 48 or 72 hours stands in for an empty 24, then longer windows
      fill the gaps, so in a break the bar reads 30, 60, 90 days. */
   function quickFor(region) {
     const has = DAYS.filter((t) => mapsInLast(t, region) > 0);
     const quick = [HOURS.find((t) => has.indexOf(t) >= 0), "7", "30"].filter((t) => t && has.indexOf(t) >= 0);
     ["14", "60", "90"].forEach((t) => { if (quick.length < 3 && has.indexOf(t) >= 0) quick.push(t); });
+    /* The window the page opens on always has a button. */
+    const open = autoPick(region);
+    if (!open.end && open.maps && quick.indexOf(open.t) < 0) quick.push(open.t);
     quick.sort((a, b) => a - b);
     return { quick: quick, more: (latestPatch() ? [PATCH] : []).concat(has.filter((t) => quick.indexOf(t) < 0)) };
   }
@@ -177,10 +182,10 @@
 
   /* ----------------------------------------------------------- state */
   function readStore() {
-    try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { return null; }
+    try { return JSON.parse(sessionStorage.getItem(STORE) || "null"); } catch (e) { return null; }
   }
   function writeStore(v) {
-    try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* a blocked store only loses the memory */ }
+    try { sessionStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* a blocked store only loses the memory */ }
   }
 
   function fromLegacy() {
@@ -228,8 +233,8 @@
       const dates = first === max ? fmt(max) : fmt(first) + " – " + fmt(max);
       const name = pick.end ? dates : longLabel(pick.t);
       return { key: t, use: pick.t, old: !!pick.end, empty: own || t === AUTO ? null : t, first: first, from: from, to: max, days: n,
-        label: t === AUTO ? "Auto · " + name : name,
-        short: t === AUTO ? (pick.end ? "Auto" : "Auto · " + shortLabel(pick.t)) : shortLabel(pick.t),
+        label: name,
+        short: pick.end ? name : shortLabel(pick.t),
         prev: { from: addDays(from, -n), to: addDays(from, -1), days: n } };
     }
     if (t === PATCH && latestPatch()) {
@@ -264,7 +269,7 @@
      "the last 24 hours", "Oct 1 – Oct 14". */
   const phrase = (opt) => {
     const r = resolve(opt);
-    if (r.use) return r.old ? r.label.replace("Auto · ", "") : longLabel(r.use).replace(/^Last/, "the last");
+    if (r.use) return r.old ? r.label : longLabel(r.use).replace(/^Last/, "the last");
     if (r.key === PATCH) return "since the " + fmt(r.from) + " patch";
     if (r.key === PREV) return "the " + fmt(r.from) + " patch";
     return r.label;
@@ -292,16 +297,16 @@
   /* ---------------------------------------------------------- control */
   function controlHtml(host) {
     const r = resolve({ region: (host && host.dataset.region) || null });
-    /* What is pressed: the choice, or the window standing in for an
-       empty one (Auto when even that has no button). */
+    /* What is pressed: the window in use. Past 90 days without a map no
+       button is: the window is a stretch of dates (AUTO), which the bar
+       writes out and the phone menu lists first. */
     const offer = quickFor((host && host.dataset.region) || null);
-    const at = r.empty ? (r.old ? AUTO : r.use) : state.t;
+    const at = r.use ? (r.old ? AUTO : r.use) : state.t;
     const sel = (v) => (at === v ? " selected" : "");
     const inMore = offer.more.indexOf(at) >= 0, extra = at === "custom" || inMore;
     const open = !!(host && host._open);
     const btn = (t, text) => '<button type="button" data-t="' + t + '" aria-pressed="' + (at === t) + '">' + esc(text) + "</button>";
-    const autoText = at === AUTO ? (r.use ? r.short : "Auto") : "Auto";
-    const quick = '<div class="seg trange__seg" role="group" aria-label="Time range">' + btn(AUTO, autoText) +
+    const quick = '<div class="seg trange__seg" role="group" aria-label="Time range">' +
       offer.quick.map((t) => btn(t, shortLabel(t))).join("") +
       /* Custom carries the window chosen from its menu: "Patch ▾". */
       '<button type="button" data-t-more aria-haspopup="true" aria-expanded="' + open + '" aria-pressed="' + extra + '">' +
@@ -320,7 +325,7 @@
        row high: every window, then dates. */
     const all = '<label class="trange__all"><span class="visually-hidden">Time range</span>' +
       '<select class="input" data-t-select>' +
-      [AUTO].concat(offer.quick).map((t) => '<option value="' + t + '"' + sel(t) + ">" + esc(t === AUTO ? autoText : shortLabel(t)) + "</option>").join("") +
+      (at === AUTO ? [AUTO] : []).concat(offer.quick).map((t) => '<option value="' + t + '"' + sel(t) + ">" + esc(t === AUTO ? r.short : shortLabel(t)) + "</option>").join("") +
       '<optgroup label="More">' + offer.more.map((t) => '<option value="' + t + '"' + sel(t) + ">" + esc(shortLabel(t)) + "</option>").join("") +
       '<option value="custom"' + sel("custom") + ">Pick dates…</option></optgroup>" +
       "</select></label>";
