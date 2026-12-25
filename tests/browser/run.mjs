@@ -1761,7 +1761,7 @@ scenario("security: a hostile team name is shown as text, never run", async (t) 
   check((await t.page.locator("#tt-body").innerText()).indexOf("<img src=x") >= 0, "it is printed as literal text");
 });
 
-scenario("fight maps: a hero, a comp and a round played beside its video", async (t) => {
+scenario("fight maps: a hero, a comp, a round played beside its video, and a payload map", async (t) => {
   /* Stands in for Twitch's player: a clock that runs, pauses and seeks. */
   await t.page.route(/player\.twitch\.tv/, (r) => r.fulfill({ contentType: "text/javascript", body: `
     window.Twitch = { Player: function (el, o) {
@@ -1792,6 +1792,18 @@ scenario("fight maps: a hero, a comp and a round played beside its video", async
   eq(await p.locator(".fm-pl img[src]").count(), 10, "ten heroes are shown");
   await p.keyboard.press("Escape");
   check(await p.locator("#fm-replay").isHidden(), "Escape goes back to the heat map");
+
+  await p.locator('.fm-point[data-v="route66/A"]').click();
+  await p.locator('[data-k="tab"][data-v="heroes"]').click();
+  eq(await p.locator(".fm-axis span").innerText(), "Metres from the payload", "a payload map measures from the payload");
+  const whole = await p.locator(".fm-svg").getAttribute("viewBox");
+  await p.locator('[data-k="stage"][data-v="leg2"]').click();
+  check(await p.locator(".fm-svg").getAttribute("viewBox") !== whole, "a stretch of the road is shown closer");
+  await p.locator(".fm-fight").first().click();
+  const load = () => p.locator("#fm-load").getAttribute("transform");
+  const from = await load();
+  await p.locator(".fm-marks button").last().click();
+  check(await load() !== from, "the payload moves with the round");
 });
 
 /* ================================================================ SWEEP */

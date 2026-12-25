@@ -29,6 +29,7 @@ from fightmap import stages  # noqa: E402
 
 REPORTS = os.path.join(ROOT, "reports", "fightmap")
 OUT_JS = os.path.join(ROOT, "assets", "data", "fight_maps.v1.js")
+MAPS = ("nepal", "route66")
 STIFF = 9000.0                    # how gently the plan bends between pins
 MIN_POINTS = 30                   # map points a frame must see to be trusted
 FASTEST = 4.0                     # dashes and dives, against an ordinary run
@@ -140,7 +141,7 @@ class Floor:
     matching wall corners together. A point without a fit has no positions."""
 
     def __init__(self, d: dict):
-        self.d, self.plan = d, None
+        self.d, self.plan, self.spot = d, None, {}
         fit = d.get("fit")
         folder = fit and os.path.join(REPORTS, fit["build"])
         if not fit or not os.path.exists(os.path.join(folder, "poses-incremental.json")):
@@ -155,7 +156,7 @@ class Floor:
                      if (q > 0).all() and (q < [w, h]).all() and np.linalg.norm(c[:2] - p.mid[:2]) < p.reach}
 
     def where(self, video: str, t: float) -> list[int] | None:
-        return self.spot.get((video, t)) if self.plan else None
+        return self.spot.get((video, t))
 
     def drawing(self) -> dict:
         """Both halves: the drawn one and its mirror."""
@@ -187,6 +188,43 @@ class Floor:
                 "rooms": both(d["rooms"]), "ledges": both(d["ledges"]), "walls": both(d.get("walls", [])),
                 "doors": both(d.get("doors", [])), "stairs": steps, "props": dots(d["props"]),
                 "point": d["point"], "metre": d.get("metre"), "packs": dots(d["packs"]), "spawns": both(d["spawns"])}
+
+
+class Road:
+    """An Escort map's drawn floor plan. Its build is already in metres with up
+    known (merge.py), so its "fit" is only a turn and a shift."""
+
+    MARGIN = 3.0                  # metres a position may stand outside the drawn walls
+
+    def __init__(self, d: dict):
+        self.d, fit = d, d["fit"]
+        with open(os.path.join(REPORTS, f"{fit['merged']}.json"), encoding="utf-8") as f:
+            at = json.load(f)["at"]
+        a = math.radians(fit["turn"])
+        xy = np.array([r[2:4] for r in at]) * [1, -1]
+        spot = (xy @ np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]) - fit["at"]) * d["metre"]
+        self.spot = {(r[0], r[1]): [int(v) for v in q.round()] for r, q in zip(at, spot)
+                     if outside(d["outer"], q) <= self.MARGIN * d["metre"]}
+
+    def where(self, video: str, t: float) -> list[int] | None:
+        return self.spot.get((video, t))
+
+    def drawing(self) -> dict:
+        return {k: self.d.get(k, []) for k in ("name", "size", "metre", "outer", "holes", "rooms", "ledges", "walls", "doors",
+                                               "props", "packs", "spawns", "route", "stops")} | {
+            "stairs": [[*s["box"], s["dir"]] for s in self.d["stairs"]]}
+
+
+def outside(shape: list[list[float]], q) -> float:
+    """How far a spot is from the inside of a shape; 0 inside it."""
+    a = np.array(shape, float)
+    b = np.roll(a, -1, 0)
+    cross = (a[:, 1] > q[1]) != (b[:, 1] > q[1])
+    x = a[cross, 0] + (q[1] - a[cross, 1]) * (b[cross, 0] - a[cross, 0]) / (b[cross, 1] - a[cross, 1])
+    if (x > q[0]).sum() % 2:
+        return 0.0
+    k = np.clip((((q - a) * (b - a)).sum(1) / ((b - a) ** 2).sum(1)), 0, 1)[:, None]
+    return float(np.linalg.norm(a + k * (b - a) - q, axis=1).min())
 
 
 def games(map_id: str) -> list[dict]:
@@ -229,53 +267,75 @@ def downs(rows: list[dict], t0: float) -> list[list]:
     return sorted(out)
 
 
+def played(game: dict, rnd: dict, floor, names: list[str]) -> dict:
+    """What a round holds on either kind of map: who stood where, on which
+    hero, and who was dead. rnd["at"] ends each row with its stage."""
+    rows, side = rnd["rows"], {"a": 0, "b": 1}
+    t0, t1 = rows[0]["t"], rows[-1]["t"]
+    spots, line = [], []
+    for r, now in zip(rows, rnd["at"]):
+        # a free camera floats over the fight: only a player's own view counts
+        p = r["watched"] and floor.where(game["video"], r["t"])
+        if p:
+            # an unread name keeps its side: 10 and 11
+            s = game["slot"].get(r["t"])
+            s = 10 + side[r["watched"]] if s is None or s // 5 != side[r["watched"]] else s
+            spots.append([*p, s, r["t"] - t0, names.index(now[-1])])
+    for i, stints in enumerate(game["heroes"]):
+        line += [[0, i, hero(stints, t0)]] + [[t - t0, i, h] for t, h in stints if t0 < t < t1]
+    return {"t": t0, "d": t1 - t0, "heroes": line, "dead": downs(rows, t0), "at": spots}
+
+
+def steps(rnd: dict, values: list[tuple]) -> list[list]:
+    """[t, ...values] at every row where a value changes."""
+    out = []
+    for r, v in zip(rnd["rows"], values):
+        if not out or list(v) != out[-1][1:]:
+            out.append([r["t"] - rnd["rows"][0]["t"], *v])
+    return out
+
+
 def build(map_id: str) -> dict:
-    drawn = json.load(open(os.path.join(ROOT, "layouts", "fightmap", f"{map_id}.json"), encoding="utf-8"))
-    floors = {k: Floor(drawn[k]) for k in "ABC" if k in drawn}
-    floors = {k: f for k, f in floors.items() if f.plan}
+    with open(os.path.join(ROOT, "layouts", "fightmap", f"{map_id}.json"), encoding="utf-8") as f:
+        drawn = json.load(f)
+    stops = drawn.get("checkpoints")              # only an Escort map has them
+    floors = {k: (Road if stops else Floor)(drawn[k]) for k in "ABC" if k in drawn}
+    floors = {k: f for k, f in floors.items() if f.spot}
     gs, rounds, fights = games(map_id), [], []
     side = {"a": 0, "b": 1, None: None}
-    names = list(stages.STAGES)
+    names = list(stages.ESCORT if stops else stages.STAGES)
     for g, game in enumerate(gs):
-        found = stages.fights(game["rows"])
-        for rnd in stages.control(game["rows"]):
-            floor, rows = floors.get(rnd["point"]), rnd["rows"]
+        cuts = [c / 100 for c in stops or []]
+        found = stages.pushes(game["rows"], cuts) if stops else stages.fights(game["rows"])
+        for rnd in stages.escort(game["rows"], cuts) if stops else stages.control(game["rows"]):
+            floor = floors.get(rnd["point"])
             if not floor:
                 continue
-            t0, t1 = rows[0]["t"], rows[-1]["t"]
-            spots, score, line = [], [], []
-            for r, (own, a, b, stage) in zip(rows, rnd["at"]):
-                if not score or [side[own], a, b] != score[-1][1:]:
-                    score.append([r["t"] - t0, side[own], a, b])
-                # a free camera floats over the fight: only a player's own view counts
-                p = r["watched"] and floor.where(game["video"], r["t"])
-                if p:
-                    # an unread name keeps its side: 10 and 11
-                    s = game["slot"].get(r["t"])
-                    s = 10 + side[r["watched"]] if s is None or s // 5 != side[r["watched"]] else s
-                    spots.append([*p, s, r["t"] - t0, names.index(stage)])
-            for i, stints in enumerate(game["heroes"]):
-                line += [[0, i, hero(stints, t0)]] + [[t - t0, i, h] for t, h in stints if t0 < t < t1]
+            r = {"g": g, "p": rnd["point"], **played(game, rnd, floor, names)}
+            if stops:
+                r["push"] = side[rnd["attack"]]
+                r["score"] = steps(rnd, [(at,) for at, _ in rnd["at"]])
+            else:
+                r["score"] = steps(rnd, [(side[own], a, b) for own, a, b, _ in rnd["at"]])
             for f in found:
-                if not t0 <= f["start"] <= t1:
+                if not r["t"] <= f["start"] <= r["t"] + r["d"]:
                     continue
                 mid = (f["start"] + f["end"]) / 2
-                fights.append({"r": len(rounds), "s": f["stage"], "t": f["start"] - t0, "d": f["end"] - f["start"],
+                fights.append({"r": len(rounds), "s": f["stage"], "t": f["start"] - r["t"], "d": f["end"] - f["start"],
                                "pct": f["pct"], "lost": f["lost"], "held": side[f["owner"]], "won": side[f["won"]],
                                "comp": [hero(x, mid) for x in game["heroes"]]})
-            rounds.append({"g": g, "p": rnd["point"], "t": t0, "d": t1 - t0, "score": score, "heroes": line,
-                           "dead": downs(rows, t0), "at": spots})
-    return {"kind": "control", "points": {k: f.drawing() for k, f in floors.items()},
-            "games": [{k: g[k] for k in ("video", "teams", "names", "players")} for g in gs],
-            "rounds": rounds, "fights": fights}
+            rounds.append(r)
+    out = {"kind": "escort" if stops else "control", "stages": names, "points": {k: f.drawing() for k, f in floors.items()},
+           "games": [{k: g[k] for k in ("video", "teams", "names", "players")} for g in gs],
+           "rounds": rounds, "fights": fights}
+    return out | ({"checkpoints": stops} if stops else {})
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Write the site's fight maps.")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
-    data = {"stages": list(stages.STAGES),
-            "maps": {m: build(m) for m in ("nepal",)}}
+    data = {"maps": {m: build(m) for m in MAPS}}
     text = ("/* GENERATED by pipeline/fightmap/build.py: where OWCS teams fight, by stage\n"
             "   of the round. Do not hand-edit. */\nwindow.OWCS_FIGHT_MAPS = "
             + json.dumps(data, separators=(",", ":")) + ";\n")

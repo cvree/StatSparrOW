@@ -94,6 +94,26 @@ def payload():
     check("pushes", [(f["round"], f["owner"], f["stage"], f["pct"], f["won"]) for f in got],
           [(1, "b", "first", [None, 20], "b"), (1, "b", "leg2", [None, 50], "a"),
            (1, "b", "over", [None, 50], "b"), (2, "a", "first", [25, None], "a")])
+    one = stages.escort(rows, [.34, .7])[0]
+    at = dict(zip((r["t"] for r in one["rows"]), one["at"]))
+    check("each second of a push", [at[t] for t in (20, 60, 90, 182, 195)],
+          [(10.0, "first"), (30.0, "leg1"), (45.0, "leg2"), (50.0, "over"), (50.0, "over")])
+
+
+def highlights():
+    """Highlights after a round show the payload further back: not play."""
+    rows = timeline(160, dead=[("a", 0, 40, 50), ("a", 1, 42, 52), ("b", 0, 140, 150), ("b", 1, 141, 151)])
+    for r in rows:
+        r.update(attack="b", track=min(.6, r["t"] / 200) if r["t"] < 130 else .2, clock=200 - r["t"])
+    one = stages.escort(rows, [.34, .7])
+    check("highlights are cut", [(r["at"][-1][0], len(r["groups"])) for r in one], [(60.0, 1)])
+
+
+def road():
+    """A position off the drawn floor is dropped, one just outside a wall kept."""
+    from fightmap.build import outside
+    square = [[0, 0], [10, 0], [10, 10], [0, 10]]
+    check("distance outside a plan", [outside(square, q) for q in ((5, 5), (13, 5), (-3, -4))], [0.0, 3.0, 5.0])
 
 
 def downs():
@@ -106,8 +126,10 @@ def downs():
 
 rules()
 payload()
+highlights()
 try:
     downs()
+    road()
 except ImportError as exc:
     print(f"skip building: {exc}")
 try:

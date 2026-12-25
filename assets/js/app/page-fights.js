@@ -13,7 +13,7 @@
    and fades.
 
    State: ?map=nepal&point=A&stage=held&hero=kiriko (or role=, comp=)
-          &side=hold&team=<id>&round=<n>&t=<seconds>
+          &side=hold (attack, defend)&team=<id>&round=<n>&t=<seconds>
    ===================================================================== */
 (function () {
   "use strict";
@@ -32,13 +32,13 @@
      it; from/to are the holder's percent, or how far the payload has come,
      which places each fight's tick. */
   const RAILS = {
-    control: { sides: ["Holding", "Attacking"], stages: [
+    control: { sides: [["hold", "Holding"], ["attack", "Attacking"]], stages: [
       { id: "first", name: "First fight", w: 1.1 },
       { id: "held", name: "Point held", w: 2.6, from: 0, to: 70 },
       { id: "seventy", name: "70%+", w: 1.5, from: 70, to: 99 },
       { id: "last", name: "Overtime", w: 1.1 },
     ] },
-    escort: { sides: ["Attack", "Defense"], stages: [
+    escort: { sides: [["attack", "Attack"], ["defend", "Defense"]], stages: [
       { id: "first", name: "First fight", w: 1.1 },
       { id: "leg1", name: "Checkpoint 1", w: 1.7, leg: 0 },
       { id: "leg2", name: "Checkpoint 2", w: 1.7, leg: 1 },
@@ -49,7 +49,7 @@
   const maps = Object.keys(D.maps);
   const pick = (key, ok) => (ok(P.qs(key)) ? P.qs(key) : "");
   const state = { map: pick("map", (v) => maps.indexOf(v) >= 0) || maps[0], point: "", stage: "all", hero: P.qs("hero") || "",
-    role: pick("role", (v) => ROLES.indexOf(v) >= 0), comp: P.qs("comp") || "", side: pick("side", (v) => v === "hold" || v === "attack"),
+    role: pick("role", (v) => ROLES.indexOf(v) >= 0), comp: P.qs("comp") || "", side: "",
     team: P.qs("team") || "", tab: P.qs("comp") ? "comps" : "heroes", round: -1 };
   const M = () => D.maps[state.map];
   const RAIL = () => RAILS[M().kind];
@@ -63,6 +63,8 @@
   const pointsOf = (m) => Object.keys(D.maps[m].points).sort();
   state.point = pointsOf(state.map).indexOf(P.qs("point")) >= 0 ? P.qs("point") : pointsOf(state.map)[0];
   const plan = () => M().points[state.point];
+
+  if (RAIL().sides.some((x) => x[0] === P.qs("side"))) state.side = P.qs("side");
 
   const plural = (n, one) => n + " " + one + (n === 1 ? "" : "s");
   const game = (r) => M().games[r.g];
@@ -83,8 +85,18 @@
     return h;
   }
   const keyOf = (five) => (five.every(Boolean) ? five.slice().sort(byRole).join("-") : "");
-  function away(p, x, y) {
+  /* Control: who holds the point. Escort: whoever pushes. */
+  const holder = (r, t) => (r.push === undefined ? (last(r.score, t) || r.score[0])[1] : r.push);
+  /* How far the payload has come at t, in percent, and where that is. */
+  const pushed = (r, t) => (last(r.score, t) || r.score[0])[1];
+  function onRoad(p, pc) {
+    const k = Math.max(0, Math.min(1, pc / 100)) * (p.route.length - 1), i = Math.min(p.route.length - 2, Math.floor(k)), a = p.route[i], b = p.route[i + 1];
+    return [a[0] + (b[0] - a[0]) * (k - i), a[1] + (b[1] - a[1]) * (k - i)];
+  }
+  /* Metres from the objective: the point, or the payload where it is then. */
+  function away(p, r, t, x, y) {
     const b = p.point;
+    if (!b) { const q = onRoad(p, pushed(r, t)); return Math.hypot(q[0] - x, q[1] - y) / p.metre; }
     return Math.hypot(Math.max(0, b[0] - x, x - b[2]), Math.max(0, b[1] - y, y - b[3])) / p.metre;
   }
   /* Every position of a map once, with all that a filter can ask about it. */
@@ -93,11 +105,11 @@
     if (cache[state.map]) return cache[state.map];
     const out = [];
     M().rounds.forEach((r, n) => r.at.forEach((q) => {
-      const side = q[2] < 10 ? (q[2] < 5 ? 0 : 1) : q[2] - 10, held = last(r.score, q[3])[1];
+      const side = q[2] < 10 ? (q[2] < 5 ? 0 : 1) : q[2] - 10, held = holder(r, q[3]);
       const five = [0, 1, 2, 3, 4].map((i) => heroAt(r, side * 5 + i, q[3]));
-      out.push({ x: q[0], y: q[1], t: q[3], n: n, p: r.p, stage: D.stages[q[4]], hero: q[2] < 10 ? five[q[2] % 5] : null,
-        team: game(r).teams[side], side: held === null ? "" : held === side ? "hold" : "attack",
-        comp: keyOf(five), far: away(M().points[r.p], q[0], q[1]) });
+      out.push({ x: q[0], y: q[1], t: q[3], n: n, p: r.p, stage: M().stages[q[4]], hero: q[2] < 10 ? five[q[2] % 5] : null,
+        team: game(r).teams[side], side: held === null ? "" : RAIL().sides[held === side ? 0 : 1][0],
+        comp: keyOf(five), far: away(M().points[r.p], r, q[3], q[0], q[1]) });
     }));
     return (cache[state.map] = out);
   }
@@ -222,19 +234,49 @@
   }
 
   /* ------------------------------------------------------------- map */
+  /* The part of the plan to show. A long map closes in on the stretch
+     picked, and in a round on the payload. */
+  let view = null;
+  function frame(p, r, t) {
+    const all = [0, 0, p.size[0], p.size[1]], leg = STAGES().find((x) => x.id === state.stage);
+    if (!p.route) return all;
+    let x0, x1, y0, y1;
+    if (r) {
+      const q = onRoad(p, pushed(r, t)), w = 760, h = 520;
+      if (view && Math.abs(q[0] - view[0] - w / 2) < w * .2 && Math.abs(q[1] - view[1] - h / 2) < h * .2) return view;
+      x0 = q[0] - w / 2; x1 = x0 + w; y0 = q[1] - h / 2; y1 = y0 + h;
+    } else {
+      if (!leg || leg.id === "over") return all;
+      const part = p.route.filter((q, i) => { const k = i / (p.route.length - 1) * 100; return k >= (leg.from || 0) - 2 && k <= (leg.to || M().checkpoints[0]) + 2; });
+      const here = positions().filter((a) => a.stage === leg.id), xs = part.map((q) => q[0]), ys = part.map((q) => q[1]);
+      const span = (road, at) => [Math.min(Math.min.apply(null, road), quarter(at, .03)) - 70, Math.max(Math.max.apply(null, road), quarter(at, .97)) + 70];
+      if (!here.length) return all;
+      [x0, x1] = span(xs, here.map((a) => a.x)); [y0, y1] = span(ys, here.map((a) => a.y));
+      const wide = (y1 - y0) * 1.5 - (x1 - x0);
+      if (wide > 0) { x0 -= wide / 2; x1 += wide / 2; }
+    }
+    const w = Math.min(x1 - x0, all[2]), h = Math.min(y1 - y0, all[3]);
+    return [Math.max(0, Math.min(all[2] - w, x0)), Math.max(0, Math.min(all[3] - h, y0)), w, h];
+  }
+  function aim(t) {
+    const p = plan(), up = tall();
+    view = frame(p, M().rounds[state.round], t);
+    const whole = view[2] === p.size[0] && view[3] === p.size[1], v = view;
+    return (up ? (whole ? [-14, -14, p.size[1] + 22, p.size[0] + 28] : [p.size[1] - v[1] - v[3], v[0], v[3], v[2]])
+      : whole ? [-16, 8, p.size[0] + 32, p.size[1] + 6] : v).map((x) => Math.round(x)).join(" ");
+  }
   function draw() {
     const p = plan(), r = M().rounds[state.round], up = tall();
     const at = r ? positions().filter((a) => a.n === state.round) : shown();
     const turn = up ? ' transform="matrix(0 1 -1 0 ' + p.size[1] + ' 0)"' : "";
-    const box = up ? [-14, -14, p.size[1] + 22, p.size[0] + 28] : [-16, 8, p.size[0] + 32, p.size[1] + 6];
     const who = state.hero ? P.hero(state.hero).name : state.role || (state.comp ? names(state.comp) : "All heroes");
-    $("fm-map").innerHTML = '<svg class="fm-svg" viewBox="' + box.join(" ") + '" role="img" aria-label="' +
+    $("fm-map").innerHTML = '<svg class="fm-svg" viewBox="' + aim(0) + '" role="img" aria-label="' +
       esc(r ? "Players in this round" : who + " on " + (p.name || P.mapInfo(state.map).name)) + '">' +
       '<defs><clipPath id="fm-clip"><path clip-rule="evenodd" d="' + line(p.outer, true) + lines(p.holes, true) + '"/></clipPath>' +
       '<clipPath id="fm-face"><circle r="22"/></clipPath></defs>' +
       "<g" + turn + ">" + floor(p) + (r ? '<g opacity=".3">' + heat(at) + "</g>" : heat(at)) + walls(p) + (r ? "" : band(at)) + (state.comp && !r ? usual(at) : "") +
-      (r ? '<g id="fm-trail"></g><g id="fm-toks"></g>' : "") + "</g></svg>";
-    $("fm-over").innerHTML = r ? "" : "<h2>" + esc(p.name || "") + "</h2><p>" + (state.comp ? '<span class="fm-over__c">' + state.comp.split("-").map((id) => '<img src="' + esc(face(id)) + '" alt="' + esc(P.hero(id).name) + '" width="30" height="30">').join("") + "</span>" : esc(who)) + (state.stage === "all" ? "" : (state.comp ? "" : ", ") + stageName(state.stage).toLowerCase()) +
+      (r ? (p.route ? '<g id="fm-load" class="fm-load"><path d="M-17 -11H17V11H-17Z"/></g>' : "") + '<g id="fm-trail"></g><g id="fm-toks"></g>' : "") + "</g></svg>";
+    $("fm-over").innerHTML = r ? "" : (p.name ? "<h2>" + esc(p.name) + "</h2>" : "") + "<p>" + (state.comp ? '<span class="fm-over__c">' + state.comp.split("-").map((id) => '<img src="' + esc(face(id)) + '" alt="' + esc(P.hero(id).name) + '" width="30" height="30">').join("") + "</span>" : esc(who)) + (state.stage === "all" ? "" : (state.comp ? "" : ", ") + stageName(state.stage).toLowerCase()) +
       (at.length ? "" : "<br>Not seen here") + "</p>";
   }
 
@@ -247,11 +289,11 @@
       const p = D.maps[m].points[k];
       return '<button type="button" class="fm-point" data-k="point" data-v="' + m + "/" + k + '" aria-pressed="' + (m === state.map && k === state.point) + '">' +
         '<svg viewBox="0 0 ' + p.size.join(" ") + '" aria-hidden="true"><path fill-rule="evenodd" d="' + line(p.outer, true) + lines(p.holes, true) + '"/></svg>' +
-        "<span><b>" + esc(P.mapInfo(m).name) + "</b><small>" + esc(p.name || "") + "</small></span></button>";
+        "<span><b>" + esc(P.mapInfo(m).name) + "</b><small>" + esc(p.name || "Escort") + "</small></span></button>";
     }).join("");
   }
   function filters() {
-    const seg = [["", "Both sides"], ["hold", RAIL().sides[0]], ["attack", RAIL().sides[1]]];
+    const seg = [["", "Both sides"]].concat(RAIL().sides);
     const ids = new Set();
     M().rounds.forEach((r) => r.p === state.point && game(r).teams.forEach((t) => t && ids.add(t)));
     const list = Array.from(ids).map((id) => [id, (P.team(id) || {}).name || id]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -297,7 +339,7 @@
     fights().forEach((f) => [0, 1].forEach((s) => {
       const key = keyOf(f.comp.slice(s * 5, s * 5 + 5)), r = M().rounds[f.r];
       if (!key || (state.team && game(r).teams[s] !== state.team) || (state.stage !== "all" && f.s !== state.stage)) return;
-      if (state.side && (f.held === null || (f.held === s) !== (state.side === "hold"))) return;
+      if (state.side && (f.held === null || (f.held === s) !== (state.side === RAIL().sides[0][0]))) return;
       const c = of[key] = of[key] || { key: key, n: 0, won: 0 };
       c.n++; if (f.won === s) c.won++;
     }));
@@ -319,9 +361,14 @@
     if (q && q[2] === s[2]) q[1] = s[1]; else a.push(s);
     return a;
   }, []);
-  const strip = (r) => slices(r).map((s) => (s[2] === null ? "" : '<i class="fm-own fm-own--' + "ab"[s[2]] + '" style="left:' + (s[0] / r.d * 100).toFixed(2) + "%;width:" + ((s[1] - s[0]) / r.d * 100).toFixed(2) + '%"></i>')).join("");
+  /* Escort: how far the payload had come, rising over the round. */
+  const climb = (r) => '<svg class="fm-climb fm-climb--' + "ab"[r.push] + '" viewBox="0 0 ' + r.d + ' 100" preserveAspectRatio="none"><path d="M0 100' +
+    r.score.map((s, i) => "L" + s[0] + " " + (100 - (i ? r.score[i - 1][1] : 0)) + "L" + s[0] + " " + (100 - s[1])).join("") + "L" + r.d + " " + (100 - r.score[r.score.length - 1][1]) + "V100Z" + '"/></svg>';
+  const strip = (r) => (r.push !== undefined ? climb(r) : slices(r).map((s) => (s[2] === null ? "" : '<i class="fm-own fm-own--' + "ab"[s[2]] + '" style="left:' + (s[0] / r.d * 100).toFixed(2) + "%;width:" + ((s[1] - s[0]) / r.d * 100).toFixed(2) + '%"></i>')).join(""));
   const mine = (n) => M().fights.filter((f) => f.r === n);
-  const wins = (r) => { const s = r.score[r.score.length - 1]; return s[2] === s[3] ? s[1] : s[2] > s[3] ? 0 : 1; };
+  /* A side's score at t; on Escort only the side that pushes has one. */
+  const scoreOf = (r, side, t) => { const s = last(r.score, t) || r.score[0]; return (r.push === undefined ? s[2 + side] : side === r.push ? Math.round(s[1]) : "") + (r.push === undefined || side === r.push ? "%" : ""); };
+  const wins = (r) => { if (r.push !== undefined) return null; const s = r.score[r.score.length - 1]; return s[2] === s[3] ? s[1] : s[2] > s[3] ? 0 : 1; };
   function rounds() {
     const keep = M().rounds.map((r, n) => n).filter((n) => {
       const r = M().rounds[n];
@@ -331,9 +378,9 @@
     });
     $("fm-h").textContent = keep.length ? "Watch a round" : "";
     $("fm-list").innerHTML = !keep.length ? P.empty("◎", "No rounds here", "Pick another hero, comp or team.") : '<ol class="fm-list">' + keep.map((n) => {
-      const r = M().rounds[n], end = r.score[r.score.length - 1], won = wins(r);
-      const side = (s) => '<span class="fm-team' + (won === s ? " is-win" : "") + '"><i class="fm-mark">' + mark(r, s, 24) + "</i><span>" + esc(nameOf(r, s)) + "</span><em>" + end[2 + s] + "%</em></span>";
-      return '<li><button type="button" class="fm-fight" data-r="' + n + '" aria-pressed="' + (n === state.round) + '">' + side(0) + side(1) +
+      const r = M().rounds[n], won = wins(r);
+      const side = (s) => '<span class="fm-team' + (won === s ? " is-win" : "") + '"><i class="fm-mark">' + mark(r, s, 24) + "</i><span>" + esc(nameOf(r, s)) + "</span><em>" + scoreOf(r, s, r.d) + "</em></span>";
+      return '<li><button type="button" class="fm-fight" data-r="' + n + '" aria-pressed="' + (n === state.round) + '">' + side(r.push || 0) + side(1 - (r.push || 0)) +
         '<span class="fm-strip" aria-hidden="true">' + strip(r) + mine(n).map((f) => '<b style="left:' + (f.t / r.d * 100).toFixed(2) + '%"></b>').join("") + "</span><small>" + plural(mine(n).length, "fight") + "</small></button></li>";
     }).join("") + "</ol>";
   }
@@ -369,11 +416,17 @@
   function onTime(sec) {
     const r = M().rounds[state.round];
     if (!r) return;
-    const t = clock = Math.max(0, Math.min(r.d, sec - r.t)), s = last(r.score, t) || r.score[0];
+    const t = clock = Math.max(0, Math.min(r.d, sec - r.t)), p = plan();
     const near = r.at.filter((a) => Math.abs(a[3] - t) <= .6).pop();
     const f = mine(state.round).find((x) => t >= x.t - 1 && t <= x.t + x.d + 2);
-    $("fm-pct0").textContent = s[2] + "%"; $("fm-pct1").textContent = s[3] + "%";
-    $("fm-say").textContent = f ? stageName(f.s) : s[1] === null ? "Open point" : "";
+    [0, 1].forEach((i) => { $("fm-pct" + i).textContent = scoreOf(r, i, t); });
+    $("fm-say").textContent = f ? stageName(f.s) : holder(r, t) === null ? "Open point" : "";
+    if (p.route) {
+      const q = onRoad(p, pushed(r, t)), n = onRoad(p, pushed(r, t) + 1), b = onRoad(p, pushed(r, t) - 1), was = view;
+      $("fm-load").setAttribute("transform", "translate(" + q[0].toFixed(1) + " " + q[1].toFixed(1) + ") rotate(" + (Math.atan2(n[1] - b[1], n[0] - b[0]) * 180 / Math.PI).toFixed(0) + ")");
+      const box = aim(t);
+      if (view !== was) document.querySelector(".fm-svg").setAttribute("viewBox", box);
+    }
     if (document.activeElement !== $("fm-scrub") || !$("fm-scrub").matches(":active")) $("fm-scrub").value = t;
     $("fm-head").style.left = (t / r.d * 100).toFixed(2) + "%";
     document.querySelectorAll(".fm-pl").forEach((el) => {
@@ -411,7 +464,7 @@
   function open(n, t) {
     const r = M().rounds[n], was = state.round;
     state.round = r ? n : -1;
-    saw = "";
+    saw = ""; view = null;
     deck(); draw(); url();
     document.querySelectorAll(".fm-fight").forEach((el) => el.setAttribute("aria-pressed", String(+el.dataset.r === n)));
     if (!r) {
@@ -441,7 +494,11 @@
     if (k === "point") {
       const was = state.map;
       [state.map, state.point] = v.split("/");
-      if (state.map !== was) state.stage = "all";
+      if (state.map !== was) {
+        state.stage = "all"; state.side = "";
+        if (state.hero && !positions().some((a) => a.hero === state.hero)) state.hero = "";
+        if (state.comp && !positions().some((a) => a.comp === state.comp)) state.comp = "";
+      }
     } else if (k === "hero" || k === "role" || k === "comp") {
       const on = state[k] === v;                       // a second press lets go
       state.hero = state.role = state.comp = "";
