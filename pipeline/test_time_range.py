@@ -5,12 +5,12 @@ test_time_range.py — the site-wide time range (assets/js/app/timerange.js).
 The time window is the most-used control on the site, so its rules are
 held here:
 
-  * Auto is the default (owner, 2026-12-24): the shortest window with 60+
+  * the default ("auto", with no button of its own: owner, 2026-12-25) is the shortest window with 60+
     maps in view, else the one with the most. Windows count back from today,
     which the tests pin with OWCS_TODAY;
   * no window without maps is offered: 24 hours, 7 days and 30 days are the
     buttons when they have maps, longer windows fill in when they do not,
-    and an empty choice shows Auto's pick and says so;
+    and an empty choice shows the default and says so;
   * presets resolve to the dates they say, and a relative window carries
     the window of equal length before it, for the rising / falling arrows;
     every offered window opens as itself from a link, anything else opens
@@ -59,7 +59,7 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     const url = new URL("http://x/page.html" + (query || ""));
     const ctx = { console, URL, Date, JSON, Math, Number, String, Object, Array, Map, Set, RegExp };
     ctx.window = ctx;
-    ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+    ctx.sessionStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
     ctx.document = { querySelectorAll: () => [], addEventListener: () => {}, getElementById: () => null };
     ctx.OWCS = { esc: (s) => String(s), fmtDate: (d) => d,
       qs: (k) => url.searchParams.get(k),
@@ -153,6 +153,7 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
       return { region, r: Object.assign(pick(r), { use: r.use, old: r.old, first: r.first, label: r.label }),
         counts: DAYS.map((n) => [String(n), last(n)]), maps: TR.mapsIn(r.from, r.to, region), res: b.res,
         offered: (b.html.match(/<button type="button"[^>]* data-t="(\d+)"/g) || []).map((x) => x.match(/data-t="(\d+)"/)[1]),
+        pressed: (b.html.match(/data-t="\d+" aria-pressed="true"/g) || []).map((x) => x.match(/\d+/)[0]),
         quick: TR.quickFor(region).quick };
     }) };
   }, day));
@@ -207,7 +208,10 @@ class TimeRange(unittest.TestCase):
         for day, _, row in self.autos():
             counts, why = dict(row["counts"]), (day, row["region"], row["counts"], row["offered"])
             self.assertEqual(sorted(row["offered"], key=int), [t for t, n in row["counts"] if n], why)
-            self.assertLessEqual(len(row["quick"]), 3, why)
+            self.assertLessEqual(len(row["quick"]), 4, why)
+            self.assertEqual(row["pressed"], [] if row["r"]["old"] else [row["r"]["use"]], why)
+            if not row["r"]["old"]:
+                self.assertIn(row["r"]["use"], row["quick"], why)
             for t in ("7", "30"):
                 if counts[t]:
                     self.assertIn(t, row["quick"], why)
@@ -261,12 +265,14 @@ class TimeRange(unittest.TestCase):
         self.assertNotIn("season", html.lower())
         self.assertNotIn("stage", html.lower())
 
-    def test_auto_then_three_buttons_and_custom_holds_the_rest(self):
+    def test_no_auto_button_and_custom_holds_the_rest(self):
         html = self.o["control"]
         quick = re.findall(r'<button type="button" data-t="([^"]+)"', html)
-        self.assertEqual(quick[0], "auto")
+        # no Auto button (owner, 2026-12-25): the default presses its own
+        self.assertNotIn("Auto", html)
+        self.assertNotIn('data-t="auto"', html)
         self.assertLessEqual(len(quick), 4)
-        self.assertRegex(html, r'data-t="auto" aria-pressed="true">Auto · \d+ (hours|days)<')
+        self.assertEqual(len(re.findall(r'<button type="button" data-t="\d+" aria-pressed="true"', html)), 1)
         self.assertRegex(html, r'<button type="button" data-t-more[^>]*>Custom')
         sugg = re.search(r'<div class="trange__sugg">(.*?)</div>', html, re.S).group(1)
         more = re.findall(r'data-t="([^"]+)"', sugg)

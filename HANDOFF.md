@@ -9,6 +9,13 @@
   is a `?` key prompt. docs/DESIGN.md, "The header".
 - The header is opaque: page text used to show faintly behind the nav.
 
+## UPDATE (2026-12-25): no Auto button
+
+- Owner: "remove the auto button. why, lame no need". The button and the word
+  are gone. The site still opens on the shortest window with 60+ maps, now
+  shown as that window's own pressed button. A chosen window is remembered
+  for the visit only, since there is no button left to go back to the default.
+
 ## UPDATE (2026-12-25): records with and without swaps, likely win ranges
 
 - Both come from PR #129, brought up to date with the new time range.

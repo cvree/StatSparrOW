@@ -256,8 +256,9 @@ scenario("home: the time range changes the numbers and survives a reload", async
 scenario("home: Custom suggests windows, so dates are rarely needed", async (t) => {
   await t.go("index.html");
   const labels = await t.page.locator(".trange__seg button").first().locator("xpath=..").locator("button").allInnerTexts();
-  check(/^Auto · \d+ (hours|days)$/.test(labels[0]), "the bar opens on Auto and names its pick: " + labels.join(" · "));
-  check(/Custom/.test(labels[labels.length - 1]) && labels.length <= 5, "then up to three windows and Custom: " + labels.join(" · "));
+  check(!labels.some((x) => /auto/i.test(x)), "there is no Auto button: " + labels.join(" · "));
+  eq(await t.page.locator('.trange__seg button[data-t][aria-pressed="true"]').count(), 1, "the window it opens on is pressed");
+  check(/Custom/.test(labels[labels.length - 1]) && labels.length <= 5, "up to four windows and Custom: " + labels.join(" · "));
   const more = t.page.locator("[data-t-more]").first();
   await more.click();
   eq(await more.getAttribute("aria-expanded"), "true", "Custom opens its menu");
@@ -284,7 +285,7 @@ scenario("home: in a break the time range widens by itself and says so", { clock
   await t.go("index.html");
   const bar = t.page.locator("#hm-range");
   const labels = await bar.locator(".trange__seg button[data-t]").allInnerTexts();
-  check(/^Auto · (30|60|90) days$/.test(labels[0]), "Auto widens past the break: " + labels.join(" · "));
+  check(/^(30|60|90) days$/.test(await bar.locator('.trange__seg button[aria-pressed="true"]').innerText()), "it opens past the break: " + labels.join(" · "));
   check(!labels.some((x) => /hours|^7 days|^14 days/.test(x)), "windows with no maps are not offered: " + labels.join(" · "));
   check(/Last match 18 days ago/.test(await bar.innerText()), "the bar says how old the last match is");
   check(await t.page.locator("#hm-stier article, #hm-stier a").first().isVisible(), "the S tier is drawn");
