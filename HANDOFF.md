@@ -1,6 +1,15 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-25, latest): no Auto button
+## UPDATE (2026-12-25, latest): new header, Help and footer type
+
+- Owner: the top bar, Help button, "+ Broadcast VODs" and the disclaimer
+  looked like AI slop. They now share a slanted Saira Condensed italic
+  (`--f-slant`, `assets/fonts/saira-condensed-700-italic-latin.woff2`).
+  The current page is a slanted blue plate that runs into the page; Help
+  is a `?` key prompt. docs/DESIGN.md, "The header".
+- The header is opaque: page text used to show faintly behind the nav.
+
+## UPDATE (2026-12-25): no Auto button
 
 - Owner: "remove the auto button. why, lame no need". The button and the word
   are gone. The site still opens on the shortest window with 60+ maps, now
