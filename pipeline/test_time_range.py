@@ -5,11 +5,12 @@ test_time_range.py — the site-wide time range (assets/js/app/timerange.js).
 The time window is the most-used control on the site, so its rules are
 held here:
 
-  * four buttons: 24 hours, 7 days, 30 days and Custom; Custom suggests
-    the current patch, 48 and 72 hours and 14, 60 and 90 days, then dates
-    (owner, 2026-12-05). The default is the last 7 days, counted back from
-    the newest map — and, with a region chosen, from that region's own
-    newest map;
+  * Auto is the default (owner, 2026-12-24): the shortest window with 60+
+    maps in view, else the one with the most. Windows count back from today,
+    which the tests pin with OWCS_TODAY;
+  * no window without maps is offered: 24 hours, 7 days and 30 days are the
+    buttons when they have maps, longer windows fill in when they do not,
+    and an empty choice shows Auto's pick and says so;
   * presets resolve to the dates they say, and a relative window carries
     the window of equal length before it, for the rising / falling arrows;
     every offered window opens as itself from a link, anything else opens
@@ -51,7 +52,8 @@ const [modPath, exportPath, patchesPath] = process.argv.slice(1);
 let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end", () => {
   const cases = JSON.parse(buf);
   const out = {};
-  const run = (name, query, stored, fn) => {
+  /* `day`: how many days after the newest map "today" is (0 unless given). */
+  const run = (name, query, stored, fn, day) => {
     const store = {};
     if (stored) store["owcs.range.v1"] = JSON.stringify(stored);
     const url = new URL("http://x/page.html" + (query || ""));
@@ -64,6 +66,7 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
       setQs: (kv) => { Object.keys(kv).forEach((k) => { if (kv[k] == null || kv[k] === "") url.searchParams.delete(k); else url.searchParams.set(k, kv[k]); }); } };
     vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(exportPath, "utf8"), ctx);
+    ctx.OWCS_TODAY = new Date(Date.parse(ctx.OWCS_SHEET_TIERS.dates.max) + (day || 0) * 864e5).toISOString().slice(0, 10);
     if (!/^noPatch/.test(name)) vm.runInContext(fs.readFileSync(patchesPath, "utf8"), ctx);
     vm.runInContext(fs.readFileSync(modPath, "utf8"), ctx);
     out[name] = fn(ctx.OWCS.timeRange, ctx, url, store);
@@ -110,7 +113,7 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     TR.set({ t: "30" });
     return { search: url.search, stored: store["owcs.range.v1"] };
   });
-  run("setDefaultClearsUrl", "?t=30", null, (TR, ctx, url) => { TR.set({ t: "7" }); return url.search; });
+  run("setDefaultClearsUrl", "?t=30", null, (TR, ctx, url) => { TR.set({ t: "auto" }); return url.search; });
   run("buildOpts", "", null, (TR) => TR.buildOpts());
   run("widen", "", null, (TR) => (TR.widenHtml().match(/data-t-widen="([^"]+)"/g) || []).map((m) => m.split('"')[1]));
   run("patch", "?t=patch", null, (TR, ctx) => {
@@ -128,6 +131,35 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     TR.mount(el, {});
     return { t: TR.get().t, vs: TR.prevPhrase(), offered: /value="patch"|data-t="patch"/.test(el.innerHTML) };
   });
+  /* Auto against an independent count of the export, on match days, in
+     a short and a long break, and past 90 days. */
+  const DAYS = [1, 2, 3, 7, 14, 30, 60, 90];
+  const bar = (TR, region) => {
+    const res = { innerHTML: "" };
+    const el = { dataset: {}, classList: { add: () => {} }, setAttribute: () => {}, addEventListener: () => {},
+      querySelector: (q) => (q === "[data-tr-res]" ? res : null), innerHTML: "" };
+    TR.mount(el, { region: region });
+    return { html: el.innerHTML, res: res.innerHTML };
+  };
+  [0, 1, 4, 10, 18, 57, 120].forEach((day) => run("auto" + day, "", null, (TR, ctx) => {
+    const T = ctx.OWCS_SHEET_TIERS;
+    return { today: ctx.OWCS_TODAY, rows: [null, "na", "emea", "korea", "japan", "china", "pacific"].map((region) => {
+      const HOME = ["na", "emea", "korea", "japan", "china", "pacific"];
+      /* a map is a region's when either team is from there, wherever it was played */
+      const home = (m, t) => ((T.teams || {})[t] || [])[1] || (HOME.indexOf(m.r) >= 0 ? m.r : null);
+      const dates = T.maps.map((mp) => T.matches[mp.m]).filter((m) => m.d && (!region || home(m, m.a) === region || home(m, m.b) === region)).map((m) => m.d);
+      const last = (n) => dates.filter((d) => d >= TR.addDays(ctx.OWCS_TODAY, -n)).length;
+      const r = TR.resolve({ region }), b = bar(TR, region);
+      return { region, r: Object.assign(pick(r), { use: r.use, old: r.old, first: r.first, label: r.label }),
+        counts: DAYS.map((n) => [String(n), last(n)]), maps: TR.mapsIn(r.from, r.to, region), res: b.res,
+        offered: (b.html.match(/<button type="button"[^>]* data-t="(\d+)"/g) || []).map((x) => x.match(/data-t="(\d+)"/)[1]),
+        quick: TR.quickFor(region).quick };
+    }) };
+  }, day));
+  run("empty", "?t=7", null, (TR) => { const r = TR.resolve(), b = bar(TR);
+    return { t: TR.get().t, r: Object.assign(pick(r), { use: r.use, empty: r.empty }), phrase: TR.phrase(), html: b.html, res: b.res }; }, 18);
+  run("emptyStored", "", { t: "1" }, (TR) => TR.resolve().empty, 18);
+  run("clockBehind", "", null, (TR) => pick(TR.resolve()), -300);
   run("listeners", "", null, (TR) => { let seen = null; TR.onChange((r) => { seen = r.key; }); TR.set({ t: "30" }); return seen; });
   console.log(JSON.stringify(out));
 });
@@ -149,15 +181,60 @@ class TimeRange(unittest.TestCase):
             raise AssertionError(out.stderr)
         cls.o = json.loads(out.stdout)
 
-    def test_default_is_the_last_7_days(self):
-        d = self.o["default"]
-        self.assertEqual(d["def"], "7")
-        self.assertEqual(d["r"]["key"], "7")
-        self.assertEqual(d["r"]["to"], d["max"])
-        self.assertEqual(d["r"]["from"], add_days(d["max"], -6))
-        self.assertEqual(d["r"]["prev"], {"from": add_days(d["max"], -13), "to": add_days(d["max"], -7), "days": 7})
+    def autos(self):
+        for day in (0, 1, 4, 10, 18, 57, 120):
+            o = self.o["auto%d" % day]
+            for row in o["rows"]:
+                yield day, o["today"], row
 
-    def test_a_region_counts_back_from_its_own_newest_map(self):
+    def test_auto_is_the_shortest_window_with_60_maps_else_the_fullest(self):
+        self.assertEqual(self.o["default"]["def"], "auto")
+        for day, today, row in self.autos():
+            r, counts, why = row["r"], dict(row["counts"]), (day, row["region"], row["counts"], row["r"])
+            self.assertEqual(r["key"], "auto", why)
+            if not counts["90"]:
+                self.assertTrue(r["old"], why)
+                self.assertNotIn("Last", r["label"], why)
+                self.assertGreater(row["maps"], 0, why)
+                continue
+            full = [t for t, n in row["counts"] if n >= 60]
+            want = full[0] if full else next(t for t, n in row["counts"] if n == counts["90"])
+            self.assertEqual(r["use"], want, why)
+            self.assertEqual(row["maps"], counts[want], why)
+            self.assertEqual(r["from"], add_days(today, -int(want)), why)
+
+    def test_a_window_with_no_maps_is_never_offered(self):
+        for day, _, row in self.autos():
+            counts, why = dict(row["counts"]), (day, row["region"], row["counts"], row["offered"])
+            self.assertEqual(sorted(row["offered"], key=int), [t for t, n in row["counts"] if n], why)
+            self.assertLessEqual(len(row["quick"]), 3, why)
+            for t in ("7", "30"):
+                if counts[t]:
+                    self.assertIn(t, row["quick"], why)
+
+    def test_the_bar_gives_the_match_days_and_the_age_of_the_last_one(self):
+        for day, _, row in self.autos():
+            self.assertIn(row["r"]["to"], row["res"])
+            self.assertIn(row["r"]["first"], row["res"])
+            if row["region"] is None:
+                if day > 2:
+                    self.assertIn("Last match %d days ago" % day, row["res"])
+                else:
+                    self.assertNotIn("ago", row["res"])
+
+    def test_an_empty_choice_shows_autos_pick_and_says_so(self):
+        e, auto = self.o["empty"], self.o["auto18"]["rows"][0]["r"]
+        self.assertEqual((e["t"], e["r"]["empty"], e["r"]["use"]), ("7", "7", auto["use"]))
+        self.assertEqual((e["r"]["from"], e["r"]["to"]), (auto["from"], auto["to"]))
+        self.assertIn("No matches in the last 7 days", e["res"])
+        self.assertEqual(e["phrase"], "the last %s days" % auto["use"])
+        self.assertIn('data-t="%s" aria-pressed="true"' % auto["use"], e["html"])
+        self.assertEqual(self.o["emptyStored"], "1")
+
+    def test_a_slow_clock_still_reaches_the_newest_map(self):
+        self.assertEqual(self.o["clockBehind"]["to"], self.o["default"]["max"])
+
+    def test_a_region_ends_on_its_own_newest_map(self):
         for row in self.o["region"]:
             self.assertEqual(row["to"], row["latest"], row["r"])
 
@@ -165,38 +242,40 @@ class TimeRange(unittest.TestCase):
         max_ = self.o["default"]["max"]
         self.assertEqual(len(self.o["presets"]), 2)
         for r, n in zip(self.o["presets"], (7, 30)):
-            self.assertEqual((r["key"], r["to"], r["from"], r["days"]), (str(n), max_, add_days(max_, -(n - 1)), n))
-            self.assertEqual(r["prev"], {"from": add_days(max_, -(2 * n - 1)), "to": add_days(max_, -n), "days": n})
+            self.assertEqual((r["key"], r["to"], r["from"], r["days"]), (str(n), max_, add_days(max_, -n), n))
+            self.assertEqual(r["prev"], {"from": add_days(max_, -2 * n), "to": add_days(max_, -n - 1), "days": n})
 
     def test_offered_windows_open_from_a_link_and_others_open_the_default(self):
         self.assertEqual(self.o["url1"], "1")
         self.assertEqual(self.o["url14"], "14")
         self.assertEqual(self.o["url90"], "90")
-        # A window the control never offers opens the last 7 days instead
+        # A window the control never offers opens Auto instead
         # of breaking.
         for k in ("unknownUrl5", "unknownUrlYear"):
-            self.assertEqual(self.o[k], "7", k)
+            self.assertEqual(self.o[k], "auto", k)
 
     def test_no_season_or_stage_range(self):
-        self.assertEqual(self.o["noSeason"], "7")
-        self.assertEqual(self.o["noStage"], "7")
+        self.assertEqual(self.o["noSeason"], "auto")
+        self.assertEqual(self.o["noStage"], "auto")
         html = self.o["control"]
         self.assertNotIn("season", html.lower())
         self.assertNotIn("stage", html.lower())
 
-    def test_four_buttons_and_custom_suggests_the_rest(self):
+    def test_auto_then_three_buttons_and_custom_holds_the_rest(self):
         html = self.o["control"]
         quick = re.findall(r'<button type="button" data-t="([^"]+)"', html)
-        self.assertEqual(quick, ["1", "7", "30"])
+        self.assertEqual(quick[0], "auto")
+        self.assertLessEqual(len(quick), 4)
+        self.assertRegex(html, r'data-t="auto" aria-pressed="true">Auto · \d+ (hours|days)<')
         self.assertRegex(html, r'<button type="button" data-t-more[^>]*>Custom')
         sugg = re.search(r'<div class="trange__sugg">(.*?)</div>', html, re.S).group(1)
-        self.assertEqual(re.findall(r'data-t="([^"]+)"', sugg), ["patch", "2", "3", "14", "60", "90"])
+        more = re.findall(r'data-t="([^"]+)"', sugg)
+        self.assertEqual(more[0], "patch")
         self.assertIn('class="trange__pick"', html)
-        # On a phone it is one menu: the three quick windows, then the
+        # On a phone it is one menu: the same buttons, then the
         # suggestions and "Pick dates…" under More.
         menu = re.search(r'<select class="input" data-t-select>.*?</select>', html, re.S).group(0)
-        self.assertEqual(re.findall(r'<option value="([^"]+)"', menu),
-                         ["1", "7", "30", "patch", "2", "3", "14", "60", "90", "custom"])
+        self.assertEqual(re.findall(r'<option value="([^"]+)"', menu), quick + more + ["custom"])
         self.assertIn('<optgroup label="More">', menu)
 
     def test_a_page_can_put_a_region_menu_in_the_bar(self):
@@ -213,17 +292,17 @@ class TimeRange(unittest.TestCase):
     def test_url_then_memory_then_default(self):
         self.assertEqual(self.o["urlBeatsStore"], "7")
         self.assertEqual(self.o["storeBeatsDefault"], "30")
-        self.assertEqual(self.o["badUrl"], "7")
-        self.assertEqual(self.o["badCustom"], "7")
+        self.assertEqual(self.o["badUrl"], "auto")
+        self.assertEqual(self.o["badCustom"], "auto")
 
     def test_older_links_still_open_their_window(self):
         self.assertEqual(self.o["legacyRange"], "30")
         # season and stage links no longer have a window of their own
-        self.assertEqual(self.o["legacySeason"], "7")
-        self.assertEqual(self.o["legacyStage"], "7")
+        self.assertEqual(self.o["legacySeason"], "auto")
+        self.assertEqual(self.o["legacyStage"], "auto")
         a = self.o["legacyAsof"]
         self.assertEqual((a["key"], a["from"], a["to"]), ("custom", "2026-06-01", "2026-06-30"))
-        self.assertEqual(self.o["legacyHome"], "7")
+        self.assertEqual(self.o["legacyHome"], "auto")
         self.assertEqual(self.o["legacyComps"], "30")
 
     def test_a_change_is_written_to_the_url_and_remembered(self):
@@ -236,8 +315,9 @@ class TimeRange(unittest.TestCase):
     def test_options_and_widening(self):
         b = self.o["buildOpts"]
         self.assertEqual(b["asOf"], self.o["default"]["max"])
-        self.assertEqual(b["from"], add_days(self.o["default"]["max"], -6))
-        self.assertEqual(self.o["widen"], ["30", "patch"])
+        self.assertEqual(b["from"], self.o["default"]["r"]["from"])
+        # wider windows only, and only ones that hold more maps
+        self.assertTrue(set(self.o["widen"]) <= {"30", "90", "patch"}, self.o["widen"])
 
 
     def test_since_patch_day(self):
@@ -262,7 +342,7 @@ class TimeRange(unittest.TestCase):
 
     def test_no_patch_on_record_means_no_patch_option(self):
         o = self.o["noPatchFile"]
-        self.assertEqual(o["t"], "7")
+        self.assertEqual(o["t"], "auto")
         self.assertEqual(o["vs"], "the previous window")
         self.assertFalse(o["offered"])
 

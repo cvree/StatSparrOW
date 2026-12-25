@@ -256,13 +256,13 @@ scenario("home: the time range changes the numbers and survives a reload", async
 scenario("home: Custom suggests windows, so dates are rarely needed", async (t) => {
   await t.go("index.html");
   const labels = await t.page.locator(".trange__seg button").first().locator("xpath=..").locator("button").allInnerTexts();
-  check(/24 hours/.test(labels[0]) && /7 days/.test(labels[1]) && /30 days/.test(labels[2]) && /Custom/.test(labels[3]),
-    "the bar reads 24 hours · 7 days · 30 days · Custom: " + labels.join(" · "));
+  check(/^Auto · \d+ (hours|days)$/.test(labels[0]), "the bar opens on Auto and names its pick: " + labels.join(" · "));
+  check(/Custom/.test(labels[labels.length - 1]) && labels.length <= 5, "then up to three windows and Custom: " + labels.join(" · "));
   const more = t.page.locator("[data-t-more]").first();
   await more.click();
   eq(await more.getAttribute("aria-expanded"), "true", "Custom opens its menu");
   const chips = await t.page.locator(".trange__pop .trange__chip").allInnerTexts();
-  for (const want of ["48 hours", "72 hours", "90 days"]) check(chips.includes(want), "it suggests " + want + ": " + chips.join(", "));
+  check(chips.includes("90 days"), "it suggests 90 days: " + chips.join(", "));
   check(await t.page.locator(".trange__pop input[type=date]").count() === 2, "and still offers dates");
   await t.page.locator('.trange__pop [data-t="90"]').first().click();
   await t.page.waitForTimeout(300);
@@ -273,6 +273,25 @@ scenario("home: Custom suggests windows, so dates are rarely needed", async (t) 
   await more.click();
   await t.page.keyboard.press("Escape");
   eq(await more.getAttribute("aria-expanded"), "false", "Escape closes the menu");
+});
+
+/* Owner, 2026-12-24: "no matches 24 hours, 48, 72, scale that stuff". The
+   clock sits 18 days after the newest map. */
+const NEWEST = (/"dates":\s*\{[^]*?"max":\s*"(\d{4}-\d\d-\d\d)"/.exec(
+  fs.readFileSync(path.join(ROOT, "assets/data/sheet_tiers.v1.js"), "utf8")) || [])[1];
+const IN_A_BREAK = new Date(Date.parse(NEWEST + "T12:00:00Z") + 18 * 864e5).toISOString();
+scenario("home: in a break the time range widens by itself and says so", { clock: IN_A_BREAK }, async (t) => {
+  await t.go("index.html");
+  const bar = t.page.locator("#hm-range");
+  const labels = await bar.locator(".trange__seg button[data-t]").allInnerTexts();
+  check(/^Auto · (30|60|90) days$/.test(labels[0]), "Auto widens past the break: " + labels.join(" · "));
+  check(!labels.some((x) => /hours|^7 days|^14 days/.test(x)), "windows with no maps are not offered: " + labels.join(" · "));
+  check(/Last match 18 days ago/.test(await bar.innerText()), "the bar says how old the last match is");
+  check(await t.page.locator("#hm-stier article, #hm-stier a").first().isVisible(), "the S tier is drawn");
+  await t.shot("break");
+  await t.go("index.html?t=7");
+  check(/No matches in the last 7 days/.test(await bar.innerText()), "an empty link says so");
+  check(await t.page.locator("#hm-stier article, #hm-stier a").first().isVisible(), "and still shows heroes");
 });
 
 scenario("home: map search narrows the list and an unknown map gets an empty state", async (t) => {
