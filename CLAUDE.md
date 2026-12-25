@@ -55,6 +55,14 @@ guards them (docs/BRAND.md). The owner renamed the repository to
 https://cvree.github.io/StatSparrOW/. Do not rename data identifiers or
 the Windows app's install names (OWCSCompTracker.exe and so on).
 
+## Header, Help and footer type
+
+Owner, 2026-12-25: the old top bar, Help button, "+ Broadcast VODs" line
+and disclaimer read as AI slop. They now use the slanted Saira Condensed
+italic (`--f-slant`); the current page is a full-height slanted blue plate
+and Help is a `?` key prompt (docs/DESIGN.md, "The header"). Do not go
+back to rounded pills, outlined buttons or mono caps there.
+
 ## Motion switch and depth gradient
 
 Help → Settings → Motion graphics (owner, 2026-12-06) is OFF by default
