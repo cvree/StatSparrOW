@@ -7181,3 +7181,15 @@ html.admin-locked main { display: none !important; }
   .fm-now__b { width: 100%; flex-wrap: wrap; }
   .fm-now__b .btn { flex: 1 1 auto; }
 }
+
+/* Likely win range (tierUI.range, owner's ask 2026-12-24): a 0-100%
+   track, the 95% range filled, a tick at 50%. Green when the whole
+   range is above 50%, red below, plain when it straddles 50%. Static:
+   nothing here moves, so html.still needs no rule. */
+.wr { position: relative; display: inline-block; width: 40px; height: 6px; margin-left: 6px; vertical-align: middle;
+  border-radius: var(--r-pill); background: var(--line); }
+.wr::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--tx-3); }
+.wr__in { position: absolute; top: 0; bottom: 0; border-radius: var(--r-pill); background: var(--tx-2); }
+.wr[data-side="up"] .wr__in { background: var(--emerald); }
+.wr[data-side="down"] .wr__in { background: var(--red); opacity: .7; }
+.cb-stat .wr { width: 32px; margin-left: 4px; }

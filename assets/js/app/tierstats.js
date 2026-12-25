@@ -198,6 +198,21 @@
   /* ------------------------------------------------------ aggregation */
   const compKey = (heroes) => heroes.slice().sort().join("+");
 
+  /* Wilson 95% interval for w wins in n decided maps: the range the true
+     win rate likely sits in. Fractional (order-weighted) counts are fine.
+     6 of 8 -> 41%-93%; 60 of 100 -> 50%-69%. */
+  function wilson(w, n, z) {
+    if (!(n > 0)) return null;
+    z = z || 1.96;
+    const p = Math.min(1, Math.max(0, w / n)), z2 = z * z;
+    const mid = p + z2 / (2 * n), half = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)), den = 1 + z2 / n;
+    return { lo: Math.max(0, (mid - half) / den), hi: Math.min(1, (mid + half) / den) };
+  }
+
+  /* Heroes a side is listed with beyond the five it opened with: 0 when
+     the line-up held the whole map. */
+  const swapLoad = (sd) => Math.max(0, ((sd && sd.h) || []).length - 5);
+
   function newAcc(id) {
     return { id: id, picks: 0, apps: 0, n: 0, w: 0, val: 0, imp: 0, best: null, worst: null,
       teams: new Map(), wins: 0, losses: 0, last: null };
@@ -297,6 +312,13 @@
             acc.teams.set(team, (acc.teams.get(team) || 0) + 1);
             acc.regions.set(m.r || "?", (acc.regions.get(m.r || "?") || 0) + 1);
             if (!acc.last || m.d > acc.last) acc.last = m.d;
+            /* held: the five listed are all the side was listed with */
+            if (!acc.held) acc.held = { n: 0, w: 0, l: 0 };
+            if (swapLoad(sd) === 0) {
+              acc.held.n += 1;
+              if (res === 1) acc.held.w += 1; else if (res === 0) acc.held.l += 1;
+            }
+            acc.swapSum = (acc.swapSum || 0) + swapLoad(sd);
             /* heroes the line-up swapped to (listed 2nd/3rd), weighted */
             sd.h.forEach((pair) => {
               if (sd.c.indexOf(pair[0]) < 0) acc.swaps.set(pair[0], (acc.swaps.get(pair[0]) || 0) + pair[1]);
@@ -326,6 +348,7 @@
       pickShare: B.teamMaps ? acc.picks / B.teamMaps : 0,
       decided: acc.n,
       rawWin: acc.n ? acc.w / acc.n : null,
+      winRange: wilson(acc.w, acc.n),
       value: acc.val,
       adjWin: 0.5 + acc.val / ((acc.imp || 0) + shrink),
       importance: acc.imp,
@@ -335,6 +358,8 @@
       wins: acc.wins, losses: acc.losses, last: acc.last,
       swaps: acc.swaps ? Array.from(acc.swaps.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4) : [],
       regions: acc.regions ? Array.from(acc.regions.entries()).sort((a, b) => b[1] - a[1]) : [],
+      held: acc.held || null,
+      avgSwaps: acc.held && acc.apps ? (acc.swapSum || 0) / acc.apps : null,
     };
   }
 
@@ -557,6 +582,7 @@
     addDays: addDays, ordered: ordered, sweep: sweep, inRegion: inRegion, sideIn: sideIn, homeOf: homeOf, inScope: inScope, aggregate: aggregate,
     heroTiers: heroTiers, compTiers: compTiers, grade: grade, standing: standing, byStanding: byStanding, compute: compute,
     banRows: banRows, banProfile: banProfile, highlights: highlights, recent: recent,
+    wilson: wilson, swapLoad: swapLoad,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) { root.OWCS = root.OWCS || {}; root.OWCS.tierStats = api; }

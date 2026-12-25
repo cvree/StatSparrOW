@@ -37,6 +37,19 @@
       return m.r === "international" || !m.r ? stage : (REGION_SHORT[m.r] || m.r) + " " + stage;
     },
   };
+  /* A win rate's likely range (tierStats.wilson) as a small 0-100% bar
+     with a tick at 50%: green when the whole range sits above 50%, red
+     when below, plain when it straddles 50% (too close to call). The
+     numbers are in the title and the label, nothing else is written. */
+  U.range = (rng, n) => {
+    if (!rng) return "";
+    const lo = Math.round(rng.lo * 100), hi = Math.round(rng.hi * 100);
+    const side = rng.lo > 0.5 ? "up" : rng.hi < 0.5 ? "down" : "";
+    const say = "Likely " + lo + "–" + hi + "%" + (n != null ? ", " + Math.round(n) + " map" + (Math.round(n) === 1 ? "" : "s") : "");
+    return '<span class="wr"' + (side ? ' data-side="' + side + '"' : "") + ' role="img" aria-label="' + esc(say) + '" title="' + esc(say) + '">' +
+      '<span class="wr__in" style="left:' + lo + "%;width:" + Math.max(2, hi - lo) + '%"></span></span>';
+  };
+
   U.matchLabel = (m) => (m ? U.stageLabel(m) + (m.f ? " · " + m.f : "") : "");
 
   /* A hover / focus card. `trigger` is HTML; `body` is the card's HTML. */
@@ -67,6 +80,8 @@
       '<strong class="tip__title">' + esc(names) + "</strong>" +
       '<span class="tip__line">Started <b>' + row.apps + "</b> map" + (row.apps === 1 ? "" : "s") +
       (rec ? ", went <b>" + rec + "</b>" : "") + (row.adjWin != null ? " (" + U.pct(row.adjWin, 1) + " adj. win)" : "") + "</span>" +
+      (row.held && row.apps ? '<span class="tip__line">Held the whole map on <b>' + row.held.n + "</b>" +
+        (row.held.w + row.held.l ? ", went <b>" + row.held.w + "–" + row.held.l + "</b>" : "") + "</span>" : "") +
       (row.swaps && row.swaps.length ? '<span class="tip__line">Players swapped to ' + U.faces(row.swaps.map((s) => s[0]), 22) + "</span>" : "") +
       (row.teams && row.teams.length ? '<span class="tip__line">Run most by ' + row.teams.slice(0, 3)
         .map((t) => esc(U.teamName(t[0])) + " (" + Math.round(t[1]) + ")").join(", ") + "</span>" : "") +
