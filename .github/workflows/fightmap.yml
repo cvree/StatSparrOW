@@ -2,28 +2,28 @@
 # Fight maps: where OWCS teams fight, read off the broadcast.
 # ---------------------------------------------------------------------
 # Runs pipeline/fightmap/ on a free runner for the map windows named in
-# config/fightmap.json and keeps the numbers it reads (camera positions,
-# point clouds, HUD readings) as an artifact. It writes nothing to the
-# repository: a run takes hours, and the workflows that commit data share
-# one queue. Copy what build.py needs into reports/fightmap/ by hand. No
-# footage is kept beyond the small contact sheets used to check it by eye.
+# config/fightmap.json and commits the numbers it reads (camera positions,
+# point clouds, HUD readings) to the branch. No footage is kept beyond the
+# small contact sheets used to check it by eye.
 # =====================================================================
 name: fightmap
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-y0a3t3]
+    paths: ["config/fightmap.json", ".github/workflows/fightmap.yml"]
 
 concurrency:
-  group: fightmap
+  group: fightmap-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   jobs:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     outputs:
       list: ${{ steps.list.outputs.list }}
     steps:
@@ -48,7 +48,7 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr
-          pip install --quiet -r requirements.txt pytesseract pycolmap onnxruntime
+          pip install --quiet -r requirements.txt pytesseract pycolmap onnxruntime scipy
           pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet "lightglue @ git+https://github.com/cvg/LightGlue.git"
           mkdir -p work
@@ -69,7 +69,19 @@ jobs:
           python "pipeline/fightmap/$SCRIPT.py" $ARGS --out "$OUT" 2>&1 | grep --line-buffered -vE '^[IW]2' | while IFS= read -r l; do echo "$(date -u +%T) $l"; done | tee "$OUT/run.log"
       - name: Keep the numbers
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fightmap-${{ matrix.job.id }}
-          path: reports/fightmap/${{ matrix.job.id }}
+        env:
+          OUT: reports/fightmap/${{ matrix.job.id }}
+        run: |
+          git config user.name  "owcs-fightmap[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          # Lay the results on top of whatever the branch is now. A rebase
+          # would stop on any file an earlier run also wrote.
+          cp -r "$OUT" /tmp/out
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            mkdir -p "$(dirname "$OUT")" && rm -rf "$OUT" && cp -r /tmp/out "$OUT"
+            git add -A -f "$OUT" && git commit -qm "fightmap: ${{ matrix.job.id }}" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
