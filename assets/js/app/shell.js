@@ -380,7 +380,7 @@
       ["Tier list", "tiers.html?view=tiers", "S–D hero tiers map by map, by date"],
       ["Versus", "versus.html", "Any two teams head to head: odds, maps, form, meetings"],
       ["Meta explorer", "meta.html", "Filter time-weighted VOD usage and spreadsheet history"],
-      ["Fight maps", "fights.html", "Where pro teams fight on a map, by stage of the round"],
+      ["Fight maps", "fights.html", "Where heroes and comps play on a map, and rounds to watch beside it"],
       ["Scout a team", "meta.html?tab=scout", "Last 5 or 10 maps: comfort, bans, heroes, comps"],
       ["Teams", "teams.html", "Every org, with its mark"],
       ["Series", "series.html", "Every series the community spreadsheet documents"],

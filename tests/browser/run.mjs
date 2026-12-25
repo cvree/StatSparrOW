@@ -1761,6 +1761,39 @@ scenario("security: a hostile team name is shown as text, never run", async (t) 
   check((await t.page.locator("#tt-body").innerText()).indexOf("<img src=x") >= 0, "it is printed as literal text");
 });
 
+scenario("fight maps: a hero, a comp and a round played beside its video", async (t) => {
+  /* Stands in for Twitch's player: a clock that runs, pauses and seeks. */
+  await t.page.route(/player\.twitch\.tv/, (r) => r.fulfill({ contentType: "text/javascript", body: `
+    window.Twitch = { Player: function (el, o) {
+      const m = /(\\d+)h(\\d+)m(\\d+)s/.exec(o.time), on = {};
+      let at = m[1] * 3600 + m[2] * 60 + +m[3], from = performance.now(), run = true;
+      const now = () => (run ? at + (performance.now() - from) / 1000 : at);
+      this.addEventListener = (e, f) => { on[e] = f; if (e === "ready" || e === "playing") setTimeout(f, 80); };
+      this.getCurrentTime = now;
+      this.play = () => { from = performance.now(); run = true; };
+      this.pause = () => { at = now(); run = false; };
+      this.seek = (s) => { at = s; from = performance.now(); };
+    } };
+    Object.assign(Twitch.Player, { READY: "ready", PLAY: "play", PLAYING: "playing", PAUSE: "pause", ENDED: "ended", SEEK: "seek", PLAYBACK_BLOCKED: "blocked" });` }));
+  await t.go("fights.html");
+  const p = t.page;
+  await p.locator('.fm-hero[data-v="kiriko"]').click();
+  eq(await p.locator(".fm-band").count(), 1, "the hero's distance is drawn around the point");
+  check(p.url().indexOf("hero=kiriko") > 0, "the hero is in the address");
+  await p.locator('[data-k="tab"][data-v="comps"]').click();
+  await p.locator(".fm-comp").first().click();
+  check(await p.locator(".fm-tok--spot").count() >= 3, "the comp's heroes stand on the map");
+  await p.locator(".fm-fight").first().click();
+  await p.locator(".fm-marks button").nth(1).click();
+  const clock = () => p.locator("#fm-scrub").evaluate((el) => +el.value);
+  const a = await clock();
+  await p.waitForTimeout(1800);
+  check(await clock() > a, "the map's clock follows the video");
+  eq(await p.locator(".fm-pl img[src]").count(), 10, "ten heroes are shown");
+  await p.keyboard.press("Escape");
+  check(await p.locator("#fm-replay").isHidden(), "Escape goes back to the heat map");
+});
+
 /* ================================================================ SWEEP */
 async function sweep() {
   for (const vp of VIEWPORTS) {

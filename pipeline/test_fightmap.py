@@ -70,6 +70,8 @@ def rules():
     ot = timeline(200, dead=[('a', 0, 20, 30), ('a', 1, 24, 34), ('b', 0, 170, 180), ('b', 1, 172, 182)],
                   pct=lambda t: (0, max(0, min(99, int(t - 30)))))
     check("overtime hides the disc, still the last fight", [f["stage"] for f in stages.fights(ot)], ["first", "last"])
+    whole = stages.control(rows)[0]["at"]
+    check("each second has its stage", [whole[int(t * 2)][3] for t in (5, 24, 60, 125)], ["first", "first", "held", "seventy"])
     noisy = timeline(60, pct=lambda t: (0, int(t)))
     noisy[40]["pct"][1] = 92
     noisy[50]["pct"][1] = None
@@ -78,7 +80,36 @@ def rules():
     check("a new point letter is a new round", len(stages.rounds(two)), 2)
 
 
+def payload():
+    """Two pushes: the first stalls past a checkpoint and runs into overtime,
+    where a flash hides the track; the second starts after a stop in play."""
+    rows = timeline(300, dead=[("a", 0, 40, 50), ("a", 1, 42, 52), ("b", 0, 120, 130), ("b", 1, 121, 131),
+                               ("a", 0, 185, 195), ("a", 1, 186, 196), ("b", 2, 270, 280), ("b", 3, 271, 281)])
+    for r in rows:
+        t = r["t"]
+        r.update(attack="b" if t < 200 else "a", track=0.0 if 180 < t < 184 else min(.5, t / 200) if t < 200 else (t - 220) / 200,
+                 clock=max(0.0, 180 - t) if t < 200 else 400 - t)
+    rows = [r for r in rows if not 200 <= r["t"] < 220]
+    got = stages.pushes(rows, [.34, .7])
+    check("pushes", [(f["round"], f["owner"], f["stage"], f["pct"], f["won"]) for f in got],
+          [(1, "b", "first", [None, 20], "b"), (1, "b", "leg2", [None, 50], "a"),
+           (1, "b", "over", [None, 50], "b"), (2, "a", "first", [25, None], "a")])
+
+
+def downs():
+    """A death lasts until the player is seen alive for more than a second."""
+    from fightmap.build import downs as read
+    rows = timeline(60, dead=[("a", 1, 10, 20), ("b", 3, 30, 38)])
+    rows[30]["dead"]["a"] = "....."                                # one odd frame at 15 s
+    check("dead from and to", read(rows, 0), [[10.0, 19.5, 1], [30.0, 37.5, 8]])
+
+
 rules()
+payload()
+try:
+    downs()
+except ImportError as exc:
+    print(f"skip building: {exc}")
 try:
     real_frames()
 except ImportError as exc:

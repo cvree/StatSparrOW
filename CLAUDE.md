@@ -140,13 +140,23 @@ apple-mobile-web-app-title) stays.
 ## Fight maps
 
 `fights.html` (owner, 2026-12-24: "put it up", "a somewhat hidden tab"):
-linked only from the footer and search, never the main nav. Heat of where
-pro teams fight, by stage of the round, on floor plans drawn by us in
-`layouts/fightmap/<map>.json` (never someone's map picture). Data from
-`pipeline/fightmap/build.py`; the positions come from the manual
-`fightmap` workflow. A point shows only when its positions line up with
-its plan: Nepal's Village does, Shrine and Sanctum do not yet, because
-the 3D build folds their mirrored halves together.
+linked only from the footer and search, never the main nav. Where each
+hero and comp plays, how far from the point, and whole rounds played back
+beside the VOD, on floor plans drawn by us in `layouts/fightmap/<map>.json`
+(never someone's map picture). The hero picker is the distance chart; keep
+it one control. Data from `pipeline/fightmap/build.py`:
+`reconstruct.py` places the camera, `merge.py` joins builds of one map,
+`hud.py` reads score, deaths and payload, `who.py` reads the player and
+the ten heroes; `stages.py` splits rounds, fights and stages. The slow
+steps run in the manual `fightmap` workflow.
+
+A point shows only when its positions line up with its plan: Nepal's
+Village does, Shrine and Sanctum do not yet, because the 3D build folds
+their mirrored halves together. Route 66 folded too: it has the same stone
+gate twice, so its frames are matched only with frames at a similar payload
+progress (`reconstruct.py --payload`). Before trusting a build, look at
+frame pairs it puts on one spot. Scale: ordinary heroes run 5.5 m/s and
+their eyes are 1.6 m up; both must agree.
 
 ## Other project skills
 
