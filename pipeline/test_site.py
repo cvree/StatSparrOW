@@ -84,6 +84,9 @@ PRODUCT_PAGES = {
     # Where teams fight on a map, by stage of the round
     # (pipeline/fightmap/); linked quietly, from the footer and search.
     "fights.html": "Fight maps",
+    # Workshop codes and the estimated rank a score matches
+    # (assets/data/practice_codes.v1.js, kept by hand); in the nav.
+    "practice.html": "Practice",
 }
 #: Reachable, but not part of the product shell: the calibration wizard
 #: (its own self-contained tool), the packaged desktop app's two screens,
@@ -142,8 +145,8 @@ def test_navigation() -> None:
         return
     labels = re.findall(r'label: "([^"]+)"', nav.group(1))
     # Hero (the old Tiers) sits before Teams.
-    check(f"the public nav: meta, comps, heroes, matches, teams last ({labels})",
-          labels == ["Meta", "Comps", "Heroes", "Matches", "Teams"])
+    check(f"the public nav: meta, comps, heroes, matches, teams, practice last ({labels})",
+          labels == ["Meta", "Comps", "Heroes", "Matches", "Teams", "Practice"])
     check("Draft is parked: no public page links to it yet",
           not any("draft.html" in read(f) for f in
                   ["index.html"] + ["assets/js/app/" + j for j in os.listdir(os.path.join(ROOT, "assets/js/app"))
@@ -669,6 +672,23 @@ def test_legacy_redirects() -> None:
           "setTimeout" in page and "clearTimeout" in page)
 
 
+def test_practice_codes() -> None:
+    print("practice: every code is well formed and every rank scale climbs:")
+    src = read("assets/data/practice_codes.v1.js")
+    codes = re.findall(r'\{ code: "([^"]+)"', src)
+    check(f"codes are 5 or 6 capitals and digits, none twice ({len(codes)})",
+          len(codes) > 0 and len(set(codes)) == len(codes)
+          and all(re.fullmatch(r"[A-Z0-9]{5,6}", c) for c in codes))
+    ranks = json.loads(re.search(r"ranks: (\[.*?\])", src).group(1))
+    cuts = [json.loads(c) for c in re.findall(r"cuts: (\[.*?\])", src)]
+    check("each rated code has one rising cut per rank",
+          bool(cuts) and all(len(c) == len(ranks) and c == sorted(set(c)) for c in cuts))
+    heroes = {h["id"] for h in load_public()["heroes"]}
+    named = {h for g in re.findall(r"heroes: (\[.*?\])", src) for h in json.loads(g)}
+    check(f"every hero named is in the dataset ({sorted(named - heroes) or 'all'})", named <= heroes)
+    check("the rank is called an estimate", "Estimated rank" in read("assets/js/app/page-practice.js"))
+
+
 def test_generated_reports_point_at_real_pages() -> None:
     print("generated reports link into the product, not deleted pages:")
     # The three report builders sit on top of the vision stack (capture ->
@@ -717,6 +737,7 @@ def main() -> None:
     test_submit_flow()
     test_links_resolve()
     test_legacy_redirects()
+    test_practice_codes()
     test_generated_reports_point_at_real_pages()
 
     print()

@@ -47,7 +47,7 @@ const TRACE_ALL = flag("--trace");
   ensureDir(path.join(OUT, d));
 });
 
-const PUBLIC_PAGES = ["index.html", "stats.html", "tiers.html", "draft.html", "fights.html", "teams.html",
+const PUBLIC_PAGES = ["index.html", "stats.html", "tiers.html", "draft.html", "fights.html", "practice.html", "teams.html",
   "versus.html", "series.html", "meta.html", "how-it-works.html", "404.html"];
 /* The sweep also opens one of each detail page; the ids are read from the
    site's own data at start-up so they cannot go stale. */
@@ -170,6 +170,26 @@ scenario("navigation: phone menu opens, lists the destinations and closes with E
   await t.shot("open");
   await t.page.keyboard.press("Escape");
   eq(await btn.getAttribute("aria-expanded"), "false", "Escape closes the menu");
+});
+
+scenario("practice: a level gives an estimated rank, stays after a reload, and codes filter", async (t) => {
+  await t.go("practice.html");
+  const p = t.page, row = p.locator('[data-row="VAXTA"]');
+  await row.locator("input").fill("12");
+  eq(await row.locator(".pw-result b").innerText(), "PLATINUM", "level 12 is Platinum");
+  await row.locator('[data-by="-1"]').click();
+  eq(await row.locator(".pw-result b").innerText(), "GOLD", "one level lower is Gold");
+  await t.go("practice.html");
+  eq(await row.locator("input").inputValue(), "11", "the level is remembered");
+  await p.locator('[data-row="NADDS"] input').fill("500");
+  await p.locator('[data-row="NADDS"] input').blur();
+  eq(await p.locator('[data-row="NADDS"] input').inputValue(), "20", "a level stops at the top of its scale");
+  eq(await p.locator("#pw-overall b").innerText(), "DIAMOND", "Gold and Champion average to Diamond");
+  await row.locator("input").fill("");
+  check(!(await row.locator(".pw-result").innerText()), "an empty level has no rank");
+  await p.locator('[data-tag="movement"]').click();
+  check(await p.locator("#pw-rated").isHidden(), "no rated code practices movement");
+  check(await p.locator(".pw-item").count() >= 2, "movement codes are listed");
 });
 
 scenario("navigation: an unknown address gets the not-found page, not a blank one", { expectErrors: true }, async (t) => {

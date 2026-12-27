@@ -137,6 +137,16 @@ HTML. Set titles from JS with `P.setTitle`, never `document.title`. The
 StatSparrOW metadata (application-name, og:site_name,
 apple-mobile-web-app-title) stays.
 
+## Practice
+
+`practice.html` (owner, 2026-12-27), last in the main nav: workshop codes,
+what each practices, and an estimated rank for the level you reached. Codes
+are kept by hand in `assets/data/practice_codes.v1.js`; read a code's own
+workshop.codes page before adding it. Only codes whose creator numbers the
+difficulty are rated. No real scores by rank exist: `cuts` is the creator's
+scale split evenly over the nine ranks, so the page must keep saying
+"Estimated rank" until there is real data.
+
 ## Fight maps
 
 `fights.html` (owner, 2026-12-24: "put it up", "a somewhat hidden tab"):

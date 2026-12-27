@@ -1,6 +1,12 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
-## UPDATE (2026-12-25, latest): new header, Help and footer type
+## UPDATE (2026-12-27, latest): Practice
+
+- New page `practice.html`, sixth in the public nav: 17 workshop codes, what
+  each practices, and an estimated rank on VAXTA, VERYD and NADDS. The rank
+  cuts are not measured; see CLAUDE.md, "Practice".
+
+## UPDATE (2026-12-25): new header, Help and footer type
 
 - Owner: the top bar, Help button, "+ Broadcast VODs" and the disclaimer
   looked like AI slop. They now share a slanted Saira Condensed italic
