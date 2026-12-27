@@ -1,5 +1,12 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
+## UPDATE (2026-12-27): the header leans less
+
+- Owner: "slightly less slant on this bar". Letters and the current-page
+  plate went from 12 to 8 degrees together. The lean is baked into
+  `assets/fonts/saira-condensed-700-slant8-latin.woff2`; the plate and the
+  Practice ladder use `skewX(-8deg)`. Change both or they stop matching.
+
 ## UPDATE (2026-12-27, latest): Practice
 
 - New page `practice.html`, sixth in the public nav: 17 workshop codes, what

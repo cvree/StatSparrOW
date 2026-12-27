@@ -75,7 +75,8 @@ light set, so anything drawn with tokens turns light inside it.
 **The header** (owner, 2026-12-25: the old bar, Help button, VODs line and
 disclaimer looked generic). Header, Help, the Broadcast VODs line and the
 footer are set in the slanted cut of the wordmark's own face, Saira
-Condensed 700 italic (`--f-slant`), in the manner of the game's menus.
+Condensed 700 italic (`--f-slant`), eased to an 8 degree lean that the
+plate shares (owner, 2026-12-27: "slightly less slant"), in the manner of the game's menus.
 The current page is a slanted lead-blue plate as tall as the header, so
 it runs into the blue page under it: the one place where "you are here"
 is blue instead of mint. Its label is 23px bold, so white on blue passes
