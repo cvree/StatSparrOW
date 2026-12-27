@@ -7325,3 +7325,77 @@ html.admin-locked main { display: none !important; }
 .wr[data-side="up"] .wr__in { background: var(--emerald); }
 .wr[data-side="down"] .wr__in { background: var(--red); opacity: .7; }
 .cb-stat .wr { width: 32px; margin-left: 4px; }
+
+/* Practice (practice.html): workshop codes, and the rank a level matches as
+   nine leaning steps, the header plate's own 12 degrees. */
+.pw-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-6); }
+.pw-overall { display: grid; gap: 4px; margin: 0; color: var(--on-blue); }
+.pw-overall small { font-weight: 600; font-size: 14px; }
+.pw-overall b { font: italic 700 52px/.9 var(--f-display); text-transform: uppercase; color: var(--ice); }
+.pw-filter { flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.pw-filter button { min-height: 44px; }
+.pw-sec { margin-top: var(--s-6); }
+.pw-sec:last-child { margin-bottom: var(--s-7); }
+.pw-sec h2 { margin-bottom: var(--s-3); font-size: 34px; line-height: 1; color: var(--ice); }
+
+.pw-code { display: grid; gap: 5px; align-content: center; justify-items: start; min-height: 64px; padding: 0; text-align: left; cursor: pointer;
+  color: var(--ice); background: none; border: 0; font: italic 700 38px/.9 var(--f-display); letter-spacing: .02em; }
+.pw-code small { font: 600 13px/1 var(--f-body); letter-spacing: 0; color: var(--tx-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--link-line); }
+.pw-code:hover small { color: var(--ice); text-decoration-color: currentColor; }
+.pw-about { min-width: 0; }
+.pw-about h3 { font-size: 23px; line-height: 1.05; }
+.pw-about p { margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: var(--tx); text-wrap: pretty; }
+.pw-about .pw-meta { font-size: 13.5px; color: var(--tx-2); }
+
+.pw-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto 190px; gap: var(--s-4) var(--s-5); align-items: center;
+  padding: var(--s-5); background: var(--navy); border-radius: var(--r-3); }
+.pw-row + .pw-row { margin-top: var(--s-3); }
+.pw-enter { display: grid; gap: 7px; }
+.pw-enter label { font-weight: 600; font-size: 14px; }
+.pw-enter label small { margin-left: 7px; font-weight: 400; font-size: 13px; color: var(--tx-2); }
+.pw-step { display: flex; width: 172px; background: var(--s2); border-radius: var(--r-2); }
+.pw-step button { flex: 0 0 48px; min-height: 48px; color: var(--ice); background: none; border: 0; border-radius: var(--r-2); font-size: 24px; line-height: 1; cursor: pointer; }
+.pw-step button:hover { background: var(--s3); }
+.pw-step input { flex: 1; min-width: 0; min-height: 48px; padding: 0; text-align: center; color: var(--ice); background: none; border: 0;
+  font: 700 28px/1 var(--f-display); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.pw-step input::-webkit-inner-spin-button, .pw-step input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.pw-result { display: grid; gap: 4px; min-height: 68px; align-content: center; }
+.pw-result small, .pw-result span { font-size: 13.5px; color: var(--tx-2); }
+.pw-result b { font: italic 700 32px/.95 var(--f-display); text-transform: uppercase; color: var(--mint); }
+
+.pw-ladder { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0 6px; list-style: none; }
+.pw-ladder li { position: relative; z-index: 0; display: grid; justify-items: center; gap: 3px; padding: 9px 2px 8px; color: var(--tx-2); }
+.pw-ladder li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--s2); transform: skewX(-12deg); }
+.pw-ladder b { font: 700 21px/1 var(--f-display); color: var(--tx); }
+.pw-ladder span { font-weight: 600; font-size: 12.5px; }
+.pw-ladder .is-past::before { background: #1C4A7D; }
+.pw-ladder .is-past { color: var(--tx); }
+.pw-ladder [aria-current] { color: var(--navy); }
+.pw-ladder [aria-current] b { color: var(--navy); }
+.pw-ladder [aria-current]::before { background: var(--mint); }
+
+.pw-list { margin: 0; padding: 0 var(--s-5); list-style: none; background: var(--navy); border-radius: var(--r-3); }
+.pw-item { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: var(--s-3) var(--s-5); align-items: center; padding: var(--s-4) 0; }
+.pw-item + .pw-item { border-top: 1px solid var(--line); }
+.pw-heroes { display: flex; gap: 4px; }
+.pw-heroes img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: var(--s2); }
+
+@media (max-width: 960px) {
+  .pw-row { grid-template-columns: 150px minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pw-filter button { flex: 1 1 auto; padding: 0 var(--s-3); }
+  .pw-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--s-4); }
+  .pw-row .pw-code, .pw-row .pw-about { grid-column: 1 / -1; }
+  .pw-step { width: 100%; }
+  .pw-code { grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: 48px; width: 100%; }
+  .pw-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pw-list { padding: 0 var(--s-4); }
+  .pw-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .pw-item > * { grid-column: 1 / -1; }
+  .pw-heroes:empty { display: none; }
+  .pw-enter label small { display: block; margin: 2px 0 0; }
+  .pw-enter { align-self: end; }
+}
+/* Six pages now: tighter plates where the header would not hold them. */
+@media (min-width: 881px) and (max-width: 1080px) { .nav a { padding: 0 11px; font-size: 21px; } }
