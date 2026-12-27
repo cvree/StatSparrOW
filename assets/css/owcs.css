@@ -396,13 +396,13 @@ img { height: auto; }
 .nav a[aria-current="page"] { color: var(--ice); }
 /* Wide screens: the page you are on is a slanted plate in lead blue, as
    tall as the header, so it runs straight into the blue page below it.
-   Its lean is the italic's own 12 degrees. */
+   Its lean is the letters' own 8 degrees. */
 @media (min-width: 881px) {
   .nav { align-self: stretch; align-items: stretch; gap: 0; }
   .nav a { position: relative; z-index: 0; padding: 0 20px; border-radius: 0; }
   .nav a::before {
     content: ""; position: absolute; inset: 0 2px -1px; z-index: -1;
-    transform: skewX(-12deg);
+    transform: skewX(-8deg);
   }
   .nav a:hover::before { background: var(--s2); }
   .nav a[aria-current="page"]::before { background: var(--blue); }
@@ -7327,7 +7327,7 @@ html.admin-locked main { display: none !important; }
 .cb-stat .wr { width: 32px; margin-left: 4px; }
 
 /* Practice (practice.html): workshop codes, and the rank a level matches as
-   nine leaning steps, the header plate's own 12 degrees. */
+   nine leaning steps, the header plate's own 8 degrees. */
 .pw-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-6); }
 .pw-overall { display: grid; gap: 4px; margin: 0; color: var(--on-blue); }
 .pw-overall small { font-weight: 600; font-size: 14px; }
@@ -7365,7 +7365,7 @@ html.admin-locked main { display: none !important; }
 
 .pw-ladder { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0 6px; list-style: none; }
 .pw-ladder li { position: relative; z-index: 0; display: grid; justify-items: center; gap: 3px; padding: 9px 2px 8px; color: var(--tx-2); }
-.pw-ladder li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--s2); transform: skewX(-12deg); }
+.pw-ladder li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--s2); transform: skewX(-8deg); }
 .pw-ladder b { font: 700 21px/1 var(--f-display); color: var(--tx); }
 .pw-ladder span { font-weight: 600; font-size: 12.5px; }
 .pw-ladder .is-past::before { background: #1C4A7D; }
