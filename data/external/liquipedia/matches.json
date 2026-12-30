@@ -1,6 +1,6 @@
 {
  "_readme": "Written by pipeline/liquipedia_schedule.py from Liquipedia (CC BY-SA 3.0). Do not hand-edit; put corrections in config/schedule.json `matches`.",
- "fetchedAt": "2026-12-28T11:51:10+00:00",
+ "fetchedAt": "2026-12-30T10:56:06+00:00",
  "matches": [
   {
    "bestOf": 3,
@@ -16297,7 +16297,7 @@
   {
    "event": "international/midseason-championship",
    "matches": 8,
-   "revid": 1157994,
+   "revid": 1161739,
    "title": "Overwatch Champions Series/2026/Midseason Championship"
   },
   {
