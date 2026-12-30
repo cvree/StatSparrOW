@@ -1,65 +1,65 @@
 {
  "format": "gsheet-raw.v2",
- "importedAt": "2026-12-30T07:18:48+00:00",
+ "importedAt": "2026-12-30T20:11:21+00:00",
  "package": {
-  "bytes": 56864352,
+  "bytes": 56864516,
   "largestMembers": [
    {
-    "bytes": 4048848,
+    "bytes": 4048884,
     "path": "xl/worksheets/sheet8.xml"
    },
    {
-    "bytes": 4047531,
+    "bytes": 4047522,
     "path": "xl/worksheets/sheet7.xml"
    },
    {
-    "bytes": 3995267,
+    "bytes": 3995268,
     "path": "xl/worksheets/sheet6.xml"
    },
    {
-    "bytes": 3486289,
+    "bytes": 3486240,
     "path": "xl/drawings/drawing8.xml"
    },
    {
-    "bytes": 3400353,
+    "bytes": 3400327,
     "path": "xl/drawings/drawing7.xml"
    },
    {
-    "bytes": 3228200,
+    "bytes": 3228158,
     "path": "xl/drawings/drawing6.xml"
    },
    {
-    "bytes": 2867671,
+    "bytes": 2867672,
     "path": "xl/worksheets/sheet11.xml"
    },
    {
-    "bytes": 2789973,
+    "bytes": 2789968,
     "path": "xl/worksheets/sheet9.xml"
    }
   ],
   "mediaBytes": 48989334,
   "mediaFiles": 236,
   "members": 412,
-  "uncompressedBytes": 148012834,
+  "uncompressedBytes": 148012243,
   "worksheetXml": [
    {
-    "bytes": 4048848,
+    "bytes": 4048884,
     "path": "xl/worksheets/sheet8.xml"
    },
    {
-    "bytes": 4047531,
+    "bytes": 4047522,
     "path": "xl/worksheets/sheet7.xml"
    },
    {
-    "bytes": 3995267,
+    "bytes": 3995268,
     "path": "xl/worksheets/sheet6.xml"
    },
    {
-    "bytes": 2867671,
+    "bytes": 2867672,
     "path": "xl/worksheets/sheet11.xml"
    },
    {
-    "bytes": 2789973,
+    "bytes": 2789968,
     "path": "xl/worksheets/sheet9.xml"
    },
    {
@@ -71,7 +71,7 @@
     "path": "xl/worksheets/sheet5.xml"
    },
    {
-    "bytes": 2483490,
+    "bytes": 2483514,
     "path": "xl/worksheets/sheet3.xml"
    },
    {
@@ -79,15 +79,15 @@
     "path": "xl/worksheets/sheet4.xml"
    },
    {
-    "bytes": 2173151,
+    "bytes": 2173153,
     "path": "xl/worksheets/sheet24.xml"
    },
    {
-    "bytes": 1706836,
+    "bytes": 1706834,
     "path": "xl/worksheets/sheet25.xml"
    },
    {
-    "bytes": 1651489,
+    "bytes": 1651460,
     "path": "xl/worksheets/sheet14.xml"
    },
    {
@@ -107,7 +107,7 @@
     "path": "xl/worksheets/sheet13.xml"
    },
    {
-    "bytes": 1625991,
+    "bytes": 1625972,
     "path": "xl/worksheets/sheet12.xml"
    },
    {
@@ -127,23 +127,23 @@
     "path": "xl/worksheets/sheet20.xml"
    },
    {
-    "bytes": 1393819,
+    "bytes": 1393821,
     "path": "xl/worksheets/sheet21.xml"
    },
    {
-    "bytes": 1077650,
+    "bytes": 1077652,
     "path": "xl/worksheets/sheet23.xml"
    },
    {
-    "bytes": 851383,
+    "bytes": 851373,
     "path": "xl/worksheets/sheet2.xml"
    },
    {
-    "bytes": 721883,
+    "bytes": 721881,
     "path": "xl/worksheets/sheet40.xml"
    },
    {
-    "bytes": 502479,
+    "bytes": 502478,
     "path": "xl/worksheets/sheet39.xml"
    },
    {
@@ -151,27 +151,27 @@
     "path": "xl/worksheets/sheet38.xml"
    },
    {
-    "bytes": 168154,
+    "bytes": 168164,
     "path": "xl/worksheets/sheet27.xml"
    },
    {
-    "bytes": 154132,
+    "bytes": 154141,
     "path": "xl/worksheets/sheet29.xml"
    },
    {
-    "bytes": 134803,
+    "bytes": 134811,
     "path": "xl/worksheets/sheet28.xml"
    },
    {
-    "bytes": 108099,
+    "bytes": 108083,
     "path": "xl/worksheets/sheet30.xml"
    },
    {
-    "bytes": 95926,
+    "bytes": 95912,
     "path": "xl/worksheets/sheet32.xml"
    },
    {
-    "bytes": 92882,
+    "bytes": 92868,
     "path": "xl/worksheets/sheet31.xml"
    },
    {
@@ -183,11 +183,11 @@
     "path": "xl/worksheets/sheet34.xml"
    },
    {
-    "bytes": 63159,
+    "bytes": 63154,
     "path": "xl/worksheets/sheet42.xml"
    },
    {
-    "bytes": 27063,
+    "bytes": 27057,
     "path": "xl/worksheets/sheet35.xml"
    },
    {
@@ -199,13 +199,13 @@
     "path": "xl/worksheets/sheet1.xml"
    },
    {
-    "bytes": 15839,
+    "bytes": 15837,
     "path": "xl/worksheets/sheet36.xml"
    }
   ]
  },
  "parserVersion": "gsheet-parser-2",
- "sha256": "ff5952435483d63f58d829057587814bec10b37c4de32d3ed022e7101114c9fe",
+ "sha256": "4acdb6862f9fbf930f889aa5d2c675cf95cee809dd57c398e0042f21139ad50f",
  "sheets": [
   {
    "bytes": 1631,

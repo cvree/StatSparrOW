@@ -2,7 +2,7 @@
 
 - Source: https://docs.google.com/spreadsheets/d/1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ/edit?usp=sharing
 - Spreadsheet id: `1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ`
-- Snapshot: `ff5952435483d63f58d829057587814bec10b37c4de32d3ed022e7101114c9fe` imported 2026-12-30T07:18:48+00:00
+- Snapshot: `4acdb6862f9fbf930f889aa5d2c675cf95cee809dd57c398e0042f21139ad50f` imported 2026-12-30T20:11:21+00:00
 - Parser gsheet-parser-2 · layout v2 · aliases v3
 - Tabs: 42 (24 recognised as data) · source rows: 10342
 - Workbook package: 54.2 MB zipped, 141.2 MB unzipped, 412 parts; embedded media: 236 files, 46.7 MB
