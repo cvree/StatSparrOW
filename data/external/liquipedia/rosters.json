@@ -18625,7 +18625,7 @@
    }
   ]
  },
- "fetchedAt": "2026-12-25T10:50:24+00:00",
+ "fetchedAt": "2026-12-31T11:18:28+00:00",
  "imports": {
   "Overwatch Champions Series/2026/Champions Clash": {},
   "Overwatch Champions Series/2026/EMEA/Stage 1": {},
@@ -21721,7 +21721,7 @@
    "local": "吴耿拓",
    "name": "Wu Gengtuo",
    "page": "Wu Gengtuo",
-   "roles": "Manager,Support,Coach",
+   "roles": "Support,Manager,Coach",
    "status": "Active"
   },
   "Haru (Chinese coach)": {
@@ -26355,7 +26355,7 @@
    "local": "吴耿拓",
    "name": "Wu Gengtuo",
    "page": "Wu Gengtuo",
-   "roles": "Manager,Support,Coach",
+   "roles": "Support,Manager,Coach",
    "status": "Active"
   },
   "Supreme": {
