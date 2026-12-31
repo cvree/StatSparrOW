@@ -2,10 +2,10 @@
 
 - Source: https://docs.google.com/spreadsheets/d/1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ/edit?usp=sharing
 - Spreadsheet id: `1OaU5O7lVDZbked5FZAvgfR9MnJIdGhTdnIdu4DsL9PQ`
-- Snapshot: `f29b988430c72b609c5bced621f03781c3dee9ac5371bf6382db1639d0463447` imported 2026-12-31T07:23:42+00:00
+- Snapshot: `9e5d654bbb933afd75f50e29ddbb25ec9e02b371db342d66c8074ecf30518d2f` imported 2026-12-31T20:14:14+00:00
 - Parser gsheet-parser-2 · layout v2 · aliases v3
 - Tabs: 42 (24 recognised as data) · source rows: 10342
-- Workbook package: 54.2 MB zipped, 141.1 MB unzipped, 412 parts; embedded media: 236 files, 46.7 MB
+- Workbook package: 54.2 MB zipped, 141.2 MB unzipped, 412 parts; embedded media: 236 files, 46.7 MB
 - Largest parts: `xl/worksheets/sheet8.xml` 3.9 MB, `xl/worksheets/sheet7.xml` 3.9 MB, `xl/worksheets/sheet6.xml` 3.8 MB, `xl/drawings/drawing8.xml` 3.3 MB, `xl/drawings/drawing7.xml` 3.2 MB, `xl/drawings/drawing6.xml` 3.1 MB
 
 **Imported:** 652 matches · 2380 maps · 4683 hero bans · 39203 player-hero appearances · 9072 composition observations · 0 ignored rows · 443 unmapped values · 0 identical duplicates · 0 conflicting duplicates
