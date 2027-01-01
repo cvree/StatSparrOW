@@ -60,6 +60,20 @@ def pages() -> list[tuple[str, str]]:
     return out
 
 
+def jpeg_size(path: str) -> tuple[int, int]:
+    """Width and height from a JPEG's frame header (no image library needed)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    at = 2
+    while at < len(data):
+        marker, length = struct.unpack(">HH", data[at:at + 4])
+        if marker in (0xFFC0, 0xFFC1, 0xFFC2):
+            height, width = struct.unpack(">HH", data[at + 5:at + 9])
+            return width, height
+        at += 2 + length
+    raise ValueError("no frame header in " + path)
+
+
 def contrast(a, b) -> float:
     def lum(c):
         ch = [v / 255 for v in c]
@@ -196,11 +210,9 @@ class Site(unittest.TestCase):
                 self.assertIn('href="assets/img/brand/apple-touch-icon.png"', html)
 
     def test_a_shared_link_shows_a_title_and_a_picture(self):
-        from PIL import Image
         base = "https://cvree.github.io/StatSparrOW/"
         card = "assets/img/brand/share-card.jpg"
-        with Image.open(os.path.join(ROOT, *card.split("/"))) as im:
-            self.assertEqual(im.size, (1200, 630))
+        self.assertEqual(jpeg_size(os.path.join(ROOT, *card.split("/"))), (1200, 630))
         listed = set(re.findall(r"<loc>(.*?)</loc>", read("sitemap.xml")))
         canonical = set()
         for name in ("index", "stats", "tiers", "series", "teams", "practice", "draft", "versus",

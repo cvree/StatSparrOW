@@ -639,7 +639,9 @@ def test_links_resolve() -> None:
     print("nothing at all is loaded from a third party:")
     offenders = []
     for p in pages:
-        for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', read(p)):
+        # A canonical link is the page's own address; the browser never loads it.
+        body = re.sub(r'<link rel="canonical"[^>]*>', "", read(p))
+        for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', body):
             offenders.append(f"{p} -> {url}")
     check(f"no third-party script or stylesheet ({offenders or 'none'})",
           not offenders)
