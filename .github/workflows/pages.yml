@@ -16,6 +16,7 @@ on:
     branches: [main]
     paths:
       - "*.html"
+      - "sitemap.xml"
       - "assets/**"
       - "reports/**"
       - ".github/workflows/pages.yml"

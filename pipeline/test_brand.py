@@ -195,6 +195,28 @@ class Site(unittest.TestCase):
                 self.assertIn('href="assets/img/favicon.svg"', html)
                 self.assertIn('href="assets/img/brand/apple-touch-icon.png"', html)
 
+    def test_a_shared_link_shows_a_title_and_a_picture(self):
+        from PIL import Image
+        base = "https://cvree.github.io/StatSparrOW/"
+        card = "assets/img/brand/share-card.jpg"
+        with Image.open(os.path.join(ROOT, *card.split("/"))) as im:
+            self.assertEqual(im.size, (1200, 630))
+        listed = set(re.findall(r"<loc>(.*?)</loc>", read("sitemap.xml")))
+        canonical = set()
+        for name in ("index", "stats", "tiers", "series", "teams", "practice", "draft", "versus",
+                     "meta", "fights", "how-it-works", "hero", "team", "map"):
+            with self.subTest(page=name):
+                html = read(name + ".html")
+                self.assertRegex(html, r'<meta property="og:title" content="[^"]{10,}">')
+                self.assertIn('<meta property="og:image" content="%s%s">' % (base, card), html)
+                self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+                # hero, team and map show a different thing per address, so
+                # one canonical address would hide all of them but one.
+                found = re.findall(r'<link rel="canonical" href="([^"]+)">', html)
+                self.assertEqual(len(found), 0 if name in ("hero", "team", "map") else 1)
+                canonical.update(found)
+        self.assertEqual(canonical, listed, "the sitemap lists the pages with one fixed address")
+
     def test_titles_set_by_script_use_the_new_name(self):
         core = read("assets", "js", "app", "core.js")
         self.assertIn('P.setTitle = (what) => { document.title = "Sparrow " +', core)
