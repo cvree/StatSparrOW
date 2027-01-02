@@ -109,3 +109,10 @@ still say OWCS Comp Tracker.
 `docs/screenshots/statsparrow-brand-sheet.png` (the mark on ice, blue, navy and
 white, favicon sizes at real pixels and zoomed, the home-screen icon) and
 `statsparrow-site.jpg` / `statsparrow-site-phone.jpg` (the Meta page header).
+
+## Shared links
+
+`assets/img/brand/share-card.jpg` (1200 x 630) is the picture Discord, Reddit,
+X and iMessage show under a link. `node tests/browser/share-card.mjs` draws it.
+It carries no numbers, so it does not go out of date. Every public page names
+it in `og:image`, with its own `og:title`; the tab titles stay as they are.

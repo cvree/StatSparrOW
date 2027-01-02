@@ -60,6 +60,20 @@ def pages() -> list[tuple[str, str]]:
     return out
 
 
+def jpeg_size(path: str) -> tuple[int, int]:
+    """Width and height from a JPEG's frame header (no image library needed)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    at = 2
+    while at < len(data):
+        marker, length = struct.unpack(">HH", data[at:at + 4])
+        if marker in (0xFFC0, 0xFFC1, 0xFFC2):
+            height, width = struct.unpack(">HH", data[at + 5:at + 9])
+            return width, height
+        at += 2 + length
+    raise ValueError("no frame header in " + path)
+
+
 def contrast(a, b) -> float:
     def lum(c):
         ch = [v / 255 for v in c]
@@ -194,6 +208,26 @@ class Site(unittest.TestCase):
                 self.assertIn('href="assets/img/favicon.ico"', html)
                 self.assertIn('href="assets/img/favicon.svg"', html)
                 self.assertIn('href="assets/img/brand/apple-touch-icon.png"', html)
+
+    def test_a_shared_link_shows_a_title_and_a_picture(self):
+        base = "https://cvree.github.io/StatSparrOW/"
+        card = "assets/img/brand/share-card.jpg"
+        self.assertEqual(jpeg_size(os.path.join(ROOT, *card.split("/"))), (1200, 630))
+        listed = set(re.findall(r"<loc>(.*?)</loc>", read("sitemap.xml")))
+        canonical = set()
+        for name in ("index", "stats", "tiers", "series", "teams", "practice", "draft", "versus",
+                     "meta", "fights", "how-it-works", "hero", "team", "map"):
+            with self.subTest(page=name):
+                html = read(name + ".html")
+                self.assertRegex(html, r'<meta property="og:title" content="[^"]{10,}">')
+                self.assertIn('<meta property="og:image" content="%s%s">' % (base, card), html)
+                self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+                # hero, team and map show a different thing per address, so
+                # one canonical address would hide all of them but one.
+                found = re.findall(r'<link rel="canonical" href="([^"]+)">', html)
+                self.assertEqual(len(found), 0 if name in ("hero", "team", "map") else 1)
+                canonical.update(found)
+        self.assertEqual(canonical, listed, "the sitemap lists the pages with one fixed address")
 
     def test_titles_set_by_script_use_the_new_name(self):
         core = read("assets", "js", "app", "core.js")
