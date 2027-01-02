@@ -158,7 +158,7 @@ changes. On a phone the bar is one row: a single menu holding every option.
 | Default | *(none)* | the shortest window below with 60+ maps in view, else the one with the most |
 | 24 / 48 / 72 hours | `1` `2` `3` | today and the 1 / 2 / 3 days before it |
 | 7 / 14 / 30 / 60 / 90 days | `7` … `90` | today and the N days before it |
-| Patch | `patch` | since the newest balance patch |
+| Patch | `patch` | since the newest balance patch a match has been played on |
 | Custom dates | `custom&tf=…&tt=…` | any from / to |
 
 * **Relative windows count back from today** (owner, 2026-12-24), so "7 days"
@@ -174,6 +174,8 @@ changes. On a phone the bar is one row: a single menu holding every option.
   last 7 days".
 * **The bar says what period it is**: the first and last match day in the
   window, and "Last match N days ago" once that is more than two days.
+* **Maps from before the newest season say so** ("Season 5"), until a match is
+  played in it. Seasons come from `assets/data/patches.v1.js`.
 * **A region sizes its own window**, from its own maps. Past 90 days without a
   map, the default counts back from the newest one and is named by its dates.
 * **The URL wins**, so a shared link shows what its sender saw. Otherwise the

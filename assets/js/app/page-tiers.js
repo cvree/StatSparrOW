@@ -239,7 +239,9 @@
     document.querySelector("main > .hs").classList.toggle("hs--ranked", rk);
     renderProvenance();
     if (rk) {
-      P.mount("summary", "");
+      /* Rates read before the newest season began say which one they are. */
+      const day = RK.fetched.slice(0, 10), old = TR.pastSeason ? TR.pastSeason(day, day) : "";
+      P.mount("summary", old ? '<p class="small u-mt-4"><b>' + esc(old) + "</b> · to " + esc(P.fmtDate(day)) + "</p>" : "");
       renderViewbar();
       renderFilters();
       P.whenShown("p-stats", renderStats);

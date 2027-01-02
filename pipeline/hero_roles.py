@@ -81,7 +81,7 @@ SUBROLES: dict[str, str] = {
     "tracer": "Flanker", "vendetta": "Flanker", "venture": "Flanker",
     "ashe": "Sharpshooter", "cass": "Sharpshooter", "hanzo": "Sharpshooter",
     "sojourn": "Sharpshooter", "widow": "Sharpshooter",
-    "bastion": "Specialist", "emre": "Specialist", "junkrat": "Specialist", "mei": "Specialist",
+    "bastion": "Specialist", "emre": "Specialist", "hudson": "Specialist", "junkrat": "Specialist", "mei": "Specialist",
     "soldier": "Specialist", "sym": "Specialist", "torb": "Specialist",
     "echo": "Recon", "freja": "Recon", "pharah": "Recon", "sierra": "Recon",
     # Support

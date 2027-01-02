@@ -18,7 +18,7 @@
     "corrections/external_reconciliation.json (aliasApprovals), not here, so",
     "this file stays the hand-curated base and the decisions stay auditable."
   ],
-  "version": 3,
+  "version": 4,
   "ignoreValues": ["", "-", "--", "—", "n/a", "na", "none", "?", "??", "tbd", "tba", "x", "null", "unknown", "/"],
   "heroes": {
     "cass": ["cassidy", "mccree", "cass", "cree"],
@@ -55,6 +55,7 @@
     "echo": ["echo"],
     "genji": ["genji"],
     "hanzo": ["hanzo"],
+    "hudson": ["hudson"],
     "junkrat": ["junkrat", "rat"],
     "mei": ["mei"],
     "mercy": ["mercy"],

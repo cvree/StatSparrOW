@@ -40,6 +40,7 @@ window.OWCS_SUBROLES = {
   "hanzo": "Sharpshooter",
   "hazard": "Initiator",
   "hog": "Bruiser",
+  "hudson": "Specialist",
   "illari": "Survivor",
   "jetcat": "Tactician",
   "jq": "Stalwart",

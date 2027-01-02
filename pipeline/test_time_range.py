@@ -124,6 +124,24 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
     return { r: pick(r), patch: r.patch && r.patch.id, phrase: TR.phrase(), vs: TR.prevPhrase(),
       patches: ctx.OWCS_PATCHES.patches, max: ctx.OWCS_SHEET_TIERS.dates.max, html: el.innerHTML };
   });
+  const bar = (TR, region) => {
+    const res = { innerHTML: "" };
+    const el = { dataset: {}, classList: { add: () => {} }, setAttribute: () => {}, addEventListener: () => {},
+      querySelector: (q) => (q === "[data-tr-res]" ? res : null), innerHTML: "" };
+    TR.mount(el, { region: region });
+    return { html: el.innerHTML, res: res.innerHTML };
+  };
+  run("seasons", "", null, (TR, ctx) => {
+    const T = ctx.OWCS_SHEET_TIERS, L = ctx.OWCS_PATCHES.patches, was = T.dates.max;
+    L.length = 0;
+    L.push({ id: "p3", date: TR.addDays(was, 2), season: "Season 6", name: "six" },
+      { id: "p2", date: TR.addDays(was, -20), season: "Season 5", name: "five b" },
+      { id: "p1", date: TR.addDays(was, -60), season: "Season 5", name: "five a" });
+    const at = (a, b) => TR.pastSeason(TR.addDays(was, a), TR.addDays(was, b));
+    const before = { latest: TR.latestPatch().id, bar: bar(TR, null).res, at: [at(-5, 0), at(-90, 0), at(-90, -80), at(3, 5)] };
+    T.dates.max = TR.addDays(was, 3);      /* the first match on the new patch */
+    return { before, after: TR.latestPatch().id, still: at(-5, 3) };
+  }, 10);
   run("patchRemembered", "", { t: "patch" }, (TR) => TR.get().t);
   run("noPatchFile", "?t=patch", null, (TR) => {
     const el = { dataset: {}, classList: { add: () => {} }, setAttribute: () => {}, addEventListener: () => {},
@@ -134,13 +152,6 @@ let buf = ""; process.stdin.on("data", (d) => buf += d); process.stdin.on("end",
   /* Auto against an independent count of the export, on match days, in
      a short and a long break, and past 90 days. */
   const DAYS = [1, 2, 3, 7, 14, 30, 60, 90];
-  const bar = (TR, region) => {
-    const res = { innerHTML: "" };
-    const el = { dataset: {}, classList: { add: () => {} }, setAttribute: () => {}, addEventListener: () => {},
-      querySelector: (q) => (q === "[data-tr-res]" ? res : null), innerHTML: "" };
-    TR.mount(el, { region: region });
-    return { html: el.innerHTML, res: res.innerHTML };
-  };
   [0, 1, 4, 10, 18, 57, 120].forEach((day) => run("auto" + day, "", null, (TR, ctx) => {
     const T = ctx.OWCS_SHEET_TIERS;
     return { today: ctx.OWCS_TODAY, rows: [null, "na", "emea", "korea", "japan", "china", "pacific"].map((region) => {
@@ -328,16 +339,17 @@ class TimeRange(unittest.TestCase):
 
     def test_since_patch_day(self):
         o = self.o["patch"]
-        newest = max(o["patches"], key=lambda p: p.get("owcsFrom") or p["date"])
+        # a patch no match has been played on yet waits: "Patch" stays on the one before
+        played = [p for p in o["patches"] if (p.get("owcsFrom") or p["date"]) <= o["max"]]
+        newest = max(played, key=lambda p: p.get("owcsFrom") or p["date"])
         start = newest.get("owcsFrom") or newest["date"]
         self.assertEqual(o["r"]["key"], "patch")
         self.assertEqual(o["patch"], newest["id"])
         self.assertEqual(o["r"]["from"], start)
-        # up to the newest map; a patch newer than every map is an empty window, never a negative one
-        self.assertEqual(o["r"]["to"], max(o["max"], start))
+        self.assertEqual(o["r"]["to"], o["max"])
         # the arrows compare against the patch before (or an equal window when there is none)
         self.assertEqual(o["r"]["prev"]["to"], add_days(start, -1))
-        older = sorted((p.get("owcsFrom") or p["date"] for p in o["patches"]), reverse=True)
+        older = sorted((p.get("owcsFrom") or p["date"] for p in played), reverse=True)
         if len(older) > 1:
             self.assertEqual(o["r"]["prev"]["from"], older[1])
         self.assertIn(start, o["phrase"])
@@ -345,6 +357,15 @@ class TimeRange(unittest.TestCase):
         self.assertIn('data-t="patch"', o["html"])
         self.assertIn('<option value="patch" selected>', o["html"])
         self.assertEqual(self.o["patchRemembered"], "patch")
+
+    def test_maps_from_before_the_newest_season_say_so(self):
+        s = self.o["seasons"]
+        self.assertEqual(s["before"]["latest"], "p2")
+        self.assertIn(">Season 5<", s["before"]["bar"])
+        self.assertEqual(s["before"]["at"], ["Season 5", "Season 5 and earlier", "Before Season 5", ""])
+        # once the new season has a match, "Patch" moves on and the label goes
+        self.assertEqual(s["after"], "p3")
+        self.assertEqual(s["still"], "")
 
     def test_no_patch_on_record_means_no_patch_option(self):
         o = self.o["noPatchFile"]
