@@ -302,6 +302,7 @@
     const a = h.all;
     const badge = P.srcBadge("sheet");
     if (!h.known) {
+      if (!P.isAdmin()) return "";      /* the page already says "No pro maps yet." */
       return '<div class="card"><h3>Whole season</h3>' +
         '<p class="dim small u-mt-3">The spreadsheet does not list or ban this hero on any of its ' + fmtN(a.maps) +
         " maps with listings.</p></div>";
