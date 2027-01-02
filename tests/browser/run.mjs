@@ -1479,6 +1479,8 @@ scenario("world finals: a team badge opens its event roster with players, coache
       "focus goes back to the badge");
     eq(await t.page.locator(".wf-pick[aria-pressed=\"true\"]").count(), 0, "opening a roster does not make a pick");
     /* The same dialog from the Schedule tab, for any event. */
+    /* A day into the finals, so the schedule has that event's rows open. */
+    await t.page.clock.setFixedTime(new Date("2026-12-02T20:00:00Z"));
     await t.go("series.html?view=schedule");
     const row = t.page.locator("#view-schedule .sx-row [data-roster]").first();
     await row.waitFor();
