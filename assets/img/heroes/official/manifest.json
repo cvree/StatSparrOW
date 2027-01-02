@@ -1,6 +1,6 @@
 {
  "note": "Official Blizzard hero presentation art (portrait/artwork/icon), distinct from the broadcast-crop evidence portraits in assets/img/heroes/manifest.json. Source: overwatch.blizzard.com, Blizzard's own official hero pages. Non-commercial fan use per Blizzard's Fan Content Policy; Overwatch and its heroes are trademarks of Blizzard Entertainment, Inc.",
- "generatedAt": "2026-12-29T13:54:31+00:00",
+ "generatedAt": "2027-01-02T02:35:24+00:00",
  "heroes": {
   "ana": {
    "sourceUrl": "https://overwatch.blizzard.com/en-us/heroes/ana/",
@@ -2151,6 +2151,45 @@
    "icon": {
     "path": "assets/img/heroes/official/doctrine/icon.png",
     "webp": "assets/img/heroes/official/doctrine/icon.webp",
+    "width": 96,
+    "height": 96,
+    "avif": null
+   },
+   "framing": {
+    "method": "pipeline/hero_crop.py — subject-aware",
+    "note": "Crops are framed on the hero found in the splash, not on the middle of the frame."
+   }
+  },
+  "hudson": {
+   "sourceUrl": "https://overwatch.blizzard.com/en-us/heroes/hudson/",
+   "imageUrl": "https://blz-contentstack-images.akamaized.net/v3/assets/blt2477dcaf4ebd440c/blt47ac7332d90445b9/6b10b95ed44142d80d64e886/960_Hudson.png",
+   "matchedAsCodename": null,
+   "retrievedAt": "2027-01-02T02:35:24+00:00",
+   "role": "Damage",
+   "artwork": {
+    "path": "assets/img/heroes/official/hudson/artwork.jpg",
+    "webp": "assets/img/heroes/official/hudson/artwork.webp",
+    "width": 1920,
+    "height": 1332,
+    "hash": "810d1129b42e37b1",
+    "avif": null
+   },
+   "card": {
+    "webp": "assets/img/heroes/official/hudson/card.webp",
+    "width": 640,
+    "height": 427,
+    "avif": null
+   },
+   "portrait": {
+    "path": "assets/img/heroes/official/hudson/portrait.png",
+    "webp": "assets/img/heroes/official/hudson/portrait.webp",
+    "width": 320,
+    "height": 320,
+    "avif": null
+   },
+   "icon": {
+    "path": "assets/img/heroes/official/hudson/icon.png",
+    "webp": "assets/img/heroes/official/hudson/icon.webp",
     "width": 96,
     "height": 96,
     "avif": null
