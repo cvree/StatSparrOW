@@ -402,7 +402,8 @@
         : "Not played in " + esc(when) + ".";
     };
     const book = bookIn();
-    const run = compsPart({ hero: h.id }, "Comps with " + h.name,
+    const maps = heroMapsSection(h);      /* "" for a hero no pro has played */
+    const run = maps && compsPart({ hero: h.id }, "Comps with " + h.name,
       "");
 
     set("head",
@@ -413,19 +414,19 @@
       "<div><h1 style=\"font-size:clamp(1.8rem,3.6vw,2.8rem)\">" + esc(h.name) + "</h1>" +
       '<p class="dim u-mt-3">' + esc(P.roleLine(h.id, h.role) || "Role not recorded") + "</p></div></div>" +
       '<p class="lede u-mt-4" id="hero-lede">' +
-      (book && book.teamMaps
+      (!maps && !rate ? "No pro maps yet." : book && book.teamMaps
         ? bookLede(book)
         : rate
         ? "Seen in " + rate.picks + " approved line-up(s) — a " + pct(rate.pickRate) +
           " pick rate across everything reviewed so far, winning " + pct(rate.winRate) + " of them."
-        : "This hero has not appeared in an approved line-up yet. That means nobody has " +
-          "confirmed a frame showing it — not that it was never played.") + "</p></div>");
+        : "No pro maps yet.") + "</p></div>");
 
     const parts = [];
-    const maps = heroMapsSection(h);
+    const changes = P.patchChanges ? P.patchChanges.html(h.id) : "";
+    if (changes) parts.push('<div class="band">' + changes + "</div>");
     if (maps) parts.push(maps);
     if (run) parts.push(run);
-    if (P.lab && window.OWCS_SHEET_TIERS) {
+    if (maps && P.lab && window.OWCS_SHEET_TIERS) {
       parts.push('<section class="band" id="pairs"><div class="sec-head"><h2>Best with, hardest against</h2>' +
         (P.tierUI ? P.tierUI.sourceBadge() : "") + "</div>" +
         '<div id="pairs-live">' + pairsHtml(h) + "</div></section>");
@@ -502,7 +503,7 @@
       if (live) live.innerHTML = pairsHtml(h);
       const el = document.getElementById("hero-lede");
       const b = bookIn();
-      if (el && b && b.teamMaps) el.innerHTML = bookLede(b);
+      if (el && maps && b && b.teamMaps) el.innerHTML = bookLede(b);
       if (mapScope === "range") paintMapLog();
     });
   }

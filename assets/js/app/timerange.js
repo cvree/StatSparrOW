@@ -192,7 +192,7 @@
     const at = (d) => (list.find((p) => p.from <= d) || {}).season || "";
     const a = at(from), b = at(to);
     if (!b) return "Before " + list[list.length - 1].season;
-    return a === b ? b : a ? a + " – " + b.replace(/^Season /, "") : "Up to " + b;
+    return a === b ? b : a ? a + " – " + b.replace(/^Season /, "") : b + " and earlier";
   }
 
   /* ----------------------------------------------------------- state */
@@ -385,7 +385,7 @@
       const quiet = r.empty ? "No matches in " + longLabel(r.empty).replace(/^Last/, "the last") :
         ago > 2 ? "Last match " + ago + " days ago" : "";
       res.innerHTML = (first && first !== r.to ? esc(fmt(first)) + " – " : "") + esc(fmt(r.to)) + patchNote +
-        (past ? ' · <b class="trange__season">' + esc(past) + "</b>" : "") +
+        (past && !r.patch ? ' · <b class="trange__season">' + esc(past) + "</b>" : "") +
         (quiet ? ' · <span class="trange__quiet">' + esc(quiet) + "</span>" : "") +
         (host._note ? ' · <span class="trange__note">' + host._note + "</span>" : "");
     }

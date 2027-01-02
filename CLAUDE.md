@@ -129,6 +129,22 @@ on phones). The hero → subrole mapping lives in `SUBROLES` in
 `assets/data/hero_subroles.v1.js`. Show a role as `P.roleLine(id)`
 ("Damage · Flanker") where it reads cleanly.
 
+## A new season or hero
+
+Season: a line in `assets/data/patches.v1.js` (`season` too; no line for a
+6v6-only patch) and a fresh `assets/data/patch_changes.v1.js` (5v5 numbers from
+Blizzard's notes), drawn on hero pages and in the Ranked dialog by
+`patchchanges.js`. Maps older than the newest season are labelled with theirs
+("Season 5") in the range bar until an OWCS match is played in it.
+
+Hero: `pipeline/sample_data.json`, `SUBROLES`, `HERO_SLUGS`
+(`build_hero_official_assets.py`), `config/external/aliases.json` (bump
+`version`), `data/heroes_aliases.json` and a row in `data/owcs.sqlite`; then
+`hero_roles.py --write-js`, `export_data.py`, `export_data.py --public` and
+`sheet_sync.py rebuild`. Pushing the slug runs `hero-art`, which commits the
+art; then run `upscale_hero_cards.py`, `build_hero_cutouts.py` and
+`tone_hero_cards.py` with `--hero-id`.
+
 ## Tab titles
 
 Owner, 2026-12-07: a tab reads "Sparrow" plus the section ("Sparrow

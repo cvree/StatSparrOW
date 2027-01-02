@@ -7399,3 +7399,31 @@ html.admin-locked main { display: none !important; }
 }
 /* Six pages now: tighter plates where the header would not hold them. */
 @media (min-width: 881px) and (max-width: 1080px) { .nav a { padding: 0 11px; font-size: 21px; } }
+
+/* ------------------------------------------------------- Season changes
+   What the newest season changed on a hero (app/patchchanges.js): a navy
+   panel on the hero page, a plain block in the Ranked dialog. */
+.pc { padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--s1); color: var(--tx); }
+.pc__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-3); }
+.pc .pc__h { margin: 0; color: var(--tx); }
+.pc-list { list-style: none; margin: 0; padding: 0; }
+.pc-row { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.pc-row:first-child { border-top: 0; }
+.pc-row__mark { font-size: 11px; color: var(--tx-3); }
+.pc-row[data-dir="up"] .pc-row__mark { color: var(--emerald); }
+.pc-row[data-dir="down"] .pc-row__mark { color: #ff8a8e; }
+.pc-row__what { color: var(--tx-2); }
+.pc-row__val { color: var(--tx); text-align: right; font-variant-numeric: tabular-nums; }
+.pc-kits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-6); }
+.pc .pc-kit__h { margin: 0 0 var(--s-2); font-size: 15px; color: var(--tx-2); }
+.pc-kit__l { margin: 0; }
+.pc-kit__l > div { padding: 8px 0; border-top: 1px solid var(--line); }
+.pc-kit__l dt { font-weight: 700; color: var(--tx); }
+.pc-kit__l dd { margin: 2px 0 0; font-size: 14px; color: var(--tx-2); }
+.rk .pc { padding: 0; border: 0; background: none; }
+.rk .pc__h { font-size: 1.05rem; }
+.trange__season { color: var(--tx); font-weight: 700; }
+@media (max-width: 700px) {
+  .pc { padding: var(--s-4); }
+  .pc-kits { grid-template-columns: 1fr; }
+}

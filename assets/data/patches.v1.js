@@ -17,7 +17,9 @@
      url       the patch notes
 
    Hotfixes that change no hero numbers do not get a line: they would
-   reset the window without changing the meta.
+   reset the window without changing the meta. Nor do 6v6-only patches, since
+   OWCS and Ranked here are 5v5 (2026-12-18 changed one 5v5 number, Junker
+   Queen's Carnage; it is in patch_changes.v1.js).
    ===================================================================== */
 window.OWCS_PATCHES = {
   patches: [

@@ -111,6 +111,7 @@
       '<div class="mv__body hv__body">' +
         (per.length ? '<section class="mv-sec"><h3 class="mv-sec__h">By tier</h3>' + table + "</section>"
           : '<p class="dim">No ranked rates for ' + esc(h.name) + " here.</p>") +
+        (P.patchChanges ? P.patchChanges.html(id, "h3") : "") +
       "</div>";
   }
 
