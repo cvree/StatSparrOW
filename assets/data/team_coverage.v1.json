@@ -1,6 +1,6 @@
 {
  "window_days": 30,
- "generated_at": "2026-10-30T22:58:16+00:00",
+ "generated_at": "2027-01-02T03:16:07+00:00",
  "teams": [
   {
    "id": "ag-al",
@@ -29,7 +29,7 @@
    "status": "active",
    "states": [
     "composition-captured",
-    "logo-candidate",
+    "logo-verified",
     "schedule-discovered"
    ],
    "matches": 0,
@@ -37,7 +37,7 @@
    "capturedMaps": 1,
    "blockingIssue": "no faceit_team_id / official source has verified this identity yet",
    "hasFaceitId": false,
-   "logoState": "logo-candidate",
+   "logoState": "logo-verified",
    "hasRoster": true,
    "needsReview": false,
    "reviewReason": null
@@ -80,6 +80,27 @@
    "hasRoster": false,
    "needsReview": false,
    "reviewReason": null
+  },
+  {
+   "id": "feamrisk",
+   "name": "Feamrisk",
+   "region": "Unknown",
+   "status": "active",
+   "states": [
+    "identity-verified",
+    "logo-verified",
+    "needs-review",
+    "schedule-discovered"
+   ],
+   "matches": 0,
+   "broadcastsLocated": 0,
+   "capturedMaps": 0,
+   "blockingIssue": "The broadcast HUD read 'FEAMRISK'. The community spreadsheet names 'Team Risk', which may be the same team spelled differently. Not confirmed.",
+   "hasFaceitId": false,
+   "logoState": "logo-verified",
+   "hasRoster": false,
+   "needsReview": true,
+   "reviewReason": "The broadcast HUD read 'FEAMRISK'. The community spreadsheet names 'Team Risk', which may be the same team spelled differently. Not confirmed."
   },
   {
    "id": "geekay-esports",
@@ -127,17 +148,18 @@
    "states": [
     "identity-verified",
     "logo-verified",
+    "needs-review",
     "schedule-discovered"
    ],
    "matches": 0,
    "broadcastsLocated": 0,
    "capturedMaps": 0,
-   "blockingIssue": "no matches for this team inside the current window",
+   "blockingIssue": "The broadcast HUD read 'GLOBANT'. The community spreadsheet names '9z Globant', which may be the same team spelled differently. Not confirmed.",
    "hasFaceitId": false,
    "logoState": "logo-verified",
    "hasRoster": false,
-   "needsReview": false,
-   "reviewReason": null
+   "needsReview": true,
+   "reviewReason": "The broadcast HUD read 'GLOBANT'. The community spreadsheet names '9z Globant', which may be the same team spelled differently. Not confirmed."
   },
   {
    "id": "jd-gaming",
@@ -177,6 +199,27 @@
    "hasRoster": true,
    "needsReview": false,
    "reviewReason": null
+  },
+  {
+   "id": "phekafe",
+   "name": "Phekafe",
+   "region": "Unknown",
+   "status": "active",
+   "states": [
+    "identity-verified",
+    "logo-verified",
+    "needs-review",
+    "schedule-discovered"
+   ],
+   "matches": 0,
+   "broadcastsLocated": 0,
+   "capturedMaps": 0,
+   "blockingIssue": "The broadcast HUD read 'PHEKAFE'. The community spreadsheet names 'The Kafe', which may be the same team spelled differently. Not confirmed.",
+   "hasFaceitId": false,
+   "logoState": "logo-verified",
+   "hasRoster": false,
+   "needsReview": true,
+   "reviewReason": "The broadcast HUD read 'PHEKAFE'. The community spreadsheet names 'The Kafe', which may be the same team spelled differently. Not confirmed."
   },
   {
    "id": "quick",
@@ -236,6 +279,48 @@
    "reviewReason": null
   },
   {
+   "id": "the-kafi",
+   "name": "THE Kafi",
+   "region": "Unknown",
+   "status": "active",
+   "states": [
+    "identity-verified",
+    "logo-verified",
+    "needs-review",
+    "schedule-discovered"
+   ],
+   "matches": 0,
+   "broadcastsLocated": 0,
+   "capturedMaps": 0,
+   "blockingIssue": "The broadcast HUD read 'THE KAFI'. The community spreadsheet names 'The Kafe', which may be the same team spelled differently. Not confirmed.",
+   "hasFaceitId": false,
+   "logoState": "logo-verified",
+   "hasRoster": false,
+   "needsReview": true,
+   "reviewReason": "The broadcast HUD read 'THE KAFI'. The community spreadsheet names 'The Kafe', which may be the same team spelled differently. Not confirmed."
+  },
+  {
+   "id": "team",
+   "name": "Team",
+   "region": "Unknown",
+   "status": "active",
+   "states": [
+    "identity-verified",
+    "logo-verified",
+    "needs-review",
+    "schedule-discovered"
+   ],
+   "matches": 0,
+   "broadcastsLocated": 0,
+   "capturedMaps": 0,
+   "blockingIssue": "The broadcast HUD read only the word 'TEAM', which is part of several team names. Which team it was is not known.",
+   "hasFaceitId": false,
+   "logoState": "logo-verified",
+   "hasRoster": false,
+   "needsReview": true,
+   "reviewReason": "The broadcast HUD read only the word 'TEAM', which is part of several team names. Which team it was is not known."
+  },
+  {
    "id": "falcons",
    "name": "Team Falcons",
    "region": "Asia",
@@ -257,6 +342,26 @@
   {
    "id": "team-liquid",
    "name": "Team Liquid",
+   "region": "Unknown",
+   "status": "active",
+   "states": [
+    "identity-verified",
+    "logo-verified",
+    "schedule-discovered"
+   ],
+   "matches": 0,
+   "broadcastsLocated": 0,
+   "capturedMaps": 0,
+   "blockingIssue": "no matches for this team inside the current window",
+   "hasFaceitId": false,
+   "logoState": "logo-verified",
+   "hasRoster": false,
+   "needsReview": false,
+   "reviewReason": null
+  },
+  {
+   "id": "team-peps",
+   "name": "Team Peps",
    "region": "Unknown",
    "status": "active",
    "states": [
@@ -395,14 +500,14 @@
   }
  ],
  "counts": {
-  "schedule_discovered": 20,
-  "identity_verified": 11,
+  "schedule_discovered": 25,
+  "identity_verified": 16,
   "roster_verified": 0,
-  "logo_candidate": 2,
-  "logo_verified": 16,
+  "logo_candidate": 1,
+  "logo_verified": 22,
   "broadcast_located": 0,
   "composition_captured": 2,
-  "needs_review": 0,
+  "needs_review": 5,
   "unsupported": 0
  }
 }
