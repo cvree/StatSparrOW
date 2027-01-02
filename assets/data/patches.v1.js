@@ -10,6 +10,9 @@
      owcsFrom  optional: the first OWCS match day played on it, when the
                tournament client stayed on the old patch for a while
                (the window then starts here instead of `date`)
+     season    the season it belongs to. Until an OWCS match is played in the
+               newest season, the time range labels its maps "Season 5" and
+               "Patch" stays on the last patch that was played on.
      name      what people call it
      url       the patch notes
 
@@ -18,9 +21,11 @@
    ===================================================================== */
 window.OWCS_PATCHES = {
   patches: [
-    { id: "2026-11-03", date: "2026-11-03", name: "Season 5 midseason",
+    { id: "2026-12-08", date: "2026-12-08", season: "Season 6", name: "Season 6 launch",
+      url: "https://overwatch.blizzard.com/en-us/news/patch-notes/live/2026/12/" },
+    { id: "2026-11-03", date: "2026-11-03", season: "Season 5", name: "Season 5 midseason",
       url: "https://overwatch.blizzard.com/en-us/news/patch-notes/live/2026/11/" },
-    { id: "2026-10-06", date: "2026-10-06", name: "Season 5 launch",
+    { id: "2026-10-06", date: "2026-10-06", season: "Season 5", name: "Season 5 launch",
       url: "https://overwatch.blizzard.com/en-us/news/patch-notes/live/2026/10/" },
   ],
 };

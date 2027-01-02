@@ -173,12 +173,27 @@
 
   /* Balance patches, newest first, each with `from`: the first day its
      window counts (owcsFrom when the tournament lagged the live game). */
-  function patchList() {
+  function allPatches() {
     const list = ((PATCHES && PATCHES.patches) || []).filter((p) => p && valid(p.owcsFrom || p.date))
       .map((p) => Object.assign({}, p, { from: p.owcsFrom || p.date }));
     return list.sort((a, b) => (a.from < b.from ? 1 : a.from > b.from ? -1 : 0));
   }
+  /* Only patches a match has been played on: until then "Patch" stays on
+     the one before, instead of opening an empty window. */
+  const patchList = () => { const max = maxDate(); return allPatches().filter((p) => !max || p.from <= max); };
   const latestPatch = () => patchList()[0] || null;
+
+  /* The season a window's matches were played in, once the game has moved
+     on to a newer one ("Season 5"); "" while it is the season in play.
+     Older than every patch on file: "Before Season 5". */
+  function pastSeason(from, to) {
+    const list = allPatches().filter((p) => p.season && p.from <= today()), live = list[0];
+    if (!live || !to || to >= (list.filter((p) => p.season === live.season).pop()).from) return "";
+    const at = (d) => (list.find((p) => p.from <= d) || {}).season || "";
+    const a = at(from), b = at(to);
+    if (!b) return "Before " + list[list.length - 1].season;
+    return a === b ? b : a ? a + " – " + b.replace(/^Season /, "") : "Up to " + b;
+  }
 
   /* ----------------------------------------------------------- state */
   function readStore() {
@@ -365,10 +380,12 @@
          over: a chosen window that was empty, or a last match that is
          days old. */
       const first = r.first || r.from;
+      const past = pastSeason(first, r.to);
       const ago = r.use ? span(r.to, today()) - 1 : 0;
       const quiet = r.empty ? "No matches in " + longLabel(r.empty).replace(/^Last/, "the last") :
         ago > 2 ? "Last match " + ago + " days ago" : "";
       res.innerHTML = (first && first !== r.to ? esc(fmt(first)) + " – " : "") + esc(fmt(r.to)) + patchNote +
+        (past ? ' · <b class="trange__season">' + esc(past) + "</b>" : "") +
         (quiet ? ' · <span class="trange__quiet">' + esc(quiet) + "</span>" : "") +
         (host._note ? ' · <span class="trange__note">' + host._note + "</span>" : "");
     }
@@ -519,6 +536,6 @@
   });
 
   P.timeRange = { DEFAULT: DEFAULT, AUTO_MIN: AUTO_MIN, today: today, mapsIn: mapsIn, quickFor: quickFor, get: () => Object.assign({}, state), resolve: resolve, phrase: phrase, prevPhrase: prevPhrase,
-    patches: patchList, latestPatch: latestPatch, buildOpts: buildOpts, set: set,
+    patches: patchList, latestPatch: latestPatch, pastSeason: pastSeason, buildOpts: buildOpts, set: set,
     onChange: onChange, mount: mount, note: note, setRegion: setRegion, widenHtml: widenHtml, addDays: addDays, longLabel: longLabel };
 })();

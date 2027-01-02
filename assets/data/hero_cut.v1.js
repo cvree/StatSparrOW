@@ -5,4 +5,4 @@
    Which hero ids have the two parallax layers next to card.webp:
    cut.webp (the hero alone) and card-bg.webp (the scene without them).
    ===================================================================== */
-window.OWCS_HERO_CUT = ["ana","anran","ashe","ball","bap","bastion","brig","cass","dmon","doctrine","domina","doomfist","dva","echo","emre","freja","genji","hanzo","hazard","hog","illari","jetcat","jq","junkrat","juno","kiriko","lucio","lw","mauga","mei","mercy","mizuki","moira","orisa","pharah","ram","reaper","rein","shion","sierra","sigma","sojourn","soldier","sombra","sym","torb","tracer","vendetta","venture","widow","winston","wuyang","zarya","zen"];
+window.OWCS_HERO_CUT = ["ana","anran","ashe","ball","bap","bastion","brig","cass","dmon","doctrine","domina","doomfist","dva","echo","emre","freja","genji","hanzo","hazard","hog","hudson","illari","jetcat","jq","junkrat","juno","kiriko","lucio","lw","mauga","mei","mercy","mizuki","moira","orisa","pharah","ram","reaper","rein","shion","sierra","sigma","sojourn","soldier","sombra","sym","torb","tracer","vendetta","venture","widow","winston","wuyang","zarya","zen"];

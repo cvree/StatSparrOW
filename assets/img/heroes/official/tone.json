@@ -99,6 +99,11 @@
   "card-bg.webp": "75858f4bedd60da72d36a516c431f82c4e3c2139db62f2f876c333b59e3eaa06",
   "gamma": 0.52
  },
+ "hudson": {
+  "cut.webp": "8e3bc21c3ba700e8b8e90a2164575285877d410694aeb1b81df9b66de2f9c7a1",
+  "card-bg.webp": "87a77fe8d6a297f973d33d3b553d1925cdfcfbde03c562637afc4ac665afc84d",
+  "gamma": 0.722
+ },
  "illari": {
   "cut.webp": "c1a82847725590e414866834806e4ddc0ef7f019dfdc95895d4c8aa2f40566db",
   "card-bg.webp": "15ee5c30c2516f7ee2ab41637f76d3d011f166b887a879f876eb1a99c5130a32",
