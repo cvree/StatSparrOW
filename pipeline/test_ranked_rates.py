@@ -64,14 +64,16 @@ check("the page echoes the filters it used", selected.get("rq") == "2" and selec
 known = R.our_heroes()
 check("every Blizzard hero id maps to one of ours", all(R.hero_id(r["id"]) in known for r in rows))
 check("HERO_IDS only names heroes we have", set(R.HERO_IDS.values()) <= set(known))
-check("hero check passes on the real page", not raises(lambda: R.check_heroes(rows, known)))
+check("hero check finds nothing on the real page", R.check_heroes(rows, known) == [])
 check("Blizzard's subroles match SUBROLES",
       all(hero_roles.subrole(R.hero_id(r["id"])) == r["hero"]["subrole"].capitalize() for r in rows))
 newcomer = rows + [{"id": "someone-new", "cells": {}, "hero": {}}]
-check("an unknown hero fails the run", raises(lambda: R.check_heroes(newcomer, known)))
+check("an unknown hero is named, not fatal", [d.split()[0] for d in R.check_heroes(newcomer, known)] == ["someone-new"])
+check("its row is left out and the others stay", R.table_rows(newcomer, ["ana"]) == R.table_rows(rows, ["ana"]))
+check("a page of strangers still fails", raises(lambda: R.check_heroes([dict(r, id="x-" + r["id"]) for r in rows], known)))
 moved = json.loads(json.dumps(rows))
 moved[0]["hero"]["subrole"] = "bruiser"
-check("a moved subrole fails the run", raises(lambda: R.check_heroes(moved, known)))
+check("a moved subrole is named, not fatal", len(R.check_heroes(moved, known)) == 1)
 check("a page without the table fails", raises(lambda: R.parse_table("<html></html>")))
 check("a missing ban column fails", raises(lambda: R.parse_table(PAGE.replace('banrate', 'nothing'))))
 

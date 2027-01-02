@@ -48,6 +48,9 @@ import time
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import outage  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CONFIG = os.path.join(ROOT, "config", "liquipedia.json")
@@ -455,21 +458,17 @@ class Api:
         url = self.cfg["api"] + "?" + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers={"User-Agent": self.cfg["userAgent"],
                                                    "Accept-Encoding": "gzip"})
-        for attempt in range(4):
+
+        def once() -> dict:
             try:
                 with urllib.request.urlopen(req, timeout=40) as r:
                     raw = r.read()
                     if r.headers.get("Content-Encoding") == "gzip":
                         raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
-                self.last = time.monotonic()
                 return json.loads(raw.decode("utf-8"))
-            except Exception as exc:  # 429 / transient: back off, then give up loudly
+            finally:
                 self.last = time.monotonic()
-                if attempt == 3:
-                    raise
-                print(f"[liquipedia] {type(exc).__name__}: {exc}; retrying", file=sys.stderr)
-                time.sleep(10 * (attempt + 1))
-        return {}
+        return outage.retry(once, "liquipedia")
 
     def titles(self, prefix: str) -> list[str]:
         out, cont = [], {}
@@ -560,7 +559,7 @@ def main(argv=None) -> int:
     except Exception as exc:
         print(f"[liquipedia] fetch FAILED: {type(exc).__name__}: {exc} — the last good file stays",
               file=sys.stderr)
-        return 2
+        return outage.EXIT_DOWN if outage.is_down(exc) else 2
     if args.dry_run:
         for m in doc["matches"]:
             print(f"{m['event']:<30} {m.get('startsAt') or m.get('date') or '—':<26} {m.get('round') or '':<24} "

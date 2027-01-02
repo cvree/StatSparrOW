@@ -1,5 +1,21 @@
 # OWCS Comp Tracker — Handoff (control room: no-terminal workflow)
 
+## UPDATE (2027-01-02): every automatic check passes again
+
+- Owner: "i don't want automatic failures". `ci`'s browser job had failed since
+  the World Finals ended: nine Matches and World Finals scenarios needed a
+  season in progress. They now get the site's own data files from the evening
+  before the finals (`tests/browser/fixtures/finals-2026`, `season:` in
+  `run.mjs`). Do not point them back at live data.
+- `discovery` had failed on every run since 2026-12-04: BOT_PAT lost its write
+  access. It now pushes with GITHUB_TOKEN and dispatches `pages.yml`.
+- `ranked-rates` no longer stops for a new hero or a moved subrole. It
+  publishes the rest and opens one issue naming the hero.
+- `pov-feed` and `liquipedia`: `pipeline/outage.py` retries 429s and 5xx, then
+  exits 75. The run stays green with a warning, and goes red after 8 (YouTube)
+  or 4 (Liquipedia) missed runs in a row (`.github/scripts/source-down.sh`).
+- `pages` tries a failed deploy once more after 45 seconds.
+
 ## UPDATE (2026-12-27): the header leans less
 
 - Owner: "slightly less slant on this bar". Letters and the current-page
