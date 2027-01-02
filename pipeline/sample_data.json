@@ -21,6 +21,11 @@
    "role": "Damage"
   },
   {
+   "id": "hudson",
+   "name": "Hudson",
+   "role": "Damage"
+  },
+  {
    "id": "jetcat",
    "name": "Jetpack Cat",
    "role": "Support"

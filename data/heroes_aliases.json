@@ -83,6 +83,12 @@
     "GENJ1"
    ]
   },
+  "hudson": {
+   "name": "Hudson",
+   "aliases": [
+    "HUDSON"
+   ]
+  },
   "hanzo": {
    "name": "Hanzo",
    "aliases": [

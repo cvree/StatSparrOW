@@ -98,6 +98,8 @@ HERO_SLUGS: dict[str, str] = {
     # guess here is not fatal: candidate_slugs() also reads the slug off
     # Blizzard's own hero index and tries the hyphenated spelling.
     "dmon": "dmon", "doctrine": "doctrine",
+    # Season 6 (2026-12-08); page and 960_Hudson.png checked live 2027-01-02.
+    "hudson": "hudson",
 }
 
 HEROES_INDEX_URL = "https://overwatch.blizzard.com/en-us/heroes/"
