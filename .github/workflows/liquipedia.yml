@@ -47,7 +47,7 @@ permissions:
 jobs:
   schedule:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
 
@@ -66,6 +66,7 @@ jobs:
         run: python pipeline/liquipedia_schedule.py --dry-run
 
       - name: Fetch, rebuild, test
+        id: fetch
         if: github.event.inputs.dry_run != 'true'
         env:
           # A check that pins what the live season looked like is a warning
@@ -73,12 +74,22 @@ jobs:
           OWCS_DATA_RUN: "1"
         run: |
           set -euo pipefail
-          python pipeline/liquipedia_schedule.py
+          rc=0; python pipeline/liquipedia_schedule.py || rc=$?
+          if [ "$rc" = "75" ]; then echo "down=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" = "0" ] || exit "$rc"
           python pipeline/schedule_build.py
           # The Home / Tiers export dates played series by Liquipedia's days too.
           python pipeline/sheet_sync.py rebuild
           python pipeline/sheet_sync.py check
           python pipeline/test_schedule.py
+
+      # Only when the source itself was unreachable. Green for a passing
+      # outage; red once 4 runs in a row could not read it.
+      - name: Source was down
+        if: steps.fetch.outputs.down == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/source-down.sh "Liquipedia" 4
 
       # Who played each event, and where they stream (the team dialog on
       # Matches). Rosters change between stages, not between series, so
@@ -86,7 +97,7 @@ jobs:
       # the hourly World Finals runs just rebuild it against the fresh
       # schedule. A refusal from Liquipedia keeps the last good read.
       - name: Rosters
-        if: github.event.inputs.dry_run != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.fetch.outputs.down != 'true'
         env:
           OWCS_DATA_RUN: "1"
         run: |
@@ -132,7 +143,7 @@ jobs:
 
       - name: Publish
         id: publish
-        if: github.event.inputs.dry_run != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.fetch.outputs.down != 'true'
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain data/external/liquipedia assets/data/schedule.v1.js assets/data/sheet_tiers.v1.js assets/data/rosters.v1.js)" ]; then
@@ -180,7 +191,7 @@ jobs:
           .github/scripts/sync-alert.sh open "Liquipedia schedule refresh is failing" alert.md
 
       - name: Clear the failure alert
-        if: success() && github.event.inputs.dry_run != 'true' && github.ref_name == 'main'
+        if: success() && github.event.inputs.dry_run != 'true' && steps.fetch.outputs.down != 'true' && github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: .github/scripts/sync-alert.sh close "Liquipedia schedule refresh is failing" "The refresh succeeded."

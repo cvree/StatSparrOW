@@ -6507,8 +6507,8 @@ body.opens-blue main #who-wins .pr-vs > p.pr-vs__verdict:not(.zone *) {
 .mp-mode__bar > span { display: block; height: 100%; background: var(--bar); border-radius: inherit; }
 .mp-mode__note { font-size: 11.5px; color: var(--tx-3); }
 
-.mp-strip { display: flex; gap: 3px; height: 92px; margin-top: var(--s-5); border-radius: var(--r-4); overflow: hidden; }
-.mp-strip__seg { position: relative; isolation: isolate; min-width: 18px; display: flex; flex-direction: column; justify-content: end; padding: 8px 10px; gap: 2px;
+.mp-strip { display: flex; gap: 3px; height: 92px; margin-top: var(--s-5); border-radius: var(--r-4); overflow: auto hidden; scrollbar-width: none; }
+.mp-strip__seg { position: relative; isolation: isolate; min-width: 24px; display: flex; flex-direction: column; justify-content: end; padding: 8px 10px; gap: 2px;
   background: var(--s2) center / cover no-repeat; text-decoration: none; color: var(--tx); overflow: hidden;
   transition: flex-grow var(--t-3) var(--ease), filter var(--t-2) var(--ease), opacity var(--t-2) var(--ease); }
 .mp-strip__seg::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(4, 16, 30, .15), rgba(4, 16, 30, .88));

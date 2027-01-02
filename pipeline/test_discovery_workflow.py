@@ -416,6 +416,19 @@ class TestDiscoveryPublishesTheNewestData(unittest.TestCase):
                          "discovery must not queue its data behind a pull request")
         self.assertNotIn("gh pr merge", pub["run"])
 
+    def test_pushes_with_the_workflows_own_token_and_redeploys(self):
+        """BOT_PAT was required while discovery published through a pull
+        request, which ci.yml only runs on when a real account opens it
+        (the #47-#77 incident). It publishes straight to main now, and when
+        BOT_PAT lost its write access every run failed for a month. The
+        workflow's own token needs no upkeep, but its pushes start no other
+        workflow, so the deploy must be dispatched."""
+        self.assertNotIn("secrets.BOT_PAT", self.text)
+        data = _load_workflow("discovery.yml")
+        self.assertEqual(data["permissions"].get("contents"), "write")
+        self.assertEqual(data["permissions"].get("actions"), "write")
+        self.assertIn("gh workflow run pages.yml", self.text)
+
     def test_an_open_discovery_pr_is_closed_not_waited_on(self):
         pub = self.text[self.text.index("PUBLISH STRAIGHT TO MAIN"):]
         self.assertIn('startswith("auto/discovery-")', pub)
@@ -429,21 +442,10 @@ class TestDiscoveryPublishesTheNewestData(unittest.TestCase):
         self.assertNotIn("--force", pub)
 
     def test_a_token_without_write_access_says_so(self):
-        """A read-only BOT_PAT is refused with a 403; retrying it as if it
-        were a conflict hid the real cause on 4 Dec."""
+        """A token that cannot write is refused with a 403; retrying it as
+        if it were a conflict hid the real cause on 4 Dec."""
         pub = self.text[self.text.index("PUBLISH STRAIGHT TO MAIN"):]
-        self.assertIn("BOT_PAT cannot write to this repository", pub)
-
-    def test_bot_pat_is_the_only_credential_for_push_and_pr_creation(self):
-        """The checkout token and the PR step's GH_TOKEN must both be
-        BOT_PAT, with no fallback to the default GITHUB_TOKEN — a
-        GITHUB_TOKEN-authored push/PR cannot trigger ci.yml (GitHub's
-        anti-recursion rule), which is the original #47-#77 incident."""
-        self.assertIn("token: ${{ secrets.BOT_PAT }}", self.text)
-        self.assertIn("GH_TOKEN: ${{ secrets.BOT_PAT }}", self.text)
-        self.assertNotIn("secrets.GITHUB_TOKEN", self.text,
-                          "discovery.yml must never reference the default "
-                          "GITHUB_TOKEN as a fallback for push/PR auth")
+        self.assertIn("GITHUB_TOKEN cannot write to this repository", pub)
 
 
 class TestNoTimestampOnlyPublishing(unittest.TestCase):
