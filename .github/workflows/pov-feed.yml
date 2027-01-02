@@ -35,7 +35,7 @@ permissions:
 jobs:
   feed:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
@@ -48,15 +48,26 @@ jobs:
         run: python pipeline/pov_feed.py --dry-run
 
       - name: Fetch and test
+        id: fetch
         if: github.event.inputs.dry_run != 'true'
         run: |
           set -euo pipefail
-          python pipeline/pov_feed.py
+          rc=0; python pipeline/pov_feed.py || rc=$?
+          if [ "$rc" = "75" ]; then echo "down=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" = "0" ] || exit "$rc"
           python pipeline/test_pov_feed.py
+
+      # Only when the source itself was unreachable. Green for a passing
+      # outage; red once 8 runs in a row could not read it.
+      - name: Source was down
+        if: steps.fetch.outputs.down == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/source-down.sh "YouTube feed" 8
 
       - name: Publish
         id: publish
-        if: github.event.inputs.dry_run != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.fetch.outputs.down != 'true'
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain assets/data/pov_vods.v1.js)" ]; then

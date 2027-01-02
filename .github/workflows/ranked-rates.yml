@@ -41,6 +41,7 @@ concurrency:
 permissions:
   contents: write
   actions: write   # dispatch pages.yml after publishing
+  issues: write    # the new-hero alert (.github/scripts/sync-alert.sh)
 
 jobs:
   rates:
@@ -63,7 +64,7 @@ jobs:
           set -euo pipefail
           args=""
           if [ "${{ github.event.inputs.full }}" = "true" ]; then args="--full"; fi
-          python pipeline/ranked_rates.py $args
+          python pipeline/ranked_rates.py $args --drift-file hero_drift.md
           python pipeline/test_ranked_rates.py
           python pipeline/test_hero_roles.py
 
@@ -95,3 +96,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
+
+      # A hero Blizzard added, or moved to another subrole, needs a person,
+      # but must not stop everyone else's numbers: one issue says so, and
+      # closes itself once the site knows the hero.
+      - name: Say which heroes need adding
+        if: github.event.inputs.dry_run != 'true' && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_ALERT_WEBHOOK_URL: ${{ secrets.DISCORD_ALERT_WEBHOOK_URL }}
+        run: |
+          title="Ranked rates: heroes the site needs to update"
+          if [ ! -s hero_drift.md ]; then
+            .github/scripts/sync-alert.sh close "$title" "The site knows every hero again."
+          elif [ -z "$(gh issue list --state open --limit 200 --json title --jq ".[] | select(.title == \"$title\") | .title")" ]; then
+            .github/scripts/sync-alert.sh open "$title" hero_drift.md
+          fi

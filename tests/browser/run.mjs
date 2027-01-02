@@ -22,7 +22,10 @@
    The data is the repository's own committed production data. Nothing
    here invents a result. Where a scenario changes what a page is given
    (a blocked file, a renamed team) it does so in the browser, on the way
-   to the page, and the scenario's name says "fixture:".
+   to the page, and the scenario's name says "fixture:". Scenarios about a
+   season in progress (`season: "finals-2026"`) get the data files the site
+   really had that day, from fixtures/, because live data has no series
+   left to play once a season ends.
 
    The wall clock is frozen (lib.mjs, FROZEN_NOW) so "upcoming", "stale"
    and every countdown mean the same thing on every run.
@@ -34,6 +37,7 @@
    ===================================================================== */
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { ROOT, serve, launch, newPage, probe, VIEWPORTS, FROZEN_NOW, ensureDir } from "./lib.mjs";
 
 const argv = process.argv.slice(2);
@@ -82,6 +86,7 @@ const scenario = (name, o, fn) => scenarios.push({ name, o: fn ? o : {}, fn: fn 
 async function runScenario(s) {
   const vp = VIEWPORTS.find((v) => v.name === (s.o.viewport || "desktop"));
   const { context, page, log } = await newPage(browser, vp, s.o);
+  if (s.o.season) await serveSeason(page, s.o.season);
   const rec = { name: s.name, viewport: vp.name, status: "passed", notes: [], shots: [], ms: 0 };
   const id = slug(s.name);
   await context.tracing.start({ screenshots: true, snapshots: true });
@@ -125,6 +130,16 @@ async function runScenario(s) {
   await context.close();
   results.scenarios.push(rec);
   console.log((rec.status === "passed" ? "  ok   " : "  FAIL ") + s.name + (rec.error ? "\n         " + rec.error.replace(/\n/g, "\n         ") : ""));
+}
+
+/* Answer the season's data files with the copies kept in fixtures/<name>. */
+async function serveSeason(page, name) {
+  const dir = path.join(ROOT, "tests/browser/fixtures", name);
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js.gz"))) {
+    const body = zlib.gunzipSync(fs.readFileSync(path.join(dir, f)));
+    await page.route("**/assets/data/" + f.slice(0, -3), (route) =>
+      route.fulfill({ contentType: "text/javascript; charset=utf-8", body }));
+  }
 }
 
 /* Read a `window.NAME = {...}` data file from disk, for fixtures. */
@@ -1120,7 +1135,7 @@ scenario("draft: picking heroes fills slots and reset empties them", async (t) =
 
 /* ============================================================== MATCHES */
 scenario("matches: the season map joins each stage to its international event and marks where we are",
-  { clock: "2026-12-04T06:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-04T06:00:00Z" }, async (t) => {
     await t.go("series.html?view=schedule");
     const map = t.page.locator("#view-schedule .sm");
     await map.waitFor();
@@ -1160,7 +1175,7 @@ scenario("matches: a day that has passed is never 'next up'; it reads as a pendi
   await t.shot("spotlight");
 });
 
-scenario("matches: before the same series starts it IS next up, with a real countdown", async (t) => {
+scenario("matches: before the same series starts it IS next up, with a real countdown", { season: "finals-2026" }, async (t) => {
     /* Two hours before the earliest series the data has not played yet.
        This used to be a fixed Nov 7 morning; once Nov 7's series had
        results, that morning had nothing left to be next. */
@@ -1279,7 +1294,7 @@ scenario("matches: following a team persists for this browser", async (t) => {
   await t.shot("following");
 });
 
-scenario("matches: times are shown in the viewer's zone and say which", { timezone: "America/Los_Angeles", clock: "2026-11-07T08:00:00Z" }, async (t) => {
+scenario("matches: times are shown in the viewer's zone and say which", { season: "finals-2026", timezone: "America/Los_Angeles", clock: "2026-11-07T08:00:00Z" }, async (t) => {
   await t.go("series.html");
   /* No "times are in your time zone" note (owner, 2026-12-05): each time
      carries the zone's abbreviation, checked below. */
@@ -1297,7 +1312,7 @@ scenario("matches: times are shown in the viewer's zone and say which", { timezo
 
 /* ======================================================= WORLD FINALS */
 scenario("world finals: the day before, the match centre leads Matches with the real next series",
-  { clock: "2026-12-01T22:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-01T22:00:00Z" }, async (t) => {
     await t.go("series.html");
     eq(await t.page.getAttribute("[role=tab][aria-selected=true]", "data-tab"), "finals", "the World Finals tab is selected");
     const hero = t.page.locator(".wf-hero");
@@ -1343,7 +1358,7 @@ scenario("world finals: the day before, the match centre leads Matches with the 
    once the second starts, the page swaps it in by itself and the first is
    no longer marked live. */
 scenario("world finals: the series on stage now is the one featured, and it swaps in without a reload",
-  { clock: "2026-11-20T00:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-11-20T00:00:00Z" }, async (t) => {
     await t.go("series.html?view=finals");
     await t.page.locator(".wf-hero").waitFor();
     const ids = await t.page.evaluate(() => {
@@ -1378,7 +1393,7 @@ scenario("world finals: the series on stage now is the one featured, and it swap
   });
 
 scenario("world finals: a pick and a follow survive a reload; an unrated team gets no odds",
-  { clock: "2026-12-01T22:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-01T22:00:00Z" }, async (t) => {
     await t.go("series.html?view=finals");
     const pick = t.page.locator(".wf-list .wf-pick").first();
     await pick.waitFor();
@@ -1404,7 +1419,7 @@ scenario("world finals: a pick and a follow survive a reload; an unrated team ge
 /* Calling every unplayed series in the bracket, in order, carries each
    winner (and loser) into the series it feeds and ends on a champion. */
 scenario("world finals: calling the bracket carries winners forward to a champion",
-  { clock: "2026-12-01T22:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-01T22:00:00Z" }, async (t) => {
     await t.go("series.html?view=finals");
     await t.page.locator(".wf-hero .wf-pe").waitFor();
     check(await t.page.locator(".wf-tv .wf-air").count() === 1, "the TV shows its off-air screen with nothing live");
@@ -1440,7 +1455,7 @@ scenario("world finals: calling the bracket carries winners forward to a champio
 /* A team's badge opens who played the event: players by role, staff,
    and each person's stream channels, from rosters.v1.js. */
 scenario("world finals: a team badge opens its event roster with players, coaches and streams",
-  { clock: "2026-12-05T20:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-01T22:00:00Z" }, async (t) => {
     await t.go("series.html?view=finals");
     const btn = t.page.locator(".wf-list .wf-m [data-roster]").first();
     await btn.waitFor();
@@ -1464,6 +1479,8 @@ scenario("world finals: a team badge opens its event roster with players, coache
       "focus goes back to the badge");
     eq(await t.page.locator(".wf-pick[aria-pressed=\"true\"]").count(), 0, "opening a roster does not make a pick");
     /* The same dialog from the Schedule tab, for any event. */
+    /* A day into the finals, so the schedule has that event's rows open. */
+    await t.page.clock.setFixedTime(new Date("2026-12-02T20:00:00Z"));
     await t.go("series.html?view=schedule");
     const row = t.page.locator("#view-schedule .sx-row [data-roster]").first();
     await row.waitFor();
@@ -1473,7 +1490,7 @@ scenario("world finals: a team badge opens its event roster with players, coache
   });
 
 scenario("world finals: day tabs switch days and stay pinned while the list scrolls",
-  { clock: "2026-12-01T22:00:00Z" }, async (t) => {
+  { season: "finals-2026", clock: "2026-12-01T22:00:00Z" }, async (t) => {
     await t.go("series.html?view=finals");
     const days = t.page.locator(".wf-day");
     await days.first().waitFor();

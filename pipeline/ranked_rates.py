@@ -36,9 +36,10 @@ otherwise, or with --full, it fetches every map too.
 
 It refuses to write (exit 1, nothing changed) when a page has no data
 table, a column disappears, the page ignores a filter it was asked for,
-the game-mode list no longer offers Competitive Role Queue, a hero
-appears that the site does not know, or Blizzard's subroles stop matching
-pipeline/hero_roles.py SUBROLES.
+the game-mode list no longer offers Competitive Role Queue, or most
+heroes do not match ours. One new hero, or one Blizzard moved to another
+subrole, does not stop it: the run publishes the rest, and the workflow
+opens an issue naming the hero (--drift-file).
 
   python3 pipeline/ranked_rates.py              # daily run (see above)
   python3 pipeline/ranked_rates.py --full       # fetch every map now
@@ -185,20 +186,24 @@ def hero_id(blz_id: str) -> str:
     return HERO_IDS.get(blz_id, blz_id)
 
 
-def check_heroes(rows: list[dict], known: dict[str, dict]) -> None:
-    """Every hero on the page is one we know, with the subrole we have."""
-    unknown = [r.get("id") for r in rows if hero_id(r.get("id", "")) not in known]
-    if unknown:
-        raise RatesError("heroes the site does not know: %s (add them to sample_data.json and HERO_IDS)" % unknown)
-    moved = []
+def check_heroes(rows: list[dict], known: dict[str, dict]) -> list[str]:
+    """What the site has to update, in words: heroes it does not know and
+    subroles Blizzard moved. Neither makes another hero's rates wrong, so
+    neither stops the run (Hudson alone stopped it from 2026-12-08 to
+    2027-01-02); an unknown hero is left out until it is added."""
+    out = ["%s is new: add it to sample_data.json, SUBROLES and, if our id differs, HERO_IDS" % r.get("id")
+           for r in rows if hero_id(r.get("id", "")) not in known]
     for r in rows:
+        if hero_id(r.get("id", "")) not in known:
+            continue
         ours = hero_roles.subrole(hero_id(r["id"]))
         theirs = ((r.get("hero") or {}).get("subrole") or "").capitalize()
         if theirs and ours != theirs:
-            moved.append("%s: Blizzard says %s, SUBROLES says %s" % (r["id"], theirs, ours))
-    if moved:
-        raise RatesError("subroles changed — update SUBROLES in pipeline/hero_roles.py and run "
-                         "hero_roles.py --write-js: " + "; ".join(moved))
+            out.append("%s: Blizzard says %s, SUBROLES says %s; update pipeline/hero_roles.py and run "
+                       "hero_roles.py --write-js" % (r["id"], theirs, ours))
+    if rows and len(out) * 2 > len(rows):
+        raise RatesError("most heroes do not match ours, so the page has changed: " + "; ".join(out[:5]))
+    return out
 
 
 def num(v):
@@ -237,6 +242,7 @@ class Fetcher:
     def __init__(self, delay: float = 0.8, tries: int = 4, from_dir: Path | None = None):
         self.delay, self.tries, self.from_dir = delay, tries, from_dir
         self.n = 0
+        self.drift: list[str] = []   # what check_heroes found, once each
 
     def get(self, tier: str, region: str, map_slug: str = ALL_MAPS) -> str:
         if self.from_dir:
@@ -267,7 +273,10 @@ def read_page(fx: Fetcher, tier: str, region: str, map_slug: str, known: dict) -
         off = {k: (sel.get(k), v) for k, v in want.items() if str(sel.get(k)) != v}
         if off:
             raise RatesError("the page ignored filters %s for %s" % (off, url_for(tier, region, map_slug)))
-    check_heroes(rows, known)
+    for line in check_heroes(rows, known):
+        if line not in fx.drift:
+            fx.drift.append(line)
+            print("::warning::ranked: " + line)
     return rows
 
 
@@ -377,10 +386,14 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="fetch All Maps only, print, write nothing")
     ap.add_argument("--from-dir", type=Path, help="read saved pages from this directory instead of fetching")
     ap.add_argument("--delay", type=float, default=0.8, help="seconds between requests (default 0.8)")
+    ap.add_argument("--drift-file", type=Path, help="write the heroes the site has to update here, one per line")
     a = ap.parse_args(argv)
     fx = Fetcher(delay=a.delay, from_dir=a.from_dir)
     try:
-        return run(fx, full=a.full, write=not a.dry_run)
+        rc = run(fx, full=a.full, write=not a.dry_run)
+        if a.drift_file:
+            a.drift_file.write_text("".join("- %s\n" % d for d in fx.drift), encoding="utf-8")
+        return rc
     except RatesError as e:
         print("ranked: FAILED — %s. Nothing was written; the last good data stays live." % e, file=sys.stderr)
         return 1

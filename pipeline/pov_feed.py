@@ -14,7 +14,8 @@ never reads heroes or results out of them.
 It reads the channel's public RSS feed (no API key; the feed lists the ~15
 newest uploads), merges it into the committed list so older uploads stay
 until they age out (KEEP newest), and writes assets/data/pov_vods.v1.js.
-A failed fetch writes nothing: the last good file stays live.
+A failed fetch writes nothing: the last good file stays live. It exits 75
+when YouTube itself was down (outage.py), 1 for anything that is ours to fix.
 
   python3 pipeline/pov_feed.py            # fetch + write
   python3 pipeline/pov_feed.py --dry-run  # fetch + print, write nothing
@@ -31,6 +32,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import outage  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "data" / "pov_vods.v1.js"
 CHANNEL = {
@@ -101,8 +104,11 @@ def render(videos: list[dict], updated: str) -> str:
 
 def fetch(url: str = FEED, timeout: int = 30) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "owcs-comp-tracker/1.0 (+pov feed)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8")
+
+    def once() -> str:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8")
+    return outage.retry(once, "pov_feed")
 
 
 def main(argv=None) -> int:
@@ -123,7 +129,7 @@ def main(argv=None) -> int:
             new = parse_feed(xml_text)
         except Exception as exc:  # noqa: BLE001 — any failure keeps the last good file
             print("pov_feed: fetch failed, keeping the last good file:", exc, file=sys.stderr)
-            return 1
+            return outage.EXIT_DOWN if outage.is_down(exc) else 1
         if not new:
             print("pov_feed: the feed listed no videos; keeping the last good file", file=sys.stderr)
             return 1
