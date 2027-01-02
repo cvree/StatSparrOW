@@ -6,7 +6,11 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import proc_text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = shutil.which("node")
@@ -19,7 +23,7 @@ class PatchChanges(unittest.TestCase):
     def setUpClass(cls):
         js = "global.window={};for(const f of process.argv.slice(1))require(f);console.log(JSON.stringify(window))"
         out = subprocess.run([NODE, "-e", js, os.path.join(DATA, "patches.v1.js"), os.path.join(DATA, "patch_changes.v1.js")],
-                             capture_output=True, text=True, check=True).stdout
+                             capture_output=True, text=True, check=True, **proc_text.PIPE_TEXT).stdout
         w = json.loads(out)
         cls.patches, cls.c = w["OWCS_PATCHES"]["patches"], w["OWCS_PATCH_CHANGES"]
         with open(os.path.join(ROOT, "pipeline", "sample_data.json"), encoding="utf-8") as f:
